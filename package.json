@@ -15,6 +15,7 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm --filter @circle/api test",
     "stop": "tsx scripts/stop.ts",
+    "monitor": "tsx scripts/monitor.ts",
     "push:keys": "pnpm --filter @circle/api exec web-push generate-vapid-keys"
   },
   "devDependencies": {

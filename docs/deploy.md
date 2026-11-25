@@ -91,8 +91,10 @@ A pasta `referencia/` e os arquivos `.env` nunca vão para o GitHub.
 ## 3. Banco de dados (Supabase)
 
 1. Crie um projeto no [Supabase](https://supabase.com). Região: **South America (São Paulo)**. Guarde a senha do banco.
-2. Clique em **Connect** (no topo) e copie a conexão **Session pooler** (formato `postgresql://postgres.xxxx:SENHA@aws-...pooler.supabase.com:5432/postgres`). Troque `[YOUR-PASSWORD]` pela senha. Esse é o `DATABASE_URL`.
-   - Use o **Session pooler**: a conexão direta não funciona a partir da Vercel.
+2. Clique em **Connect** (no topo) e copie duas conexões, trocando `[YOUR-PASSWORD]` pela senha:
+   - **Transaction pooler** (porta **6543**, formato `postgresql://postgres.xxxx:SENHA@aws-...pooler.supabase.com:6543/postgres`): é o `DATABASE_URL`, usado pelo app.
+   - **Session pooler** (a mesma, na porta **5432**): é o `DIRECT_URL`, usado só pelas migrations.
+   - Por que duas: no modo sessão, cada cópia da API segura as conexões mesmo parada, e o plano grátis só tem 15; com mais gente ao mesmo tempo, as telas davam erro. No modo transação, a conexão só fica ocupada durante cada consulta (testado em 25/11/2026 com 40 cópias ao mesmo tempo). As migrations não funcionam no modo transação, por isso o `DIRECT_URL`. A conexão direta (sem pooler) não funciona a partir da Vercel.
 3. Não crie tabelas: a cada publicação, a Vercel aplica as "migrations" (os passos de mudança do banco guardados no código).
 
 **Nunca rode o seed em produção.** Ele só existe para os dados de exemplo do computador local.
@@ -113,7 +115,8 @@ A pasta `referencia/` e os arquivos `.env` nunca vão para o GitHub.
 | Variável | Valor |
 |---|---|
 | `WEB_URL` | endereço do site (passo 6), ex.: `https://circle-of-life-app.vercel.app`. Na primeira vez, coloque o endereço que a Vercel vai dar ao site (`https://circle-of-life-app.vercel.app`) e confira depois. |
-| `DATABASE_URL` | do passo 3 |
+| `DATABASE_URL` | do passo 3 (Transaction pooler, porta 6543) |
+| `DIRECT_URL` | do passo 3 (Session pooler, porta 5432) |
 | `DATABASE_POOL_MAX` | `3` |
 | `S3_ENDPOINT` e `S3_PUBLIC_ENDPOINT` | o Endpoint do passo 4 (os dois iguais) |
 | `S3_REGION` | a Region do passo 4 |
