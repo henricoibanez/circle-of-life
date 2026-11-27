@@ -3,7 +3,6 @@
 import { AREA, MEDIA_RULES, type MediaKind, STATUS_LABEL, type AreaId, type TaskDto, type TaskStatus, type XpChange } from '@circle/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/icon';
 import { Bar, IconBtn, inputCls, Prio, Seg } from '@/components/primitives';
 import { ConfirmSheet } from '@/components/confirm';
@@ -12,7 +11,6 @@ import { useToast } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
 import { api, ApiError, type Me } from '@/lib/api';
 import { BACKLOG_KEY, useBacklog, useBacklogActions } from '@/lib/backlog';
-import { useMe } from '@/lib/me';
 import { AreaPicker } from './forms';
 import { tint } from '@/lib/color';
 import { fmtDay, useSprints } from '@/lib/sprints';
@@ -20,6 +18,8 @@ import { since } from '@/lib/time';
 import { acceptFor, uploadAny } from '@/lib/upload';
 import { ClipVideo, DocCard, UploadBar } from '@/components/media';
 import { useBacklogSheets } from './use-backlog-sheets';
+import { CalendarLink } from './calendar-link';
+import { openGoogleCalendar } from '@/lib/calendar';
 
 type Detail = {
   task: TaskDto;
@@ -54,9 +54,7 @@ export function TaskDetail({ id, onClose }: { id: string; onClose: () => void })
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const areasTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { data: backlog } = useBacklog();
-  const { data: me } = useMe();
   const { openSheet } = useSheets();
-  const router = useRouter();
 
   useEffect(() => {
     if (error instanceof ApiError && error.status === 404) onClose();
@@ -125,61 +123,22 @@ export function TaskDetail({ id, onClose }: { id: string; onClose: () => void })
     areasTimer.current = setTimeout(() => save({ areas: v }), 600);
   };
   // Ao pôr ou mudar o prazo, o app pergunta, ao fechar o detalhe, se a pessoa quer a tarefa na Google Agenda.
-  // (Se ela já estiver na agenda, o servidor atualiza o evento sozinho; sem prazo, tira da agenda.)
   const changeDue = async (v: string) => {
     await save({ dueDate: v || null });
-    setAskCal(Boolean(v) && !t.inCalendar);
+    setAskCal(Boolean(v));
   };
-  const toggleCalendar = (on: boolean) =>
-    (on ? actions.addToCalendar(id) : actions.removeFromCalendar(id))
-      .then(() => {
-        if (on) toast('Tarefa na sua Google Agenda');
-        refresh();
-      })
-      .catch(() => undefined);
   const epics = (backlog?.epics ?? []).filter(e => !e.closedAt || e.id === t.epicId);
   const iniTitle = (iid: string) => backlog?.initiatives.find(i => i.id === iid)?.title ?? '';
-  const calendar = me?.googleCalendar;
   const close = () => {
     onClose();
-    if (!askCal || !t.dueDate || t.inCalendar) return;
-    const day = fmtDay(t.dueDate + 'T12:00');
-    if (calendar?.connected) {
-      openSheet(c => (
-        <ConfirmSheet
-          title="Agendar na Google Agenda?"
-          confirm="Agendar"
-          cancel="Agora não"
-          onClose={c}
-          onConfirm={() => actions.addToCalendar(id).then(() => toast('Tarefa na sua Google Agenda'))}
-        >
-          “{t.title}” entra na sua agenda no dia {day}.
-        </ConfirmSheet>
-      ));
-    } else if (calendar?.askConnect) {
-      // Sem agenda conectada: fechar sem conectar conta como "Agora não" e só sugere de novo depois de alguns dias.
-      let connecting = false;
-      openSheet(c => (
-        <ConfirmSheet
-          title="Agendar na Google Agenda?"
-          confirm="Conectar a agenda"
-          cancel="Agora não"
-          onClose={() => {
-            c();
-            if (connecting) return;
-            api('/calendar/ask/dismiss', { method: 'POST' })
-              .then(() => qc.invalidateQueries({ queryKey: ['me'] }))
-              .catch(() => undefined);
-          }}
-          onConfirm={() => {
-            connecting = true;
-            router.push('/perfil');
-          }}
-        >
-          Para colocar “{t.title}” na sua agenda no dia {day}, conecte a Google Agenda nas Configurações.
-        </ConfirmSheet>
-      ));
-    }
+    if (!askCal || !t.dueDate) return;
+    const task = { title: t.title, description: t.description, dueDate: t.dueDate };
+    // "Abrir a agenda" abre a tela de novo evento da Google Agenda já preenchida; a pessoa termina lá.
+    openSheet(c => (
+      <ConfirmSheet title="Colocar na Google Agenda?" confirm="Abrir a agenda" cancel="Agora não" onClose={c} onConfirm={() => openGoogleCalendar(task)}>
+        A Google Agenda abre com “{t.title}” no dia {fmtDay(t.dueDate + 'T12:00')}. Ajuste o que quiser e salve por lá.
+      </ConfirmSheet>
+    ));
   };
   // Campo que parece texto e vira caixa de edição ao tocar.
   const fieldCls =
@@ -321,13 +280,7 @@ export function TaskDetail({ id, onClose }: { id: string; onClose: () => void })
               )}
             </div>
           </div>
-          {calendar?.connected && t.dueDate && (
-            <label className="flex items-center gap-2.5 rounded-xl bg-sunk px-3.5 py-2.5">
-              <input type="checkbox" checked={t.inCalendar} onChange={e => toggleCalendar(e.target.checked)} className="h-4 w-4 accent-[rgb(var(--p))]" />
-              <Icon n="calendar" className="h-4 w-4 text-primary" />
-              <span>Na minha Google Agenda</span>
-            </label>
-          )}
+          {t.dueDate && <CalendarLink task={{ title: t.title, description: t.description, dueDate: t.dueDate }} />}
           <div className="-mx-2">
             {label('list', 'Descrição')}
             <textarea

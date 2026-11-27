@@ -108,8 +108,6 @@ export function useBacklogActions() {
     updateTask: (id: string, b: Body) => run(`/tasks/${id}`, 'PATCH', b) as Promise<TaskDto>,
     deleteTask: (id: string) => run(`/tasks/${id}`, 'DELETE'),
     duplicateTask: (id: string) => run(`/tasks/${id}/duplicate`) as Promise<TaskDto>,
-    addToCalendar: (id: string) => run(`/tasks/${id}/calendar`, 'POST') as Promise<TaskDto>,
-    removeFromCalendar: (id: string) => run(`/tasks/${id}/calendar`, 'DELETE') as Promise<TaskDto>,
     /** Ações em massa nas tarefas selecionadas. Em caso de erro (já mostrado na tela), devolve null. */
     bulkTasks: (ids: string[], action: 'sprint' | 'done' | 'delete') =>
       (run('/tasks/bulk', 'POST', { ids, action }) as Promise<{ count: number; offSprint: boolean; warn: boolean; xp: XpChange }>).catch(() => null),

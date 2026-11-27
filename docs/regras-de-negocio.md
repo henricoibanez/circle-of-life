@@ -247,13 +247,11 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
   - **Excluir:** apaga todas as selecionadas e estorna o XP que rendiam. (A confirmação é pedida na tela.)
   - Tarefas de outra pessoa são ignoradas; se nenhuma for da pessoa, é recusado.
 
-### Google Agenda (opcional)
+### Google Agenda
 
-- **RN-BKL-22** — Uma tarefa **com prazo** pode ser colocada na Google Agenda da pessoa (depois de conectar a agenda nas Configurações). Sem prazo, é recusado.
-- **RN-BKL-23** — Mudar o prazo atualiza o evento; tirar o prazo tira o evento; excluir a tarefa apaga o evento. Problemas com a agenda nunca impedem a edição da tarefa.
-- **RN-BKL-23a** — Pergunta da agenda (decisão do dono de 07/11/2026): ao fechar o detalhe de uma tarefa cujo prazo foi posto ou mudado (e que não está na agenda):
-  - com a agenda **conectada**, o app pergunta **sempre**, em toda tarefa;
-  - **sem** a agenda conectada (e com o Google configurado), sugere conectar; "Agora não" (ou fechar) **pausa a sugestão por 7 dias** (`CALENDAR_ASK_AGAIN_DAYS`), guardado na conta (`users.calendarAskedAt`), valendo em qualquer aparelho. Código: `calendarAskDue` em `packages/shared/src/notifications.ts` e `askConnect` no `CalendarService`.
+- **RN-BKL-22** — Decisão do dono de 27/11/2026 (como no app antigo): o app **não se conecta** à Google Agenda. Uma tarefa **com prazo** mostra **"Adicionar à Google Agenda"**, que abre a tela de novo evento da Google Agenda já preenchida (nome, dia inteiro do prazo, descrição); a pessoa termina e salva lá. Código: `googleCalendarUrl` em `apps/web/src/lib/calendar.ts`.
+- **RN-BKL-23** — O app não guarda nem acompanha o evento: mudar o prazo ou excluir a tarefa **não** mexe na agenda.
+- **RN-BKL-23a** — Ao fechar o detalhe de uma tarefa cujo prazo foi posto ou mudado, o app pergunta **sempre** "Colocar na Google Agenda?" (**Abrir a agenda** ou **Agora não**).
 
 ### Exportar e importar planilha
 

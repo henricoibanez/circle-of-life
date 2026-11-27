@@ -320,16 +320,16 @@ A planilha segue o modelo do app antigo, com estas colunas: área da vida, inici
 Toque numa tarefa para abrir o detalhe. A janela tem sempre o mesmo tamanho, em qualquer aba. Tudo se edita ali mesmo, como no Jira: toque no campo, mude e pronto. **As mudanças salvam sozinhas**, sem botão "Editar" ou "Salvar".
 
 - **Nome da tarefa**: toque no título no topo, escreva e toque fora (ou aperte Enter). Nome vazio não é salvo.
-- **Detalhes**: status, prioridade, prazo, épico (com a iniciativa entre parênteses), áreas da vida (toque para abrir a lista e marcar ou desmarcar; sem nenhuma marcada, a tarefa usa as do épico) e descrição. Se você pôs ou mudou o prazo, ao fechar o detalhe abre a janela **"Agendar na Google Agenda?"**: com a agenda conectada, a pergunta aparece **em toda tarefa** e **Agendar** coloca a tarefa na agenda (**Agora não** fecha sem fazer nada). Sem a agenda conectada, **Conectar a agenda** leva às Configurações; **Agora não** (ou fechar a janela) faz o app parar de sugerir por **7 dias**, em qualquer aparelho. Depois, a caixinha **Na minha Google Agenda** coloca ou tira a tarefa da agenda. Se a tarefa já está na agenda, mudar o prazo atualiza o evento sozinho, e apagar o prazo tira da agenda.
+- **Detalhes**: status, prioridade, prazo, épico (com a iniciativa entre parênteses), áreas da vida (toque para abrir a lista e marcar ou desmarcar; sem nenhuma marcada, a tarefa usa as do épico) e descrição. Se você pôs ou mudou o prazo, ao fechar o detalhe abre a janela **"Colocar na Google Agenda?"**: **Abrir a agenda** abre a Google Agenda com o evento já preenchido (**Agora não** fecha sem fazer nada). Com prazo, o botão **Adicionar à Google Agenda** também fica sempre no detalhe.
 - **Checklist**: pequenos passos dentro da tarefa. Adicione com **Novo item** e marque quando fizer.
 - **Anexos**: fotos, vídeos (até 50 MB) e documentos (PDF, Word, Excel, PowerPoint, TXT e CSV, até 10 MB), pelo botão **Anexar arquivo**. Documentos aparecem como um cartão com o tipo e o nome; tocar abre o arquivo. Vídeos abrem num player.
 - **Atividade**: o histórico do que aconteceu com a tarefa.
 
 No rodapé fica o botão **Excluir** (pede confirmação). Duplicar fica no menu "⋮" da tarefa no backlog.
 
-### Google Agenda (opcional)
+### Google Agenda
 
-Quando essa opção está disponível, você pode conectar a sua Google Agenda em **Meu Perfil** (**Conectar Google Agenda**). Depois, ao dar uma previsão de entrega a uma tarefa, marque **Adicionar à minha Google Agenda** para criar o evento com o título e a descrição.
+Toda tarefa com previsão de entrega tem o botão **Adicionar à Google Agenda** (no formulário da tarefa e no detalhe). Ele abre a Google Agenda (no celular, o app da agenda) na tela de **novo evento já preenchido** com o nome, o dia e a descrição da tarefa. Ajuste o que quiser (horário, lembrete, convidados) e salve por lá. Não precisa conectar a conta. Se você mudar o prazo depois, o evento **não muda sozinho**: abra de novo e ajuste na agenda.
 
 ---
 
@@ -604,7 +604,6 @@ Abra pelo cartão do seu nome no **Mais** ou por **Configurações**. A tela **M
   Ou escolha **Aleatório**: as cores mudam sozinhas a cada 2 minutos (o claro ou escuro continua como você escolheu).
 - **Aparência**: **Automática**, **Clara** ou **Escura**.
 - **Privacidade**: quem vê os seus posts e stories por padrão (**Todo mundo**, **Somente amigos** ou **Privado**). Dá para mudar em cada post.
-- **Google Agenda** (quando disponível): conectar ou desconectar.
 - **Notificações no celular**: ligar ou desligar neste aparelho.
 - **Sair da conta**.
 - **Excluir minha conta**: apaga para sempre o backlog, as sprints, os exercícios, os sonhos, as fotos e o XP. Para confirmar, digite **DELETAR** e toque em **Excluir para sempre**. Não dá para desfazer.
