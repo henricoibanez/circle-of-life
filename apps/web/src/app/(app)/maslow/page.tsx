@@ -183,7 +183,7 @@ export default function MaslowPage() {
                                 <input type="checkbox" className="sr-only" checked={on} onChange={() => toggle(key)} />
                                 <span className="min-w-0 flex-1">
                                   <span className="block text-[0.9375rem] font-medium">{x[0]}</span>
-                                  <span className="block text-[0.8125rem] text-muted">{x[1]}</span>
+                                  {x[1] && <span className="block text-[0.8125rem] text-muted">{x[1]}</span>}
                                 </span>
                                 <Tag c={on ? '#16a34a' : '#dc2626'}>{on ? 'Conquistado' : 'Em desenvolvimento'}</Tag>
                               </label>

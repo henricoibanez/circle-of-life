@@ -56,7 +56,7 @@ describe('Perfil e configurações', () => {
     await c.request('PUT', '/maslow/checks/fis-0', { checked: true });
     const u = (await c.request('GET', '/me/usage')).body;
     assert.equal(u.roda, 0.2);
-    assert.equal(u.maslow, 1 / 32);
+    assert.equal(u.maslow, 1 / 36); // 36 itens na pirâmide (folha do método)
   });
 
   test('excluir a conta apaga tudo e encerra a sessão', async () => {

@@ -69,7 +69,7 @@ export const JOURNEY_GUIDES: Partial<Record<JourneyPhase, { about: string[]; tod
   },
   maslow: {
     about: [
-      'A Pirâmide de Maslow organiza as necessidades humanas em 5 níveis: fisiológicas, segurança, relacionamento, estima e autorrealização.',
+      'A Pirâmide de Maslow organiza as necessidades humanas em 5 níveis: fisiológicas, segurança, sociais, estima e autorrealização.',
       'As necessidades da base costumam precisar estar atendidas para você subir com tranquilidade.',
       'Aqui você marca o que já está atendido na sua vida, fora e dentro do trabalho, e descobre em que nível está hoje.',
       'Isso mostra o que é base e o que é sonho no seu planejamento.',

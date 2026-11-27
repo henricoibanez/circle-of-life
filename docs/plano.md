@@ -635,7 +635,7 @@ Todos com prefixo `/api`, respostas em JSON, mensagens de erro em português. To
 | GET | `/roda` | Notas, média, histórico. |
 | PUT | `/roda/scores` | Atualiza notas (também usado no "Me ajude a refletir"). |
 | POST | `/roda/snapshots` | Registrar avaliação de hoje → +20 XP. |
-| GET | `/maslow` | Marcados, percentuais, nível atual, "N de 32 itens", reflexões. |
+| GET | `/maslow` | Marcados, percentuais, nível atual, "N de 36 itens", reflexões. |
 | PUT | `/maslow/checks/:itemKey` | Marcar/desmarcar. |
 | POST / DELETE | `/maslow/notes[/:id]` | Reflexões. |
 | GET / PUT | `/necrologio` | Ler e salvar o texto. |

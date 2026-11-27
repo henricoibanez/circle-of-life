@@ -235,10 +235,10 @@ Mostra o quanto você está contente hoje com cada área. Ela é a fotografia do
 
 ### Pirâmide de Maslow
 
-Organiza as necessidades em 5 níveis, da base para o topo: Fisiológicas, Segurança, Relacionamento, Estima e Autorrealização.
+Organiza as necessidades em 5 níveis, da base para o topo: Fisiológicas, Segurança, Sociais, Estima e Autorrealização. Os itens são os mesmos da folha da Pirâmide usada no método.
 
 - Toque num nível da pirâmide para ver os itens e marque o que já está atendido. Cada item diz se é **Fora do trabalho** ou **No trabalho**.
-- O topo mostra o **Progresso geral**, o **Nível atual** (por exemplo, "Nível atual: Segurança") e quantos itens estão marcados ("12 de 32 itens").
+- O topo mostra o **Progresso geral**, o **Nível atual** (por exemplo, "Nível atual: Segurança") e quantos itens estão marcados ("12 de 36 itens").
 - O nível atual é o primeiro, subindo da base, que ainda não está pelo menos 70% atendido.
 - Cada nível aparece como **Conquistado** ou **Em desenvolvimento**, e você pode **Adicionar reflexão** sobre ele.
 - Fora da Jornada, há o atalho **Ver insights** (leva ao Me analise) e o convite "Encontrou algo na base para cuidar?", com o botão **Criar iniciativa**.

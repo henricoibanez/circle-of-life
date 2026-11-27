@@ -25,6 +25,15 @@ describe('Pirâmide de Maslow', () => {
     assert.equal((await c.request('PUT', '/maslow/checks/fis-99', { checked: true })).status, 400);
   });
 
+  test('itens da folha do método: o último de cada nível existe e o seguinte não', async () => {
+    const { c } = await loginAs(api, 'mas4');
+    // aut tem 8 itens; os outros níveis, 7 (decisão do dono de 11/11/2026)
+    for (const [level, n] of [['aut', 8], ['est', 7], ['soc', 7], ['seg', 7], ['fis', 7]] as const) {
+      assert.equal((await c.request('PUT', `/maslow/checks/${level}-${n - 1}`, { checked: true })).status, 200, `${level}-${n - 1}`);
+      assert.equal((await c.request('PUT', `/maslow/checks/${level}-${n}`, { checked: true })).status, 400, `${level}-${n}`);
+    }
+  });
+
   test('reflexões por nível: criar, listar e apagar (só as próprias)', async () => {
     const me = await loginAs(api, 'mas2');
     const other = await loginAs(api, 'mas3');

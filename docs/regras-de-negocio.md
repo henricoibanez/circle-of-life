@@ -303,7 +303,8 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
 
 ### Pirâmide de Maslow
 
-- **RN-EXE-05** — A pessoa marca ou desmarca itens de uma lista fixa (cada um "Fora do trabalho" ou "No trabalho"), em 5 níveis: Fisiológicas, Segurança, Relacionamento, Estima e Autorrealização. Item fora da lista é recusado.
+- **RN-EXE-05** — A pessoa marca ou desmarca itens de uma lista fixa (cada um "Fora do trabalho" ou "No trabalho"), em 5 níveis: Fisiológicas, Segurança, Sociais, Estima e Autorrealização. Item fora da lista é recusado. A lista é a da folha do método (36 itens; `MASLOW` em `packages/shared/src/maslow.ts`).
+- **RN-EXE-05a** — Troca da lista (decisão do dono de 27/11/2026): quem tinha marcado um item que continua com **o mesmo nome** segue com ele marcado; marcações de itens que saíram ou mudaram de nome são apagadas; itens novos começam desmarcados.
 - **RN-EXE-06** — **Nível atual:** subindo da base para o topo, é o primeiro nível com **menos de 70%** dos itens marcados. Com todos acima disso, é Autorrealização.
 - **RN-EXE-07** — Reflexões por nível: de 1 a 1.000 caracteres; só o dono apaga.
 
