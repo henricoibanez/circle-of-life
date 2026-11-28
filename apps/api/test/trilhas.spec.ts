@@ -215,6 +215,58 @@ describe('Loja de trilhas', () => {
     await author.c.request('POST', `/trilhas/${id}/unpublish`);
     assert.equal((await buyer.c.request('GET', `/trilhas/${id}`)).status, 404);
   });
+
+  // Editar depois de publicada (decisão do dono de 27/11/2026): só quem criou e os admins.
+  test('editar trilha da loja: só autor e admin; admin muda na hora', async () => {
+    const id = (await publish(await makeEpic(author.c, 'Caminhada'))).body.id;
+    await admin.c.request('POST', `/trilhas/${id}/approve`);
+    assert.equal((await buyer.c.request('GET', `/trilhas/${id}`)).body.canEdit, false);
+    assert.equal((await buyer.c.request('PATCH', `/trilhas/${id}`, { title: 'Invasão' })).status, 403);
+    const adm = await admin.c.request('GET', `/trilhas/${id}`);
+    assert.equal(adm.body.canEdit, true);
+    assert.equal(adm.body.reviewer, true);
+    const r = (await admin.c.request('PATCH', `/trilhas/${id}`, { title: 'Caminhada leve', priceGems: 30, category: 'saude', tasks: ['Semana 1', 'Alongar'] })).body;
+    assert.equal(r.id, id);
+    assert.equal(r.status, 'aprovada');
+    const seen = (await buyer.c.request('GET', `/trilhas/${id}`)).body;
+    assert.equal(seen.title, 'Caminhada leve');
+    assert.equal(seen.priceGems, 30);
+    assert.deepEqual(seen.tasks, ['Semana 1', 'Alongar']);
+  });
+
+  test('autor edita a aprovada: vira versão nova em análise; a antiga segue na loja até aprovar', async () => {
+    const id = (await publish(await makeEpic(author.c, 'Ioga'))).body.id;
+    await admin.c.request('POST', `/trilhas/${id}/approve`);
+    const mine = (await author.c.request('GET', `/trilhas/${id}`)).body;
+    assert.equal(mine.canEdit, true);
+    assert.equal(mine.reviewer, false);
+    const v1 = (await author.c.request('PATCH', `/trilhas/${id}`, { title: 'Ioga 1' })).body;
+    assert.notEqual(v1.id, id);
+    assert.equal(v1.status, 'pendente');
+    assert.deepEqual(v1.tasks, ['Semana 1', 'Semana 2']);
+    // Editar de novo a aprovada troca a versão em análise (uma por vez).
+    const v2 = (await author.c.request('PATCH', `/trilhas/${id}`, { title: 'Ioga 2', priceGems: 15 })).body;
+    assert.equal((await admin.c.request('GET', `/trilhas/${v1.id}`)).status, 404);
+    assert.equal((await buyer.c.request('GET', `/trilhas/${id}`)).body.title, 'Ioga');
+    assert.equal((await buyer.c.request('GET', `/trilhas/${v2.id}`)).status, 404);
+    const notes = (await admin.c.request('GET', '/notifications')).body;
+    assert.ok(notes.some((n: { type: string; link: string }) => n.type === 'trilha_pendente' && n.link.endsWith(v2.id)));
+    await admin.c.request('POST', `/trilhas/${v2.id}/approve`);
+    assert.equal((await buyer.c.request('GET', `/trilhas/${id}`)).status, 404, 'a antiga sai da loja');
+    const now = (await buyer.c.request('GET', `/trilhas/${v2.id}`)).body;
+    assert.equal(now.title, 'Ioga 2');
+    assert.equal(now.priceGems, 15);
+  });
+
+  test('autor ajusta a recusada e ela volta para análise', async () => {
+    const id = (await publish(await makeEpic(author.c, 'Pilates'))).body.id;
+    await admin.c.request('POST', `/trilhas/${id}/reject`, { reason: 'Detalhe melhor' });
+    const r = (await author.c.request('PATCH', `/trilhas/${id}`, { description: 'Pilates em casa, três vezes por semana.' })).body;
+    assert.equal(r.id, id);
+    assert.equal(r.status, 'pendente');
+    assert.equal(r.rejectionReason, null);
+    assert.equal((await admin.c.request('GET', `/trilhas/${id}`)).body.canReview, true);
+  });
 });
 
 describe('Trilhas dos grupos', () => {
@@ -322,7 +374,7 @@ describe('Trilhas dos grupos', () => {
     assert.equal((await criadora.c.request('POST', `/groups/${groupId}/trilhas`, { trilhaId: pub.id })).status, 409, 'não duplica');
 
     assert.equal((await membro.c.request('PATCH', `/trilhas/${copy.id}`, { title: 'Outro' })).status, 403);
-    assert.equal((await author.c.request('PATCH', `/trilhas/${pub.id}`, { title: 'Outro' })).status, 404, 'trilha da loja não se edita');
+    assert.equal((await author.c.request('PATCH', `/trilhas/${copy.id}`, { title: 'Outro' })).status, 403, 'a cópia do grupo é dos gestores');
     const ed = (await criadora.c.request('PATCH', `/trilhas/${copy.id}`, { title: 'Corrida leve do grupo', tasks: ['Aquecer', 'Correr 2 km', 'Alongar'] })).body;
     assert.equal(ed.title, 'Corrida leve do grupo');
     assert.deepEqual(ed.tasks, ['Aquecer', 'Correr 2 km', 'Alongar']);

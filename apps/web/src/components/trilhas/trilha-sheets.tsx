@@ -63,7 +63,7 @@ const run = async (toast: (m: string) => void, setBusy: (b: boolean) => void, fn
 
 /**
  * Detalhe da trilha (um épico com as tarefas): importar ou comprar escolhendo a iniciativa;
- * aprovar ou recusar (admin do app na loja, gestor no grupo); editar (gestor, trilha do grupo).
+ * aprovar ou recusar (admin do app na loja, gestor no grupo); editar (quem criou e quem aprova).
  */
 export function TrilhaSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const { data: t } = useTrilha(id);
@@ -117,8 +117,7 @@ export function TrilhaSheet({ id, onClose }: { id: string; onClose: () => void }
       </p>
       <ul className="mt-1 divide-y divide-line">
         {t.tasks.map((task, i) => (
-          <li key={i} className="flex items-center gap-3 py-2.5 text-[0.9375rem]">
-            <span className="h-5 w-5 shrink-0 rounded-full border-2 border-line" />
+          <li key={i} className="py-2.5 text-[0.9375rem]">
             {task}
           </li>
         ))}
@@ -248,43 +247,140 @@ function ImportStep({ t, needsPayment, onBack, onDone }: { t: TrilhaDetailDto; n
   );
 }
 
-/** Gestor edita a trilha do grupo: nome, descrição, área e tarefas. Quem já importou não muda. */
+/**
+ * Editar a trilha publicada (quem criou e quem aprova; decisão do dono de 27/11/2026): nome, descrição,
+ * categoria, áreas, preço, capa e tarefas. Quem aprova muda na hora; o autor manda para aprovação de novo.
+ * Quem já importou não muda.
+ */
 function TrilhaEditSheet({ t, onClose }: { t: TrilhaDetailDto; onClose: () => void }) {
   const actions = useTrilhaActions();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({ title: t.title, description: t.description, areas: t.areas as AreaId[] });
+  const [f, setF] = useState({
+    title: t.title,
+    description: t.description,
+    category: t.category,
+    areas: t.areas as AreaId[],
+    paid: t.priceGems > 0,
+    priceGems: t.priceGems || 50,
+  });
   const [tasks, setTasks] = useState(t.tasks);
+  // undefined = mantém a capa; null = tira; objeto = capa nova.
+  const [cover, setCover] = useState<{ id: string; url: string } | null | undefined>(undefined);
+  const coverUrl = cover === undefined ? t.coverUrl : cover?.url ?? null;
   const clean = tasks.map(x => x.trim()).filter(Boolean);
   const save = () =>
-    run(toast, setBusy, () => actions.edit(t.id, { ...f, title: f.title.trim(), description: f.description.trim(), tasks: clean }), 'Trilha atualizada').then(ok => ok && onClose());
+    run(toast, setBusy, async () => {
+      const r = await actions.edit(t.id, {
+        title: f.title.trim(),
+        description: f.description.trim(),
+        category: f.category,
+        areas: f.areas,
+        tasks: clean,
+        ...(t.groupId ? {} : { priceGems: f.paid ? Math.max(1, Math.round(f.priceGems)) : 0 }),
+        ...(cover === undefined ? {} : { coverFileId: cover?.id ?? null }),
+      });
+      const sent = r.status === 'pendente' && (r.id !== t.id || t.status === 'recusada');
+      toast(sent ? (t.groupId ? 'Enviada aos gestores do grupo para aprovar' : 'Enviada para aprovação. A versão atual continua na loja até lá.') : 'Trilha atualizada');
+      onClose();
+    });
 
   return (
     <Sheet
-      title="Editar trilha do grupo"
+      title="Editar trilha"
       onClose={onClose}
       footer={
         <>
           <Button variant="line" className="flex-1" onClick={onClose}>
             Cancelar
           </Button>
-          <Button variant="accent" className="flex-1" disabled={busy || !f.title.trim() || !clean.length} onClick={save}>
+          <Button variant="accent" className="flex-1" disabled={busy || !f.title.trim() || f.description.trim().length < 10 || !clean.length || !f.areas.length} onClick={save}>
             Salvar
           </Button>
         </>
       }
     >
       <div className="space-y-4">
-        <p className="text-sm text-muted">As mudanças valem para quem importar daqui para a frente. Quem já importou continua com a versão que baixou.</p>
+        <p className="text-sm text-muted">
+          {t.reviewer
+            ? 'As mudanças valem na hora para quem importar daqui para a frente.'
+            : t.status === 'aprovada'
+              ? `A versão editada vai para aprovação ${t.groupId ? 'dos gestores do grupo' : 'de um administrador'}. Até lá, a versão atual continua no ar.`
+              : 'As mudanças vão junto para a aprovação.'}{' '}
+          Quem já importou continua com a versão que baixou.
+        </p>
         <Field label="Nome">
           <input className={inputCls} maxLength={120} value={f.title} onChange={e => setF({ ...f, title: e.target.value })} />
         </Field>
         <Field label="Descrição">
           <textarea rows={3} maxLength={600} className={inputCls} value={f.description} onChange={e => setF({ ...f, description: e.target.value })} />
+          {f.description.trim().length < 10 && <p className="mt-1 text-xs text-amber-700">Escreva pelo menos 10 letras (faltam {10 - f.description.trim().length}).</p>}
+        </Field>
+        <Field label="Categoria">
+          <select className={inputCls} value={f.category} onChange={e => setF({ ...f, category: e.target.value as TrilhaCategory })}>
+            {TRILHA_CATEGORIES.map(c => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
         </Field>
         <Field label="Áreas da vida">
           <AreaPicker multi value={f.areas} onChange={areas => setF({ ...f, areas })} />
         </Field>
+        {!t.groupId && (
+          <Field label="Preço">
+            <Seg
+              items={[
+                { id: 'free' as const, label: 'Grátis' },
+                { id: 'paid' as const, label: 'Paga em círculos' },
+              ]}
+              value={f.paid ? 'paid' : 'free'}
+              onChange={v => setF({ ...f, paid: v === 'paid' })}
+            />
+          </Field>
+        )}
+        {!t.groupId && f.paid && (
+          <Field label="Quantos círculos">
+            <input type="number" min={1} step={10} className={inputCls} value={f.priceGems} onChange={e => setF({ ...f, priceGems: Number(e.target.value) })} />
+          </Field>
+        )}
+        <div>
+          <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed border-line p-3 text-sm text-muted hover:border-primary/40">
+            {coverUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={coverUrl} alt="" className="h-14 w-20 rounded-lg object-cover" />
+            ) : (
+              <Icon n="camera" />
+            )}
+            {busy ? 'Enviando…' : coverUrl ? 'Trocar capa' : 'Capa (opcional). Sem imagem, usamos uma ilustração da área.'}
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={async e => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                setBusy(true);
+                try {
+                  const up = await uploadImage(file, 'trilha', 1200);
+                  setCover({ id: up.id, url: up.url });
+                } catch (err) {
+                  toast(err instanceof Error ? err.message : 'Não foi possível enviar a capa.');
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            />
+          </label>
+          {coverUrl && (
+            <button className="mt-1.5 text-xs font-semibold text-red-600" onClick={() => setCover(null)}>
+              Tirar a capa
+            </button>
+          )}
+          <ImageHint purpose="trilha" />
+        </div>
         <Field label="Tarefas">
           <div className="space-y-2">
             {tasks.map((task, i) => (

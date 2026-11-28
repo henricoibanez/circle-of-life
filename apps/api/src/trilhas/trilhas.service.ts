@@ -15,7 +15,7 @@ type WithCounts = Trilha & {
 };
 
 export type PublishInput = { title?: string; description: string; category: TrilhaCategory; priceGems: number; coverFileId?: string | null; groupId?: string | null };
-export type TrilhaEditInput = { title?: string; description?: string; areas?: AreaId[]; tasks?: string[] };
+export type TrilhaEditInput = { title?: string; description?: string; category?: TrilhaCategory; areas?: AreaId[]; priceGems?: number; coverFileId?: string | null; tasks?: string[] };
 
 /**
  * Trilhas: cada trilha é um épico pronto (com as tarefas) para importar no backlog.
@@ -126,13 +126,16 @@ export class TrilhasService {
     const { t, gestor } = await this.visible(user, id);
     const tasks = await this.prisma.trilhaTask.findMany({ where: { trilhaId: id }, orderBy: { position: 'asc' }, select: { title: true } });
     const [dto] = await this.dtos([t], user, gestor);
+    const reviewer = t.groupId ? gestor : user.role === 'admin';
     return {
       ...dto!,
       tasks: tasks.map(x => x.title),
       group: t.group,
       // Na loja, o admin do app revisa qualquer trilha (inclusive a própria: pode ser o único admin).
       canReview: t.status === 'pendente' && (t.groupId ? gestor && t.authorId !== user.id : user.role === 'admin'),
-      canEdit: Boolean(t.groupId) && gestor && t.status === 'aprovada',
+      // Editar: quem criou e quem aprova (admin do app na loja; gestor no grupo).
+      canEdit: t.status !== 'despublicada' && (reviewer || (await this.isEditingAuthor(user, t))),
+      reviewer,
     };
   }
 
@@ -330,30 +333,123 @@ export class TrilhasService {
     return this.detail(user, copy.id);
   }
 
-  /** Gestor edita uma trilha do grupo (nome, descrição, área e tarefas). Não mexe em quem já importou. */
+  /** Quem aprova a trilha: admin do app (loja) ou gestor do grupo (grupo). */
+  private async isReviewer(user: User, t: Pick<Trilha, 'groupId'>) {
+    return t.groupId ? (await this.role(user.id, t.groupId)) === 'admin' : user.role === 'admin';
+  }
+
+  /**
+   * O autor edita a própria trilha. No grupo, só enquanto for membro; a cópia trazida da loja
+   * é do grupo (quem edita são os gestores), mesmo guardando o nome de quem criou a original.
+   */
+  private async isEditingAuthor(user: User, t: Pick<Trilha, 'groupId' | 'authorId' | 'copiedFromId'>) {
+    if (t.authorId !== user.id) return false;
+    if (!t.groupId) return true;
+    return !t.copiedFromId && (await this.role(user.id, t.groupId)) !== null;
+  }
+
+  /**
+   * Editar a trilha depois de publicada (decisão do dono de 27/11/2026): só quem criou e quem aprova
+   * (admin do app na loja; gestor no grupo). Dá para mudar tudo: nome, descrição, categoria, áreas,
+   * preço, capa e tarefas.
+   * - Quem aprova: a mudança vale na hora.
+   * - O autor: trilha aprovada vira uma versão nova "Em análise" (a aprovada segue no ar até a nova ser
+   *   aprovada); trilha pendente ou recusada é ajustada e volta para "Em análise".
+   * Quem já importou continua com a versão que baixou.
+   */
   async edit(user: User, id: string, input: TrilhaEditInput) {
-    const t = await this.prisma.trilha.findUnique({ where: { id } });
-    if (!t || !t.groupId) throw new NotFoundException('Trilha não encontrada.');
-    if ((await this.role(user.id, t.groupId)) !== 'admin') throw new ForbiddenException('Só os gestores do grupo editam as trilhas do grupo.');
-    const tasks = input.tasks?.map(x => x.trim()).filter(Boolean);
-    if (tasks && !tasks.length) throw new BadRequestException('A trilha precisa ter pelo menos uma tarefa.');
+    const t = await this.prisma.trilha.findUnique({ where: { id }, include: { tasks: { orderBy: { position: 'asc' } }, group: { select: { id: true, name: true } } } });
+    if (!t || t.status === 'despublicada') throw new NotFoundException('Trilha não encontrada.');
+    const reviewer = await this.isReviewer(user, t);
+    if (!reviewer && !(await this.isEditingAuthor(user, t))) {
+      throw new ForbiddenException(t.groupId ? 'Só quem criou ou um gestor do grupo edita esta trilha.' : 'Só quem criou ou um administrador edita esta trilha.');
+    }
+    if (input.priceGems !== undefined && (input.priceGems < 0 || !Number.isInteger(input.priceGems))) throw new BadRequestException('O preço em círculos precisa ser um número inteiro (0 = grátis).');
+    if (input.coverFileId) await this.uploads.readyFile(user.id, input.coverFileId, 'trilha');
+
+    // Tarefas: quem continua com o mesmo nome guarda a descrição e as áreas que já tinha.
+    let tasks: { title: string; description: string; areas: AreaId[]; position: number }[] | undefined;
+    if (input.tasks) {
+      const titles = input.tasks.map(x => x.trim().slice(0, 200)).filter(Boolean);
+      if (!titles.length) throw new BadRequestException('A trilha precisa ter pelo menos uma tarefa.');
+      const old = [...t.tasks];
+      tasks = titles.map((title, position) => {
+        const i = old.findIndex(o => o.title === title);
+        const prev = i >= 0 ? old.splice(i, 1)[0] : undefined;
+        return { title, description: prev?.description ?? '', areas: (prev?.areas ?? []) as AreaId[], position };
+      });
+    }
+    const areas = input.areas?.length ? [...new Set(input.areas)] : undefined;
+    const data = {
+      title: input.title?.trim() || undefined,
+      description: input.description?.trim(),
+      category: input.category,
+      // Trilha de grupo é sempre grátis.
+      priceGems: t.groupId ? undefined : input.priceGems,
+      coverFileId: input.coverFileId,
+      ...(areas ? { area: areas[0]!, areas, art: AREA[areas[0]!].art, color: AREA[areas[0]!].color } : {}),
+    };
+
+    // Autor editando a versão aprovada: nasce uma versão nova para aprovar.
+    if (!reviewer && t.status === 'aprovada') {
+      const created = await this.prisma.$transaction(async tx => {
+        // Uma versão nova por vez: a que ainda esperava aprovação dá lugar a esta.
+        await tx.trilha.updateMany({ where: { replacesId: t.id, status: { in: ['pendente', 'recusada'] } }, data: { status: 'despublicada' } });
+        return tx.trilha.create({
+          data: {
+            rootId: t.rootId,
+            replacesId: t.id,
+            authorId: t.authorId,
+            groupId: t.groupId,
+            sourceEpicId: t.sourceEpicId,
+            copiedFromId: t.copiedFromId,
+            title: data.title ?? t.title,
+            description: data.description ?? t.description,
+            category: data.category ?? t.category,
+            area: data.area ?? t.area,
+            areas: data.areas ?? t.areas,
+            art: data.art ?? t.art,
+            color: data.color ?? t.color,
+            coverText: t.coverText,
+            coverFileId: data.coverFileId === undefined ? t.coverFileId : data.coverFileId,
+            priceGems: data.priceGems ?? t.priceGems,
+            status: 'pendente',
+            tasks: { create: (tasks ?? t.tasks).map((x, position) => ({ title: x.title, description: x.description, areas: x.areas, position })) },
+          },
+        });
+      });
+      await this.notifyReviewers(user, t.group, created);
+      return this.detail(user, created.id);
+    }
+
+    const resubmit = !reviewer && t.status === 'recusada';
     await this.prisma.$transaction(async tx => {
       await tx.trilha.update({
         where: { id },
-        data: {
-          title: input.title?.trim() || undefined,
-          description: input.description?.trim(),
-          ...(input.areas?.length
-            ? { area: input.areas[0]!, areas: [...new Set(input.areas)], ...(t.coverFileId ? {} : { art: AREA[input.areas[0]!].art, color: AREA[input.areas[0]!].color }) }
-            : {}),
-        },
+        data: { ...data, ...(resubmit ? { status: 'pendente' as const, rejectionReason: null, reviewedById: null, reviewedAt: null } : {}) },
       });
       if (tasks) {
         await tx.trilhaTask.deleteMany({ where: { trilhaId: id } });
-        await tx.trilhaTask.createMany({ data: tasks.map((title, position) => ({ trilhaId: id, title: title.slice(0, 200), position })) });
+        await tx.trilhaTask.createMany({ data: tasks.map(x => ({ ...x, trilhaId: id })) });
       }
     });
+    if (resubmit) await this.notifyReviewers(user, t.group, { id: t.id, title: data.title ?? t.title });
     return this.detail(user, id);
+  }
+
+  /** Avisa quem aprova que há uma trilha (ou versão nova) esperando: admins (loja) ou gestores (grupo). */
+  private async notifyReviewers(actor: User, group: { id: string; name: string } | null, t: Pick<Trilha, 'id' | 'title'>) {
+    if (group) {
+      const gestores = await this.prisma.groupMember.findMany({ where: { groupId: group.id, role: 'admin', userId: { not: actor.id } }, select: { userId: true } });
+      for (const g of gestores) {
+        await this.notifications.notify({ userId: g.userId, type: 'grupo_trilha_sugerida', title: `Trilha editada em ${group.name}`, body: `${actor.name} editou “${t.title}”.`, link: `/grupos/${group.id}?trilha=${t.id}`, actorId: actor.id, refId: t.id });
+      }
+      return;
+    }
+    const admins = await this.prisma.user.findMany({ where: { role: 'admin', id: { not: actor.id } }, select: { id: true } });
+    for (const a of admins) {
+      await this.notifications.notify({ userId: a.id, type: 'trilha_pendente', title: 'Trilha aguardando aprovação', body: `${actor.name} editou “${t.title}”.`, link: `/loja?trilha=${t.id}`, actorId: actor.id, refId: t.id });
+    }
   }
 
   // ---------- Favoritar e importar ----------

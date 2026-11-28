@@ -1,6 +1,6 @@
 'use client';
 
-import type { AreaId, TrilhaDetailDto, TrilhaDto, TrilhaImportInput, XpChange } from '@circle/shared';
+import type { TrilhaDetailDto, TrilhaDto, TrilhaImportInput, XpChange } from '@circle/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Me } from './api';
 import { BACKLOG_KEY } from './backlog';
@@ -43,11 +43,14 @@ export function useTrilhaActions() {
       if (r.groupId) qc.invalidateQueries({ queryKey: ['group', r.groupId] });
       return r;
     },
-    /** Gestor edita uma trilha do grupo. */
-    edit: async (id: string, body: { title?: string; description?: string; area?: AreaId; tasks?: string[] }) => {
+    /**
+     * Edita a trilha (quem criou ou quem aprova). Se o autor editou a versão aprovada, a resposta é a
+     * versão nova "Em análise" (outro id); a aprovada continua no ar até lá.
+     */
+    edit: async (id: string, body: Record<string, unknown>) => {
       const r = await api<TrilhaDetailDto>(`/trilhas/${id}`, { method: 'PATCH', body });
-      qc.setQueryData(['trilha', id], r);
-      if (r.groupId) qc.invalidateQueries({ queryKey: ['group', r.groupId] });
+      qc.setQueryData(['trilha', r.id], r);
+      refresh(id);
       return r;
     },
   };

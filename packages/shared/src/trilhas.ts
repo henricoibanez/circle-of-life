@@ -52,7 +52,14 @@ export type TrilhaDto = {
  * Detalhe: as tarefas do épico. `canReview`: pode aprovar ou recusar (admin do app na loja,
  * gestor no grupo). `canEdit`: gestor do grupo dono da trilha.
  */
-export type TrilhaDetailDto = TrilhaDto & { tasks: string[]; group: { id: string; name: string } | null; canReview: boolean; canEdit: boolean };
+export type TrilhaDetailDto = TrilhaDto & {
+  tasks: string[];
+  group: { id: string; name: string } | null;
+  canReview: boolean;
+  canEdit: boolean;
+  /** Quem vê aprova esta trilha (admin do app na loja; gestor no grupo): a edição vale na hora. */
+  reviewer: boolean;
+};
 
 /** Onde o épico baixado entra: numa iniciativa sua ou numa nova. */
 export type TrilhaImportInput = { initiativeId: string } | { newInitiative: string };

@@ -16,6 +16,10 @@ class PublishDto {
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() groupId?: string | null;
 }
 class EditDto {
+  @IsOptional() @IsIn(TRILHA_CATEGORY_IDS, { message: 'categoria inválida' }) category?: TrilhaCategory;
+  @IsOptional() @IsInt({ message: 'o preço precisa ser um número inteiro' }) @Min(0) @Max(100_000) priceGems?: number;
+  /** Nova capa (id do arquivo enviado), null = tirar a capa, ausente = manter. */
+  @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() coverFileId?: string | null;
   @IsOptional() @IsString() @MinLength(1) @MaxLength(120, { message: 'o nome pode ter até 120 caracteres' }) title?: string;
   @IsOptional() @IsString() @MaxLength(600, { message: 'a descrição pode ter até 600 caracteres' }) description?: string;
   @IsOptional() @IsArray() @ArrayMaxSize(AREA_IDS.length) @IsIn(AREA_IDS, { each: true, message: 'área inválida' }) areas?: AreaId[];

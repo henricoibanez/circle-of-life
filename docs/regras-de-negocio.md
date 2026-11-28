@@ -342,6 +342,7 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
   - Trilhas de grupo nunca aparecem na loja.
 - **RN-TRI-06** — **Só admins do app aprovam ou recusam** trilhas da loja, inclusive a própria (pode haver um único admin). Só trilhas pendentes podem ser revisadas. Recusar aceita um **motivo opcional** (até 500 caracteres) e o autor é avisado, para ajustar e publicar de novo. Aprovar também avisa o autor.
 - **RN-TRI-07** — **Nova versão:** publicar de novo o mesmo épico cria uma nova versão pendente. A versão aprovada **continua na loja** até a nova ser aprovada; aí a antiga sai. Uma versão anterior ainda pendente ou recusada é substituída.
+- **RN-TRI-07a** — **Editar depois de publicada** (decisão do dono de 27/11/2026): só **quem criou** e **quem aprova** (admin do app na loja; gestor no grupo). Dá para mudar nome, descrição, categoria, áreas, preço (só loja), capa e tarefas. Quem aprova muda **na hora**. O **autor** que edita a versão **aprovada** cria uma **versão nova pendente** (como em RN-TRI-07: a aprovada segue no ar até a nova ser aprovada; só uma versão em análise por vez) e quem aprova é avisado. Pendente ou recusada é ajustada no lugar; a recusada volta para pendente. Tarefas que continuam com o mesmo nome guardam a descrição e as áreas. Nada muda para quem já importou.
 - **RN-TRI-08** — **Tirar da loja:** o autor ou um admin do app. Quem já importou continua com a cópia no backlog.
 
 ### Importar e comprar
@@ -362,7 +363,7 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
   - **membro comum** só **sugere**: fica pendente e os gestores são avisados. O gestor aprova ou recusa (motivo opcional); o autor é avisado.
 - **RN-TRI-18** — Membros veem as trilhas aprovadas. Gestores veem também todas as sugestões pendentes; o membro vê as próprias sugestões (pendentes ou recusadas).
 - **RN-TRI-19** — **Trazer da loja:** só gestor, e só trilhas **aprovadas** da loja. Cria uma **cópia do grupo** (a da loja não muda). Se a trilha é paga, o gestor precisa já tê-la comprado (ou ser o autor). A mesma trilha não entra duas vezes no grupo.
-- **RN-TRI-20** — **Editar** (nome, descrição, áreas e lista de tarefas): só gestores, e só trilhas do grupo. A trilha precisa ficar com pelo menos 1 tarefa; até 100 tarefas, cada uma com até 200 caracteres. Editar não muda o que já foi importado.
+- **RN-TRI-20** — **Editar** no grupo: gestores (na hora) e o autor enquanto for membro (vai para os gestores aprovarem; ver RN-TRI-07a). A **cópia trazida da loja** é do grupo: só os gestores editam. A trilha precisa ficar com pelo menos 1 tarefa; até 100 tarefas, cada uma com até 200 caracteres. Editar não muda o que já foi importado.
 - **RN-TRI-21** — **Tirar do grupo:** o autor ou um gestor. Quem já importou continua com o épico.
 
 ## 10. Feed e posts (RN-FEED)

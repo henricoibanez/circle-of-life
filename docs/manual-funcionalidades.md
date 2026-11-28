@@ -580,6 +580,10 @@ Uma **trilha** é um épico pronto, com as tarefas, para importar no seu backlog
 
 **Aprovação.** Toda trilha da loja passa pela aprovação de um administrador antes de aparecer para todos. Enquanto isso, você a vê como **Em análise**. Se for recusada, aparece como **Recusada**, com o motivo, para você ajustar e mandar de novo. O autor pode **Tirar da loja** quando quiser; quem já importou continua com o épico.
 
+**Editar a trilha.** Quem criou a trilha e os administradores veem **Editar trilha** no detalhe. Dá para mudar tudo: nome, descrição, categoria, áreas, preço, capa e tarefas. Quando um administrador edita, a mudança vale na hora. Quando o autor edita uma trilha já aprovada, a versão editada vai para aprovação e a versão atual continua na loja até um administrador aprovar a nova. Uma trilha recusada, depois de editada, volta para **Em análise**. Quem já importou continua com a versão que baixou.
+
+No detalhe da trilha, as tarefas aparecem como uma lista simples, sem bolinhas para marcar.
+
 ---
 
 ## 11. Perfil e configurações
