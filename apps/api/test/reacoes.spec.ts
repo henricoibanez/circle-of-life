@@ -18,7 +18,7 @@ describe('Reações', () => {
   test('comentário: reagir, trocar a reação e tirar', async () => {
     const ana = await loginAs(api, 'reana');
     const bia = await loginAs(api, 'rebia');
-    const post = (await ana.c.request('POST', '/posts', { text: 'Corri 5 km!' })).body.post;
+    const post = (await ana.c.request('POST', '/posts', { text: 'Corri 5 km!', visibility: 'publico' })).body.post;
     const c = (await ana.c.request('POST', `/posts/${post.id}/comments`, { text: 'Boa!' })).body.comments[0];
     const url = `/posts/${post.id}/comments/${c.id}/reaction`;
 

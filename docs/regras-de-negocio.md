@@ -99,7 +99,7 @@ Versão de 06/11/2026. Conferida no código da API (`apps/api/src`) e nos testes
 - **RN-CONTA-01** — O **ID** (@) é criado sozinho a partir do nome (sem acento, minúsculo, só letras e números; se repetir, ganha um número: "maria", "maria2"…).
 - **RN-CONTA-02** — A pessoa pode trocar o ID: de **3 a 30** caracteres, só letras minúsculas, números, ponto ou sublinhado, e **único** no app (repetido é recusado).
 - **RN-CONTA-03** — Nome: 1 a 80 caracteres. Bio: até 300 caracteres. Trocar ou tirar a foto apaga a foto antiga do storage.
-- **RN-CONTA-04** — Preferências: paleta (Natureza, Serenity, Soft, Dourado, Mindfulness, Premium), modo aleatório, aparência (automática, clara, escura) e **visibilidade padrão** dos posts e stories (Todo mundo, Somente amigos, Privado; o padrão é Todo mundo).
+- **RN-CONTA-04** — Preferências: paleta (Natureza, Serenity, Soft, Dourado, Mindfulness, Premium), modo aleatório, aparência (automática, clara, escura) e **visibilidade padrão** dos posts e stories (Todo mundo, Somente amigos, Privado; o padrão é **Somente amigos**). Escolher **Todo mundo** (no perfil, no post ou no story) sempre pede confirmação: avisa que qualquer pessoa do aplicativo vai ver. Na mudança, quem estava em Todo mundo passou para Somente amigos; os posts já publicados não mudaram (decisão do dono de 27/11/2026).
 - **RN-CONTA-05** — **Excluir minha conta** exige digitar **DELETAR** (a API confere; maiúsculas e minúsculas não importam). É definitivo e:
   - apaga todos os dados da pessoa e todos os arquivos dela no storage;
   - apaga os **convites e códigos** daquele e-mail, para que um admin possa convidar de novo e a pessoa recomece do zero;

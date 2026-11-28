@@ -63,7 +63,7 @@ model User {
   palette               Palette    @default(natureza)
   randomTheme           Boolean    @default(false)
   themeMode             ThemeMode  @default(auto)
-  defaultPostVisibility Visibility @default(publico)
+  defaultPostVisibility Visibility @default(amigos)
   /// Passa pela Jornada de primeiro acesso (Minha vida trava o quadro). Quem já usava o app fica com false (tudo liberado).
   journey               Boolean    @default(false)
   /// Quando viu as boas-vindas da Jornada.

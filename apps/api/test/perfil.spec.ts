@@ -44,8 +44,10 @@ describe('Perfil e configurações', () => {
 
   test('preferências de tema e visibilidade padrão dos posts', async () => {
     const { c } = await loginAs(api, 'perf4');
-    const r = await c.request('PATCH', '/me/preferences', { palette: 'serenity', randomTheme: true, themeMode: 'dark', defaultPostVisibility: 'amigos' });
-    assert.deepEqual(r.body.preferences, { palette: 'serenity', randomTheme: true, themeMode: 'dark', defaultPostVisibility: 'amigos' });
+    // Conta nova começa em "Somente amigos" (decisão do dono de 27/11/2026).
+    assert.equal((await c.request('GET', '/me')).body.preferences.defaultPostVisibility, 'amigos');
+    const r = await c.request('PATCH', '/me/preferences', { palette: 'serenity', randomTheme: true, themeMode: 'dark', defaultPostVisibility: 'publico' });
+    assert.deepEqual(r.body.preferences, { palette: 'serenity', randomTheme: true, themeMode: 'dark', defaultPostVisibility: 'publico' });
     assert.equal((await c.request('PATCH', '/me/preferences', { palette: 'rosa' })).status, 400);
   });
 

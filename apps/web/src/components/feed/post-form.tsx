@@ -1,9 +1,9 @@
 'use client';
 
-import { AREAS, type AreaId, MAX_POST_IMAGES, MAX_POST_VIDEOS, MEDIA_RULES, type MediaDto, type PostDraft, type PostDto, type VideoClip, VISIBILITY, type Visibility } from '@circle/shared';
+import { AREAS, type AreaId, MAX_POST_IMAGES, MAX_POST_VIDEOS, MEDIA_RULES, type MediaDto, type PostDraft, type PostDto, type VideoClip, type Visibility } from '@circle/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/icon';
-import { Avatar, Field, ImageHint, inputCls, Seg } from '@/components/primitives';
+import { Avatar, Field, ImageHint, inputCls } from '@/components/primitives';
 import { Sheet, useSheets } from '@/components/sheet';
 import { useToast } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { useMe } from '@/lib/me';
 import { useGroups } from '@/lib/social';
 import { acceptFor, checkFile, uploadFile, uploadImage, videoDuration } from '@/lib/upload';
 import { ClipPicker, ClipVideo, UploadBar } from '@/components/media';
+import { VisibilitySeg } from '@/components/feed/visibility-seg';
 
 /** Trecho máximo de vídeo no post (segundos). */
 const POST_VIDEO_MAX = MEDIA_RULES.post.video!.maxSeconds!;
@@ -33,7 +34,7 @@ export function PostForm({ draft, groupId, post, onClose }: { draft?: PostDraft;
     areas: post ? post.areas : draft?.area ? [draft.area] : ([] as AreaId[]),
     groups: post ? post.groups.map(g => g.id) : groupId ? [groupId] : ([] as string[]),
     tags: post?.tags.join(', ') ?? '',
-    visibility: (post?.visibility ?? me?.preferences.defaultPostVisibility ?? 'publico') as Visibility,
+    visibility: (post?.visibility ?? me?.preferences.defaultPostVisibility ?? 'amigos') as Visibility,
   });
   const [media, setMedia] = useState<MediaDto[]>(post?.media ?? []);
   // Vídeo novo: prévia local, andamento do envio e trecho escolhido (o vídeo que já estava no post mantém o trecho dele).
@@ -296,7 +297,7 @@ export function PostForm({ draft, groupId, post, onClose }: { draft?: PostDraft;
         </Field>
         <div>
           <p className="mb-1.5 text-sm font-semibold">Quem pode ver</p>
-          <Seg items={VISIBILITY.map(v => ({ id: v.id, label: v.label }))} value={f.visibility} onChange={visibility => setF({ ...f, visibility })} />
+          <VisibilitySeg value={f.visibility} onChange={visibility => setF(prev => ({ ...prev, visibility }))} />
           <p className="mt-1.5 text-xs text-muted">
             {f.visibility === 'publico' ? 'Todas as pessoas do app.' : f.visibility === 'amigos' ? 'Só os seus amigos.' : 'Só você.'}
             {f.groups.length > 0 && (f.visibility === 'publico' ? ' O post também aparece nos grupos escolhidos.' : ' E os membros dos grupos escolhidos.')}

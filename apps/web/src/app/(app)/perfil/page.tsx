@@ -24,6 +24,7 @@ import { since } from '@/lib/time';
 import { disablePush, enablePush, pushActive, pushSupported } from '@/lib/notifications';
 import { uploadImage } from '@/lib/upload';
 import { NotificationPrefsCard } from '@/components/notification-prefs';
+import { VisibilitySeg } from '@/components/feed/visibility-seg';
 
 type Usage = { maslow: number; roda: number; necrologio: number; quadro: number; backlog: number };
 type Activity = { id: string; icon: IconName; text: string; link: string; createdAt: string };
@@ -34,12 +35,6 @@ const TOOLS: { key: keyof Usage; href: string; n: IconName; l: string; c: string
   { key: 'necrologio', href: '/necrologio', n: 'feather', l: 'Necrológio', c: '#7c4dde' },
   { key: 'quadro', href: '/quadro', n: 'eye', l: 'Quadro de Visualização', c: '#f59e0b' },
   { key: 'backlog', href: '/backlog', n: 'board', l: 'Backlog Estruturado', c: '#ef4444' },
-];
-
-const VISIBILITY = [
-  { id: 'publico' as const, label: 'Todo mundo' },
-  { id: 'amigos' as const, label: 'Somente amigos' },
-  { id: 'privado' as const, label: 'Privado' },
 ];
 
 /** Meu Perfil e configurações (como no protótipo, com XP, gemas e ofensiva; sem nível). */
@@ -315,7 +310,7 @@ export default function PerfilPage() {
         <Card className="p-4">
           <h2 className="font-semibold">Privacidade</h2>
           <p className="mb-3 text-xs text-muted">Quem vê os seus posts e stories, por padrão. Dá para mudar em cada post.</p>
-          <Seg items={VISIBILITY} value={prefs.defaultPostVisibility} onChange={defaultPostVisibility => setPrefs({ defaultPostVisibility })} />
+          <VisibilitySeg value={prefs.defaultPostVisibility} onChange={defaultPostVisibility => setPrefs({ defaultPostVisibility })} />
         </Card>
 
         <PushCard />

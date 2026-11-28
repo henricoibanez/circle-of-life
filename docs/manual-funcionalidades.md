@@ -516,7 +516,7 @@ Pelo botão **+** > **Novo post**, ou ao compartilhar uma conclusão. O post tem
 - **Áreas** (quantas quiser, com **Marcar todas**);
 - **Grupos** (quantos quiser);
 - **Hashtags**;
-- **Quem pode ver**: **Todo mundo**, **Somente amigos** ou **Privado** (só você).
+- **Quem pode ver**: **Todo mundo**, **Somente amigos** ou **Privado** (só você). Já vem marcado o seu padrão do perfil (de início, **Somente amigos**). Ao escolher **Todo mundo**, o app pergunta se é isso mesmo, porque qualquer pessoa do aplicativo vai ver.
 
 Quem vê o post é quem a visibilidade libera **mais** os membros dos grupos escolhidos.
 
@@ -603,7 +603,7 @@ Abra pelo cartão do seu nome no **Mais** ou por **Configurações**. A tela **M
 
   Ou escolha **Aleatório**: as cores mudam sozinhas a cada 2 minutos (o claro ou escuro continua como você escolheu).
 - **Aparência**: **Automática**, **Clara** ou **Escura**.
-- **Privacidade**: quem vê os seus posts e stories por padrão (**Todo mundo**, **Somente amigos** ou **Privado**). Dá para mudar em cada post.
+- **Privacidade**: quem vê os seus posts e stories por padrão (**Todo mundo**, **Somente amigos** ou **Privado**). Conta nova começa em **Somente amigos**; escolher **Todo mundo** pede confirmação. Dá para mudar em cada post.
 - **Notificações no celular**: ligar ou desligar neste aparelho.
 - **Sair da conta**.
 - **Excluir minha conta**: apaga para sempre o backlog, as sprints, os exercícios, os sonhos, as fotos e o XP. Para confirmar, digite **DELETAR** e toque em **Excluir para sempre**. Não dá para desfazer.

@@ -20,6 +20,8 @@ describe('Stories', () => {
     caio = await loginAs(api, 'caio');
     await ana.c.request('POST', '/friends/requests', { who: 'bia' });
     await bia.c.request('POST', '/friends/requests', { who: 'ana' });
+    // O padrão de conta nova é "Somente amigos"; aqui a Ana publica para todo mundo.
+    await ana.c.request('PATCH', '/me/preferences', { defaultPostVisibility: 'publico' });
   });
   after(async () => {
     await api.prisma.$disconnect();

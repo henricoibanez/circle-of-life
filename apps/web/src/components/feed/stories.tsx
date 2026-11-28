@@ -1,11 +1,11 @@
 'use client';
 
-import { AREA, AREAS, type AreaId, MEDIA_RULES, REACTIONS, STORY_CAPTION_MAX, type StoryGroupDto, type VideoClip, VISIBILITY, type Visibility } from '@circle/shared';
+import { AREA, AREAS, type AreaId, MEDIA_RULES, REACTIONS, STORY_CAPTION_MAX, type StoryGroupDto, type VideoClip, type Visibility } from '@circle/shared';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ConfirmSheet } from '@/components/confirm';
 import { Icon } from '@/components/icon';
-import { AreaIcon, Avatar, Field, inputCls, Seg, ImageHint } from '@/components/primitives';
+import { AreaIcon, Avatar, Field, inputCls, ImageHint } from '@/components/primitives';
 import { Sheet, useSheets } from '@/components/sheet';
 import { useToast } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import { acceptFor, checkFile, uploadBlob, uploadFile, videoDuration } from '@/l
 import { ClipPicker, ClipVideo, UploadBar } from '@/components/media';
 import { StoryCropper } from '@/components/feed/story-cropper';
 import { ReactionBar } from '@/components/feed/reactions';
+import { VisibilitySeg } from '@/components/feed/visibility-seg';
 
 const STORY_MS = 5000;
 /** Trecho máximo de vídeo no story (segundos). */
@@ -327,7 +328,7 @@ export function StoryForm({ onClose }: { onClose: () => void }) {
   const [cropping, setCropping] = useState(false);
   const [areas, setAreas] = useState<AreaId[]>([]);
   const [caption, setCaption] = useState('');
-  const [visibility, setVisibility] = useState<Visibility>(me?.preferences.defaultPostVisibility ?? 'publico');
+  const [visibility, setVisibility] = useState<Visibility>(me?.preferences.defaultPostVisibility ?? 'amigos');
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   // Vídeo: prévia local (já dá para escolher o trecho enquanto envia), andamento do envio e id ao terminar.
@@ -543,7 +544,7 @@ export function StoryForm({ onClose }: { onClose: () => void }) {
           <input className={inputCls} maxLength={STORY_CAPTION_MAX} value={caption} onChange={e => setCaption(e.target.value)} placeholder="Uma frase curta" />
         </Field>
         <Field label="Quem pode ver">
-          <Seg items={VISIBILITY.map(v => ({ id: v.id, label: v.label }))} value={visibility} onChange={setVisibility} />
+          <VisibilitySeg value={visibility} onChange={setVisibility} />
         </Field>
         </div>
       </div>

@@ -21,6 +21,8 @@ describe('Feed', () => {
     // ana e bia são amigas; caio não é amigo de ninguém
     await ana.c.request('POST', '/friends/requests', { who: 'bia' });
     await bia.c.request('POST', '/friends/requests', { who: 'ana' });
+    // O padrão de conta nova é "Somente amigos"; aqui todos publicam para todo mundo.
+    for (const u of [ana, bia, caio, duda]) await u.c.request('PATCH', '/me/preferences', { defaultPostVisibility: 'publico' });
   });
   after(async () => {
     await api.prisma.$disconnect();
