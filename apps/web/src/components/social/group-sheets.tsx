@@ -2,6 +2,7 @@
 
 import { AREA, type AreaId, type GroupDetailDto, type GroupDto, type GroupInviteSearchDto, type GroupRequestDto } from '@circle/shared';
 import { useState } from 'react';
+import { Gems } from '@/components/coin';
 import { Art } from '@/components/art';
 import { AreaPicker } from '@/components/backlog/forms';
 import { Icon } from '@/components/icon';
@@ -240,7 +241,7 @@ export function AddTrilhaSheet({ group, onClose }: { group: GroupDetailDto; onCl
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{t.title}</p>
               <p className="text-xs text-muted">
-                {AREA[t.area].name} • {t.tasksCount} tarefas • {priceLabel(t)}
+                {AREA[t.area].name} • {t.tasksCount} tarefas • {t.priceGems ? <Gems n={t.priceGems} /> : priceLabel(t)}
               </p>
             </div>
             <Button

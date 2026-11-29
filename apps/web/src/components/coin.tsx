@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { gemsLabel } from '@circle/shared';
 
 /**
  * Símbolo dos Círculos, a moeda do app (decisão do dono de 06/11/2026): um anelzinho de ouro.
@@ -21,5 +22,19 @@ export function CoinIcon({ className = 'h-5 w-5', title }: { className?: string;
       <circle cx="12" cy="12" r="5.5" fill="none" stroke="#b7791f" strokeOpacity=".55" strokeWidth=".6" />
       <path d="M6.6 8.4a6.4 6.4 0 0 1 3.4-2.7" fill="none" stroke="#fffbeb" strokeOpacity=".9" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
+  );
+}
+
+/**
+ * Um valor em círculos sempre com o anelzinho junto (decisão do dono de 28/11/2026): "◎ 500 círculos".
+ * O ícone acompanha o tamanho do texto em volta. `plus` mostra "+" antes (ganhos); `bare` mostra só o número.
+ */
+export function Gems({ n, plus, bare, className = '' }: { n: number; plus?: boolean; bare?: boolean; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-[0.25em] whitespace-nowrap align-[-0.15em] ${className}`}>
+      <CoinIcon className="h-[1.15em] w-[1.15em] shrink-0" />
+      {plus ? '+' : ''}
+      {bare ? n.toLocaleString('pt-BR') : gemsLabel(n)}
+    </span>
   );
 }

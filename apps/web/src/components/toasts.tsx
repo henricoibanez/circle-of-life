@@ -3,12 +3,12 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 
 /** Avisos rápidos que aparecem acima da barra inferior e somem sozinhos (como no protótipo). */
-const ToastContext = createContext<((text: string) => void) | null>(null);
+const ToastContext = createContext<((text: ReactNode) => void) | null>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<{ id: number; text: string }[]>([]);
+  const [toasts, setToasts] = useState<{ id: number; text: ReactNode }[]>([]);
   const next = useRef(0);
-  const toast = useCallback((text: string) => {
+  const toast = useCallback((text: ReactNode) => {
     const id = next.current++;
     setToasts(t => [...t, { id, text }]);
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 2600);

@@ -3,6 +3,7 @@
 import { GEMS, SURVEY_EVERY_DAYS, type SurveyResultDto } from '@circle/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Gems } from '@/components/coin';
 import { ConfirmSheet } from '@/components/confirm';
 import { Header } from '@/components/header';
 import { Icon } from '@/components/icon';
@@ -77,7 +78,7 @@ export default function PesquisasAdminPage() {
           <h2 className="font-semibold">Nova pesquisa</h2>
           <input className={inputCls} maxLength={200} placeholder="O que está achando do app?" value={question} onChange={e => setQuestion(e.target.value)} />
           <p className="text-xs text-muted">
-            Quem responder ganha {GEMS.pesquisa} círculos. Cada pessoa recebe no máximo uma pesquisa a cada {SURVEY_EVERY_DAYS} dias; quem está na Jornada não recebe.
+            Quem responder ganha <Gems n={GEMS.pesquisa} />. Cada pessoa recebe no máximo uma pesquisa a cada {SURVEY_EVERY_DAYS} dias; quem está na Jornada não recebe.
           </p>
           <Button
             disabled={question.trim().length < 3 || busy}

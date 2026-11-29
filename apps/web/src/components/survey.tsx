@@ -3,6 +3,7 @@
 import { GEMS, type SurveyDto } from '@circle/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Gems } from './coin';
 import { Icon } from './icon';
 import { inputCls } from './primitives';
 import { useToast } from './toasts';
@@ -30,7 +31,7 @@ export function SurveyStars({ survey, compact }: { survey: SurveyDto; compact?: 
       const r = await answerSurvey(s.id, score, text);
       setS(r.survey);
       if (text !== undefined) setSaved(true);
-      if (r.gemsGained) toast(`Obrigado! Você ganhou ${r.gemsGained} círculos.`);
+      if (r.gemsGained) toast(<>Obrigado! Você ganhou <Gems n={r.gemsGained} />.</>);
       else if (text === undefined) toast('Resposta registrada. Obrigado!');
       qc.invalidateQueries({ queryKey: NOTIF_KEY });
       qc.invalidateQueries({ queryKey: ['me'] });
@@ -61,7 +62,7 @@ export function SurveyStars({ survey, compact }: { survey: SurveyDto; compact?: 
         {score > 0 && <span className="ml-1 text-xs text-muted">{LABELS[score - 1]}</span>}
       </div>
       {!s.open && !s.answer && <p className="text-xs text-muted">Essa pesquisa já foi encerrada.</p>}
-      {!s.answer && s.open && !compact && <p className="text-xs text-muted">Toque numa estrela para responder e ganhe {GEMS.pesquisa} círculos.</p>}
+      {!s.answer && s.open && !compact && <p className="text-xs text-muted">Toque numa estrela para responder e ganhe <Gems n={GEMS.pesquisa} />.</p>}
       {s.answer && s.open && (
         <div className="space-y-2">
           <textarea

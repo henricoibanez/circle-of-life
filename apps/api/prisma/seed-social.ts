@@ -111,7 +111,7 @@ export async function seedSocial(prisma: PrismaClient, created: Record<string, s
           groupId: group.id,
           title: 'Teogonia, de Hesíodo',
           description: 'Antes de Homero: a origem dos deuses gregos, em três leituras curtas.',
-          category: 'estudos',
+          category: 'Estudos',
           area: 'intelectual',
           areas: ['intelectual'],
           art: 'sun',

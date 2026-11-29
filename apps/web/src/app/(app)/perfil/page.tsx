@@ -1,6 +1,6 @@
 'use client';
 
-import { gemsLabel, PALETTES, type PaletteId, STREAK_BASE, STREAK_STEP, streakReward } from '@circle/shared';
+import { PALETTES, type PaletteId, STREAK_BASE, STREAK_STEP, streakReward } from '@circle/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -18,7 +18,7 @@ import { tint } from '@/lib/color';
 import { xpVisible } from '@/lib/journey';
 import { useStreak } from '@/lib/streak';
 import { WeekDots } from '@/components/streak';
-import { CoinIcon } from '@/components/coin';
+import { CoinIcon, Gems } from '@/components/coin';
 import { useMe } from '@/lib/me';
 import { since } from '@/lib/time';
 import { disablePush, enablePush, pushActive, pushSupported } from '@/lib/notifications';
@@ -57,8 +57,8 @@ function StreakCard() {
         <WeekDots s={s} />
       </div>
       <p className="mt-3 text-xs text-muted">
-        Cada dia seguido que você abre o app na semana rende mais círculos: {STREAK_BASE}, {STREAK_BASE + STREAK_STEP}, {STREAK_BASE + 2 * STREAK_STEP}… até{' '}
-        {streakReward(7)}. Pulou um dia ou começou outra semana, volta para {STREAK_BASE}. Amanhã: <strong>+{gemsLabel(s.proximoPremio)}</strong>.
+        Cada dia seguido que você abre o app na semana rende mais círculos: <Gems n={STREAK_BASE} bare />, <Gems n={STREAK_BASE + STREAK_STEP} bare />, <Gems n={STREAK_BASE + 2 * STREAK_STEP} bare />… até{' '}
+        <Gems n={streakReward(7)} bare />. Pulou um dia ou começou outra semana, volta para <Gems n={STREAK_BASE} bare />. Amanhã: <strong><Gems n={s.proximoPremio} plus /></strong>.
       </p>
     </Card>
   );

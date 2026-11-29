@@ -1,10 +1,10 @@
 'use client';
 
-import { AREA, type AreaId, TRILHA_CATEGORIES, type TrilhaCategory, type TrilhaDetailDto, type TrilhaDto , gemsLabel } from '@circle/shared';
+import { AREA, type AreaId, categoryKey, cleanCategory, TRILHA_CATEGORY_MAX, TRILHA_CATEGORY_MIN, type TrilhaDetailDto, type TrilhaDto, gemsLabel } from '@circle/shared';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Art } from '@/components/art';
-import { CoinIcon } from '@/components/coin';
+import { CoinIcon, Gems } from '@/components/coin';
 import { AreaPicker } from '@/components/backlog/forms';
 import { Icon } from '@/components/icon';
 import { AreaIcon, areasLabel, Field,IconBtn, inputCls, Seg, Tag, ImageHint } from '@/components/primitives';
@@ -15,7 +15,7 @@ import { ApiError } from '@/lib/api';
 import { useBacklog } from '@/lib/backlog';
 import { useMe } from '@/lib/me';
 import { useGroups } from '@/lib/social';
-import { useTrilha, useTrilhaActions } from '@/lib/trilhas';
+import { useTrilha, useTrilhaActions, useTrilhaCategories } from '@/lib/trilhas';
 import { uploadImage } from '@/lib/upload';
 
 /** Capa da trilha: imagem enviada ou ilustração com texto (como no protótipo). */
@@ -86,7 +86,7 @@ export function TrilhaSheet({ id, onClose }: { id: string; onClose: () => void }
   if (t.status === 'aprovada' && !importing) {
     footer = (
       <Button variant="accent" className="flex-1" onClick={() => setImporting(true)}>
-        {needsPayment ? `Comprar por ${priceLabel(t)}` : t.acquired ? 'Importar novamente' : 'Importar para o backlog'}
+        {needsPayment ? <>Comprar por <Gems n={t.priceGems} /></> : t.acquired ? 'Importar novamente' : 'Importar para o backlog'}
       </Button>
     );
   }
@@ -198,7 +198,7 @@ function ImportStep({ t, needsPayment, onBack, onDone }: { t: TrilhaDetailDto; n
     run(toast, setBusy, async () => {
       const r = await actions.import(t.id, target === 'new' ? { newInitiative: name.trim() } : { initiativeId: target });
       onDone();
-      toast(r.paid ? `Trilha comprada por ${gemsLabel(r.paid)} e importada para o backlog` : 'Épico importado para o backlog');
+      toast(r.paid ? <>Trilha comprada por <Gems n={r.paid} /> e importada para o backlog</> : 'Épico importado para o backlog');
       router.push('/backlog');
     });
 
@@ -212,7 +212,7 @@ function ImportStep({ t, needsPayment, onBack, onDone }: { t: TrilhaDetailDto; n
             Voltar
           </Button>
           <Button variant="accent" className="flex-1" disabled={busy || !ok} onClick={doImport}>
-            {needsPayment ? `Comprar por ${priceLabel(t)}` : 'Importar'}
+            {needsPayment ? <>Comprar por <Gems n={t.priceGems} /></> : 'Importar'}
           </Button>
         </>
       }
@@ -238,12 +238,51 @@ function ImportStep({ t, needsPayment, onBack, onDone }: { t: TrilhaDetailDto; n
         )}
         {needsPayment && (
           <p className="rounded-xl bg-accent/5 px-3 py-2 text-sm">
-            Você tem <strong>{gemsLabel(me.xp.gems)}</strong>.{' '}
-            {short ? 'Não é suficiente para esta trilha.' : `Depois da compra ficam ${gemsLabel(me.xp.gems - t.priceGems)}. Seu XP não muda.`}
+            Você tem <strong><Gems n={me.xp.gems} /></strong>.{' '}
+            {short ? 'Não é suficiente para esta trilha.' : <>Depois da compra ficam <Gems n={me.xp.gems - t.priceGems} />. Seu XP não muda.</>}
           </p>
         )}
       </div>
     </Sheet>
+  );
+}
+
+/**
+ * Categoria em texto livre (decisão do dono de 28/11/2026). Embaixo do campo aparecem as categorias
+ * que já existem (as mais usadas primeiro), filtradas pelo que a pessoa digita: um toque escolhe.
+ * Assim quase todo mundo usa uma que já existe e só cria uma nova quando nenhuma serve.
+ */
+function CategoryField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { data } = useTrilhaCategories();
+  const key = categoryKey(value);
+  const all = data ?? [];
+  const exact = all.find(c => categoryKey(c.name) === key);
+  const matches = (key ? all.filter(c => categoryKey(c.name).includes(key) || c.name.toLowerCase().includes(value.trim().toLowerCase())) : all).filter(c => c !== exact).slice(0, 8);
+  const isNew = value.trim().length >= TRILHA_CATEGORY_MIN && !exact;
+  return (
+    <Field label="Categoria">
+      <input
+        className={inputCls}
+        maxLength={TRILHA_CATEGORY_MAX}
+        value={value}
+        placeholder="Ex.: Livros, Hábitos, Finanças"
+        onChange={e => onChange(e.target.value)}
+        onBlur={() => onChange(exact ? exact.name : cleanCategory(value))}
+      />
+      {matches.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {matches.map(c => (
+            <button key={c.name} type="button" onClick={() => onChange(c.name)} className="rounded-full border border-line bg-surface px-3 py-1 text-[0.8125rem] hover:border-accent hover:text-accent">
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {exact && exact.name !== value.trim() && (
+        <p className="mt-1 text-xs text-muted">Vai entrar em “{exact.name}”, que já existe.</p>
+      )}
+      {isNew && <p className="mt-1 text-xs text-muted">Categoria nova. Se alguma das que já existem servir, prefira ela: assim a sua trilha é encontrada mais fácil.</p>}
+    </Field>
   );
 }
 
@@ -294,7 +333,7 @@ function TrilhaEditSheet({ t, onClose }: { t: TrilhaDetailDto; onClose: () => vo
           <Button variant="line" className="flex-1" onClick={onClose}>
             Cancelar
           </Button>
-          <Button variant="accent" className="flex-1" disabled={busy || !f.title.trim() || f.description.trim().length < 10 || !clean.length || !f.areas.length} onClick={save}>
+          <Button variant="accent" className="flex-1" disabled={busy || !f.title.trim() || f.description.trim().length < 10 || !clean.length || !f.areas.length || f.category.trim().length < TRILHA_CATEGORY_MIN} onClick={save}>
             Salvar
           </Button>
         </>
@@ -316,15 +355,7 @@ function TrilhaEditSheet({ t, onClose }: { t: TrilhaDetailDto; onClose: () => vo
           <textarea rows={3} maxLength={600} className={inputCls} value={f.description} onChange={e => setF({ ...f, description: e.target.value })} />
           {f.description.trim().length < 10 && <p className="mt-1 text-xs text-amber-700">Escreva pelo menos 10 letras (faltam {10 - f.description.trim().length}).</p>}
         </Field>
-        <Field label="Categoria">
-          <select className={inputCls} value={f.category} onChange={e => setF({ ...f, category: e.target.value as TrilhaCategory })}>
-            {TRILHA_CATEGORIES.map(c => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <CategoryField value={f.category} onChange={category => setF({ ...f, category })} />
         <Field label="Áreas da vida">
           <AreaPicker multi value={f.areas} onChange={areas => setF({ ...f, areas })} />
         </Field>
@@ -414,7 +445,7 @@ export function PublishSheet({ epicId, groupId, onClose }: { epicId?: string; gr
   const [eid, setEid] = useState(epicId ?? '');
   const epic = data?.epics.find(e => e.id === eid);
   const [dest, setDest] = useState(groupId ?? 'loja');
-  const [f, setF] = useState({ title: epic?.title ?? '', description: epic?.description ?? '', category: 'pessoal' as TrilhaCategory, paid: false, priceGems: 50 });
+  const [f, setF] = useState({ title: epic?.title ?? '', description: epic?.description ?? '', category: '', paid: false, priceGems: 50 });
   const [cover, setCover] = useState<{ id: string; url: string } | null>(null);
   const [busy, setBusy] = useState(false);
   if (!data) return null;
@@ -463,7 +494,7 @@ export function PublishSheet({ epicId, groupId, onClose }: { epicId?: string; gr
           <Button variant="line" className="flex-1" onClick={onClose}>
             Cancelar
           </Button>
-          <Button variant="accent" className="flex-1" disabled={busy || !eid || !f.title.trim() || f.description.trim().length < 10} onClick={publish}>
+          <Button variant="accent" className="flex-1" disabled={busy || !eid || !f.title.trim() || f.description.trim().length < 10 || f.category.trim().length < TRILHA_CATEGORY_MIN} onClick={publish}>
             {button}
           </Button>
         </>
@@ -504,15 +535,7 @@ export function PublishSheet({ epicId, groupId, onClose }: { epicId?: string; gr
           {/* O botão só liga com 10+ letras na descrição: dizer quanto falta, para ninguém ficar sem saber por quê. */}
           {f.description.trim().length < 10 && <p className="mt-1 text-xs text-amber-700">Escreva pelo menos 10 letras para enviar (faltam {10 - f.description.trim().length}).</p>}
         </Field>
-        <Field label="Categoria">
-          <select className={inputCls} value={f.category} onChange={e => setF({ ...f, category: e.target.value as TrilhaCategory })}>
-            {TRILHA_CATEGORIES.map(c => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <CategoryField value={f.category} onChange={category => setF({ ...f, category })} />
         {!group && (
           <Field label="Preço">
             <Seg

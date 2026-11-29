@@ -1,7 +1,7 @@
 'use client';
 
 import { type CheckinDto, gemsLabel, type StreakDto } from '@circle/shared';
-import { CoinIcon } from '@/components/coin';
+import { CoinIcon, Gems } from '@/components/coin';
 import { Icon } from '@/components/icon';
 import { Sheet, useSheets } from '@/components/sheet';
 import { Button } from '@/components/ui/button';
@@ -56,7 +56,7 @@ export function StreakSheet({ r, onClose }: { r: CheckinDto; onClose: () => void
           <p className="mb-3 text-center text-sm font-semibold">Sua semana</p>
           <WeekDots s={s} />
           <p className="mt-3 text-center text-xs text-muted">
-            Volte amanhã e ganhe <strong>+{gemsLabel(s.proximoPremio)}</strong>. Cada dia seguido na semana rende mais.
+            Volte amanhã e ganhe <strong><Gems n={s.proximoPremio} plus /></strong>. Cada dia seguido na semana rende mais.
           </p>
         </div>
       )}

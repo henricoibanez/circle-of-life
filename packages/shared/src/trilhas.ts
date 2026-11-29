@@ -1,18 +1,36 @@
 import type { AreaId, ArtVariant } from './areas';
 
-/** Categorias da loja (as do protótipo). */
-export const TRILHA_CATEGORIES = [
-  { id: 'relacionamento', label: 'Relacionamento', icon: 'heart', color: '#ef4444' },
-  { id: 'financeira', label: 'Financeira', icon: 'banknote', color: '#16a34a' },
-  { id: 'saude', label: 'Saúde e bem-estar', icon: 'heartPulse', color: '#16a34a' },
-  { id: 'pessoal', label: 'Pessoal', icon: 'user', color: '#8b5cf6' },
-  { id: 'hobbies', label: 'Hobbies', icon: 'star', color: '#f59e0b' },
-  { id: 'espiritualidade', label: 'Espiritualidade', icon: 'lotus', color: '#14b8a6' },
-  { id: 'estudos', label: 'Estudos', icon: 'graduation', color: '#3b82f6' },
-] as const;
+/**
+ * Categoria da trilha: texto livre (decisão do dono de 28/11/2026). Ao digitar, o app sugere as
+ * categorias que já existem, para não nascer "Livro", "livros" e "Leitura" para a mesma coisa.
+ * A loja mostra como filtro só as mais usadas; as outras entram na busca.
+ */
+export type TrilhaCategory = string;
+export const TRILHA_CATEGORY_MIN = 2;
+export const TRILHA_CATEGORY_MAX = 40;
+/** Quantas categorias (as mais usadas) viram filtro no topo da loja. */
+export const TRILHA_CATEGORY_FILTERS = 8;
+/** Sugestões de partida (as categorias antigas do protótipo), para a lista nunca começar vazia. */
+export const TRILHA_CATEGORY_STARTERS = ['Relacionamento', 'Financeira', 'Saúde e bem-estar', 'Pessoal', 'Hobbies', 'Espiritualidade', 'Estudos'];
 
-export type TrilhaCategory = (typeof TRILHA_CATEGORIES)[number]['id'];
-export const TRILHA_CATEGORY_IDS = TRILHA_CATEGORIES.map(c => c.id) as TrilhaCategory[];
+/** Arruma o que a pessoa digitou: sem espaços sobrando e com a primeira letra maiúscula. */
+export const cleanCategory = (s: string) => {
+  const t = s.replace(/\s+/g, ' ').trim().slice(0, TRILHA_CATEGORY_MAX);
+  return t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1);
+};
+/** Chave para comparar categorias: sem acento, sem maiúsculas e sem o "s" do plural ("Livros" = "livro"). */
+export const categoryKey = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/s\b/g, '');
+
+/** Categoria e quantas trilhas aprovadas da loja usam (GET /trilhas/categories). */
+export type TrilhaCategoryDto = { name: string; count: number };
 
 export type TrilhaStatus = 'pendente' | 'aprovada' | 'recusada' | 'despublicada';
 

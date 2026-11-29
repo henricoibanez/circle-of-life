@@ -329,7 +329,8 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
 ### Publicar
 
 - **RN-TRI-01** — Só se publica **um épico** como trilha (iniciativa não). O épico precisa ter **pelo menos 1 tarefa**. A trilha leva as tarefas com descrição e áreas.
-- **RN-TRI-02** — Ao publicar a pessoa informa: nome (até 120; padrão é o nome do épico), **descrição de 10 a 600 caracteres**, **categoria** (Relacionamento, Financeira, Saúde e bem-estar, Pessoal, Hobbies, Espiritualidade, Estudos), capa opcional e **preço em Círculos** (inteiro de 0 a 100.000; 0 = grátis) e se vai para a loja ou para um grupo.
+- **RN-TRI-02** — Ao publicar a pessoa informa: nome (até 120; padrão é o nome do épico), **descrição de 10 a 600 caracteres**, **categoria** (texto livre de 2 a 40 caracteres; decisão do dono de 28/11/2026: ver RN-TRI-02a), capa opcional e **preço em Círculos** (inteiro de 0 a 100.000; 0 = grátis) e se vai para a loja ou para um grupo.
+- **RN-TRI-02a** — **Categoria livre** (decisão do dono de 28/11/2026): a pessoa escreve a categoria. Espaços sobrando saem e a primeira letra vira maiúscula. Se já existe uma categoria igual sem contar acento, maiúsculas e o "s" do plural ("livro" = "Livros"), a trilha entra na que já existe, com a grafia dela. Ao digitar, aparecem como sugestão as categorias das trilhas aprovadas da loja (as mais usadas primeiro) e as de partida (Relacionamento, Financeira, Saúde e bem-estar, Pessoal, Hobbies, Espiritualidade, Estudos). Na loja, os filtros do topo são "Todas" e as **8 categorias mais usadas** entre as aprovadas; a busca também procura no nome da categoria. O admin (no grupo, o gestor) pode trocar a categoria ao editar, por exemplo para juntar duas parecidas. Os valores e regras ficam em `packages/shared/src/trilhas.ts`.
 - **RN-TRI-03** — A trilha aparece em **todas as áreas do épico**; a primeira é a principal (cor e ilustração).
 
 ### Loja

@@ -785,6 +785,7 @@ model Trilha {
   copiedFromId    String?
   title           String
   description     String
+  /// Texto livre (decisão do dono de 28/11/2026); a API reaproveita a grafia de uma categoria igual que já existe.
   category        String
   /// Área principal (capa e categoria). É sempre a primeira de "areas".
   area            Area

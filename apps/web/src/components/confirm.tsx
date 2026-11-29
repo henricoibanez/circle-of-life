@@ -14,9 +14,9 @@ export function ConfirmSheet({
   onConfirm,
   onClose,
 }: {
-  title: string;
+  title: ReactNode;
   children: ReactNode;
-  confirm?: string;
+  confirm?: ReactNode;
   /** Texto do botão que fecha sem fazer nada. */
   cancel?: string;
   danger?: boolean;

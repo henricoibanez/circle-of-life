@@ -1,4 +1,4 @@
-import { AREA_IDS, type AreaId, TRILHA_CATEGORY_IDS, type TrilhaCategory } from '@circle/shared';
+import { AREA_IDS, type AreaId, TRILHA_CATEGORY_MAX, TRILHA_CATEGORY_MIN } from '@circle/shared';
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Module, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ArrayMaxSize, IsArray, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 import { CurrentUser } from '../common/decorators';
@@ -9,14 +9,16 @@ class PublishDto {
   @IsOptional() @IsString() @MinLength(1) @MaxLength(120, { message: 'o nome pode ter até 120 caracteres' }) title?: string;
   @IsString() @MinLength(10, { message: 'conte em pelo menos 10 caracteres para quem é a trilha' }) @MaxLength(600, { message: 'a descrição pode ter até 600 caracteres' })
   description!: string;
-  @IsIn(TRILHA_CATEGORY_IDS, { message: 'categoria inválida' }) category!: TrilhaCategory;
+  @IsString() @MinLength(TRILHA_CATEGORY_MIN, { message: 'escreva uma categoria' }) @MaxLength(TRILHA_CATEGORY_MAX, { message: `a categoria pode ter até ${TRILHA_CATEGORY_MAX} caracteres` })
+  category!: string;
   @IsInt({ message: 'o preço precisa ser um número inteiro' }) @Min(0) @Max(100_000) priceGems!: number;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() coverFileId?: string | null;
   /** Grupo onde publicar (vazio = loja). */
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() groupId?: string | null;
 }
 class EditDto {
-  @IsOptional() @IsIn(TRILHA_CATEGORY_IDS, { message: 'categoria inválida' }) category?: TrilhaCategory;
+  @IsOptional() @IsString() @MinLength(TRILHA_CATEGORY_MIN, { message: 'escreva uma categoria' }) @MaxLength(TRILHA_CATEGORY_MAX, { message: `a categoria pode ter até ${TRILHA_CATEGORY_MAX} caracteres` })
+  category?: string;
   @IsOptional() @IsInt({ message: 'o preço precisa ser um número inteiro' }) @Min(0) @Max(100_000) priceGems?: number;
   /** Nova capa (id do arquivo enviado), null = tirar a capa, ausente = manter. */
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() coverFileId?: string | null;
@@ -42,6 +44,11 @@ class TrilhasController {
   @Get('trilhas')
   list(@CurrentUser() u: User, @Query('q') q?: string, @Query('category') category?: string) {
     return this.trilhas.list(u, q, category);
+  }
+  /** Categorias em uso na loja, das mais usadas para as menos (sugestões e filtros). */
+  @Get('trilhas/categories')
+  categories() {
+    return this.trilhas.categories();
   }
   @Get('trilhas/mine')
   mine(@CurrentUser() u: User) {

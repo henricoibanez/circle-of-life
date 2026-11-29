@@ -234,6 +234,25 @@ describe('Loja de trilhas', () => {
     assert.deepEqual(seen.tasks, ['Semana 1', 'Alongar']);
   });
 
+  test('categoria livre: reaproveita a grafia que já existe e aparece na lista de categorias', async () => {
+    const pub = (cat: string, title: string) =>
+      author.c.request('POST', `/epics/${title}/publish`, { description: 'Leitura guiada por capítulos.', category: cat, priceGems: 0 });
+    const a = (await pub('  livros  de   bolso ', await makeEpic(author.c, 'Livro A'))).body;
+    assert.equal(a.category, 'Livros de bolso');
+    await admin.c.request('POST', `/trilhas/${a.id}/approve`);
+    // Mesma categoria escrita de outro jeito (sem plural, maiúsculas): entra na que já existe.
+    const b = (await pub('LIVRO DE BOLSO', await makeEpic(author.c, 'Livro B'))).body;
+    assert.equal(b.category, 'Livros de bolso');
+    // Igual a uma sugestão de partida, sem acento: usa a grafia da sugestão.
+    assert.equal((await pub('saude e bem-estar', await makeEpic(author.c, 'Livro C'))).body.category, 'Saúde e bem-estar');
+    assert.equal((await pub(' ', await makeEpic(author.c, 'Livro D'))).status, 400);
+    const cats = (await buyer.c.request('GET', '/trilhas/categories')).body as { name: string; count: number }[];
+    assert.ok(cats.some(c => c.name === 'Livros de bolso' && c.count >= 1));
+    assert.ok(cats.some(c => c.name === 'Estudos'));
+    const filtered = (await buyer.c.request('GET', `/trilhas?category=${encodeURIComponent('Livros de bolso')}`)).body as { id: string }[];
+    assert.ok(filtered.some(t => t.id === a.id));
+  });
+
   test('autor edita a aprovada: vira versão nova em análise; a antiga segue na loja até aprovar', async () => {
     const id = (await publish(await makeEpic(author.c, 'Ioga'))).body.id;
     await admin.c.request('POST', `/trilhas/${id}/approve`);

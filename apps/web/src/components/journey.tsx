@@ -21,7 +21,7 @@ import { daysLeft, freeNow, inJourney, JOURNEY_KEY, useJourney, useJourneySeen, 
 import { useMe } from '@/lib/me';
 import { fmtDay, useSprints } from '@/lib/sprints';
 import { Art, TrophyArt } from './art';
-import { CoinIcon } from '@/components/coin';
+import { CoinIcon, Gems } from '@/components/coin';
 import { ConfirmSheet } from './confirm';
 import { PostForm } from './feed/post-form';
 import { Icon, type IconName } from './icon';
@@ -268,10 +268,10 @@ export function useUnlockWithConfirm() {
       if (freeNow(me.social)) return void run().then(onDone, () => undefined);
       const left = me.xp.gems - SOCIAL_UNLOCK_PRICE;
       openSheet(close => (
-        <ConfirmSheet title={`Gastar ${gemsLabel(SOCIAL_UNLOCK_PRICE)}?`} confirm={`Liberar por ${gemsLabel(SOCIAL_UNLOCK_PRICE)}`} onConfirm={() => run().then(onDone)} onClose={close}>
+        <ConfirmSheet title={<>Gastar <Gems n={SOCIAL_UNLOCK_PRICE} />?</>} confirm={<>Liberar por <Gems n={SOCIAL_UNLOCK_PRICE} /></>} onConfirm={() => run().then(onDone)} onClose={close}>
           <p>
             Você libera agora a rede social, amigos, grupos e a loja de trilhas completa. Seus círculos vão de{' '}
-            <strong>{me.xp.gems.toLocaleString('pt-BR')}</strong> para <strong>{Math.max(0, left).toLocaleString('pt-BR')}</strong>.
+            <strong><Gems n={me.xp.gems} bare /></strong> para <strong><Gems n={Math.max(0, left)} bare /></strong>.
           </p>
           {me.social.freeAt && <p className="mt-2 text-muted">Se preferir esperar, tudo libera de graça em {fmtDay(me.social.freeAt)}, e você fica com os círculos.</p>}
         </ConfirmSheet>
@@ -338,7 +338,7 @@ export function FinishSheet({ prize, gems = GEMS.jornada, onClose }: { prize: nu
       </div>
       <div className="mt-6 space-y-2">
         <Button className="w-full" disabled={unlock.busy} onClick={now}>
-          Liberar agora por {gemsLabel(SOCIAL_UNLOCK_PRICE)}
+          Liberar agora por <Gems n={SOCIAL_UNLOCK_PRICE} />
         </Button>
         <Button variant="line" className="w-full" onClick={wait}>
           Aguardar {SOCIAL_WAIT_DAYS} dias
@@ -452,7 +452,7 @@ export function SocialLocked({ freeAt }: { freeAt: string | null }) {
           <h2 className="text-lg font-bold">Isso abre ao concluir a sua Jornada</h2>
           <p className="mt-1 text-sm text-muted">
             {freeAt
-              ? `Libera de graça em ${fmtDay(freeAt)} (${daysLeft(freeAt) === 1 ? 'falta 1 dia' : `faltam ${daysLeft(freeAt)} dias`}), ou agora, por ${gemsLabel(SOCIAL_UNLOCK_PRICE)}, na sua Jornada.`
+              ? <>Libera de graça em {fmtDay(freeAt)} ({daysLeft(freeAt) === 1 ? 'falta 1 dia' : `faltam ${daysLeft(freeAt)} dias`}), ou agora, por <Gems n={SOCIAL_UNLOCK_PRICE} />, na sua Jornada.</>
               : 'Amigos, grupos, feed e stories abrem quando você concluir as etapas da sua Jornada.'}
           </p>
           <Link href="/jornada" className="mt-4 block rounded-xl bg-primary py-2.5 text-center text-sm font-semibold text-onprimary">

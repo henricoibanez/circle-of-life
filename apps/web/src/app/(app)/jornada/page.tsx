@@ -1,9 +1,10 @@
 'use client';
 
-import { AREA_IDS, JOURNEY_PHASES, NECRO_MIN_CHARS, gemsLabel, SOCIAL_UNLOCK_PRICE, STARTER_TRILHA_ID, type ArtVariant, type JourneyDto, type JourneyPhase } from '@circle/shared';
+import { AREA_IDS, JOURNEY_PHASES, NECRO_MIN_CHARS, SOCIAL_UNLOCK_PRICE, STARTER_TRILHA_ID, type ArtVariant, type JourneyDto, type JourneyPhase } from '@circle/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Gems } from '@/components/coin';
 import { Art, Logo } from '@/components/art';
 import { Bell } from '@/components/bell';
 import { Icon, type IconName } from '@/components/icon';
@@ -154,7 +155,7 @@ function detailOf(id: JourneyPhase, j: JourneyDto): ReactNode {
   return null;
 }
 
-type Action = { label: string; href?: string; onClick?: () => void; primary?: boolean; disabled?: boolean };
+type Action = { label: string; /** Valor em círculos mostrado depois do rótulo, com o ícone. */ gems?: number; href?: string; onClick?: () => void; primary?: boolean; disabled?: boolean };
 
 function actionsOf(
   id: JourneyPhase,
@@ -167,7 +168,7 @@ function actionsOf(
   if (id === 'concluir') {
     if (!j.finished) return [{ label: 'Concluir minha jornada', onClick: fx.conclude, primary: true, disabled: fx.busy }];
     if (freeNow(j.social)) return [{ label: 'Concluir jornada', onClick: fx.free, primary: true, disabled: fx.busy }];
-    return [{ label: `Liberar agora por ${gemsLabel(SOCIAL_UNLOCK_PRICE)}`, onClick: fx.free, primary: true, disabled: fx.busy }];
+    return [{ label: 'Liberar agora por', gems: SOCIAL_UNLOCK_PRICE, onClick: fx.free, primary: true, disabled: fx.busy }];
   }
   if (id === 'sprint') return state === 'current' ? [{ label: 'Iniciar sprint', onClick: () => fx.guide(id, href), primary: true }] : [];
   if (id === 'backlog')
@@ -243,11 +244,11 @@ function PhaseCard({
             }`;
             return a.href ? (
               <Link key={a.label} href={a.href} className={cls}>
-                {a.label}
+                {a.label}{a.gems === undefined ? null : <> <Gems n={a.gems} /></>}
               </Link>
             ) : (
               <button key={a.label} onClick={a.onClick} disabled={a.disabled} className={cls}>
-                {a.label}
+                {a.label}{a.gems === undefined ? null : <> <Gems n={a.gems} /></>}
               </button>
             );
           })}

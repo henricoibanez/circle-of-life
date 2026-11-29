@@ -1,5 +1,5 @@
-import type { AreaId, ArtVariant, TrilhaCategory, TrilhaDetailDto, TrilhaDto, TrilhaImportInput } from '@circle/shared';
-import { AREA, SOCIAL_LOCKED_MESSAGE, socialStatus, STARTER_TRILHA_ID } from '@circle/shared';
+import type { AreaId, ArtVariant, TrilhaCategoryDto, TrilhaDetailDto, TrilhaDto, TrilhaImportInput } from '@circle/shared';
+import { AREA, categoryKey, cleanCategory, SOCIAL_LOCKED_MESSAGE, TRILHA_CATEGORY_MIN, TRILHA_CATEGORY_STARTERS, socialStatus, STARTER_TRILHA_ID } from '@circle/shared';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { createTasksInBulk } from '../backlog/bulk-tasks';
 import type { Prisma, Trilha, User } from '../generated/prisma/client';
@@ -14,8 +14,8 @@ type WithCounts = Trilha & {
   _count: { tasks: number; acquisitions: number };
 };
 
-export type PublishInput = { title?: string; description: string; category: TrilhaCategory; priceGems: number; coverFileId?: string | null; groupId?: string | null };
-export type TrilhaEditInput = { title?: string; description?: string; category?: TrilhaCategory; areas?: AreaId[]; priceGems?: number; coverFileId?: string | null; tasks?: string[] };
+export type PublishInput = { title?: string; description: string; category: string; priceGems: number; coverFileId?: string | null; groupId?: string | null };
+export type TrilhaEditInput = { title?: string; description?: string; category?: string; areas?: AreaId[]; priceGems?: number; coverFileId?: string | null; tasks?: string[] };
 
 /**
  * Trilhas: cada trilha é um épico pronto (com as tarefas) para importar no backlog.
@@ -48,7 +48,7 @@ export class TrilhasService {
       id: t.id,
       title: t.title,
       description: t.description,
-      category: t.category as TrilhaCategory,
+      category: t.category,
       area: t.area,
       areas: t.areas.length ? t.areas : [t.area],
       art: t.art as ArtVariant,
@@ -102,6 +102,32 @@ export class TrilhasService {
     if (q) (where.AND as Prisma.TrilhaWhereInput[]).push({ OR: [{ title: { contains: q, mode: 'insensitive' } }, { description: { contains: q, mode: 'insensitive' } }] });
     const items = await this.prisma.trilha.findMany({ where, include: this.include, orderBy: [{ status: 'asc' }, { createdAt: 'desc' }] });
     return this.dtos(items, user);
+  }
+
+  /**
+   * Categorias da loja (texto livre; decisão do dono de 28/11/2026): as das trilhas aprovadas, das mais
+   * usadas para as menos, mais as sugestões de partida que ainda não estão em uso (com 0).
+   */
+  async categories(): Promise<TrilhaCategoryDto[]> {
+    const rows = await this.prisma.trilha.groupBy({ by: ['category'], where: { groupId: null, status: 'aprovada' }, _count: { _all: true } });
+    const list = rows.map(r => ({ name: r.category, count: r._count._all })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'));
+    const keys = new Set(list.map(c => categoryKey(c.name)));
+    for (const name of TRILHA_CATEGORY_STARTERS) if (!keys.has(categoryKey(name))) list.push({ name, count: 0 });
+    return list;
+  }
+
+  /**
+   * Categoria digitada: arruma espaços e maiúscula e, se já existe uma igual (sem contar acento,
+   * maiúscula ou plural), usa a que já existe. Assim "livros" entra em "Livros".
+   */
+  private async resolveCategory(input: string) {
+    const name = cleanCategory(input);
+    if (name.length < TRILHA_CATEGORY_MIN) throw new BadRequestException('Escreva uma categoria para a trilha.');
+    const key = categoryKey(name);
+    const used = await this.prisma.trilha.groupBy({ by: ['category'], where: { status: { not: 'despublicada' } }, _count: { _all: true } });
+    used.sort((a, b) => b._count._all - a._count._all);
+    const same = [...used.map(u => u.category), ...TRILHA_CATEGORY_STARTERS].find(c => categoryKey(c) === key);
+    return same ?? name;
   }
 
   /** A trilha, se a pessoa pode vê-la. No grupo: membros veem as aprovadas; gestores e o autor, também as pendentes e recusadas. */
@@ -170,12 +196,13 @@ export class TrilhasService {
     if (input.priceGems < 0 || !Number.isInteger(input.priceGems)) throw new BadRequestException('O preço em círculos precisa ser um número inteiro (0 = grátis).');
     if (input.coverFileId) await this.uploads.readyFile(user.id, input.coverFileId, 'trilha');
     const areas = epic.areas.length ? epic.areas : [epic.area];
+    const category = await this.resolveCategory(input.category);
     const data = {
       authorId: user.id,
       sourceEpicId: epic.id,
       title: (input.title ?? epic.title).trim(),
       description: input.description.trim(),
-      category: input.category,
+      category,
       area: epic.area,
       areas,
       art: AREA[epic.area].art,
@@ -383,7 +410,7 @@ export class TrilhasService {
     const data = {
       title: input.title?.trim() || undefined,
       description: input.description?.trim(),
-      category: input.category,
+      category: input.category === undefined ? undefined : await this.resolveCategory(input.category),
       // Trilha de grupo é sempre grátis.
       priceGems: t.groupId ? undefined : input.priceGems,
       coverFileId: input.coverFileId,

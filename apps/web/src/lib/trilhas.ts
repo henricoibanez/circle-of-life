@@ -1,6 +1,6 @@
 'use client';
 
-import type { TrilhaDetailDto, TrilhaDto, TrilhaImportInput, XpChange } from '@circle/shared';
+import type { TrilhaCategoryDto, TrilhaDetailDto, TrilhaDto, TrilhaImportInput, XpChange } from '@circle/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Me } from './api';
 import { BACKLOG_KEY } from './backlog';
@@ -9,6 +9,11 @@ export const TRILHAS_KEY = ['trilhas'];
 
 export function useTrilhas() {
   return useQuery({ queryKey: TRILHAS_KEY, queryFn: () => api<TrilhaDto[]>('/trilhas') });
+}
+
+/** Categorias da loja, das mais usadas para as menos (sugestões ao digitar). Fica sob TRILHAS_KEY, que já é renovada ao publicar e editar. */
+export function useTrilhaCategories() {
+  return useQuery({ queryKey: [...TRILHAS_KEY, 'categories'], queryFn: () => api<TrilhaCategoryDto[]>('/trilhas/categories') });
 }
 
 export function useTrilha(id: string) {

@@ -408,7 +408,7 @@ model Trilha {
   sourceInitiativeId String?
   title            String
   description      String
-  category         String                          // relacionamento, financeira, saude, pessoal, hobbies, espiritualidade, estudos
+  category         String                          // texto livre (decisão do dono de 28/11/2026); a API reaproveita a grafia de uma categoria igual
   areas            Area[]
   coverFileId      String?      @unique            // ou ilustração do protótipo:
   art              String?

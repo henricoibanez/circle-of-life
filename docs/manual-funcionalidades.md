@@ -572,11 +572,11 @@ Se o único gestor sair, o membro mais antigo passa a ser gestor.
 
 Uma **trilha** é um épico pronto, com as tarefas, para importar no seu backlog.
 
-- Busque, filtre por categoria e por área, e favorite trilhas.
+- Busque (a busca também procura no nome da categoria), filtre por categoria e por área, e favorite trilhas. Os filtros do topo mostram as categorias mais usadas; as outras você encontra pela busca.
 - Abra uma trilha para ver o épico e as tarefas. Toque em **Importar para o backlog** (ou **Comprar por N círculos**, se for paga) e escolha em qual iniciativa sua o épico entra, ou crie uma **+ Nova iniciativa**. A compra mostra quantos círculos vão sobrar e não mexe no seu XP. Importar de novo uma trilha que você já tem é grátis.
 - O botão **Minhas trilhas** (no topo) lista as que você importou ou publicou.
 
-**Publicar uma trilha.** No backlog, nas opções de um épico, toque em **Publicar como trilha**. Escolha **Onde publicar** (loja ou um grupo seu), nome, descrição, categoria, capa (opcional) e **Preço**: **Grátis** ou **Paga em círculos**.
+**Publicar uma trilha.** No backlog, nas opções de um épico, toque em **Publicar como trilha**. Escolha **Onde publicar** (loja ou um grupo seu), nome, descrição, **categoria** (você escreve o que quiser; embaixo do campo aparecem as categorias que já existem, e um toque escolhe uma delas), capa (opcional) e **Preço**: **Grátis** ou **Paga em círculos**.
 
 **Aprovação.** Toda trilha da loja passa pela aprovação de um administrador antes de aparecer para todos. Enquanto isso, você a vê como **Em análise**. Se for recusada, aparece como **Recusada**, com o motivo, para você ajustar e mandar de novo. O autor pode **Tirar da loja** quando quiser; quem já importou continua com o épico.
 

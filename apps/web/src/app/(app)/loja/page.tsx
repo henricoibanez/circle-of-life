@@ -1,12 +1,12 @@
 'use client';
 
-import { AREA, AREAS, gemsLabel, SOCIAL_UNLOCK_PRICE, STARTER_TRILHA_ID, TRILHA_CATEGORIES } from '@circle/shared';
+import { AREA, AREAS, SOCIAL_UNLOCK_PRICE, STARTER_TRILHA_ID, TRILHA_CATEGORY_FILTERS, type TrilhaDto } from '@circle/shared';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { StepsArt } from '@/components/art';
-import { CoinIcon } from '@/components/coin';
+import { CoinIcon, Gems } from '@/components/coin';
 import { Header, InfoSheet } from '@/components/header';
-import { Icon, type IconName } from '@/components/icon';
+import { Icon } from '@/components/icon';
 import { AreaIcon, IconBtn, inputCls, MANY_AREAS, Tag } from '@/components/primitives';
 import { useSheets } from '@/components/sheet';
 import { Cover, priceLabel, TrilhaSheet } from '@/components/trilhas/trilha-sheets';
@@ -16,7 +16,17 @@ import { daysLeft, freeNow, socialLocked } from '@/lib/journey';
 import { useMe } from '@/lib/me';
 import { kfmt, useTrilhaActions, useTrilhas } from '@/lib/trilhas';
 
-const CATS: { id: string; label: string; icon: IconName; color?: string }[] = [{ id: 'all', label: 'Todas', icon: 'grid' }, ...TRILHA_CATEGORIES];
+/**
+ * Filtros do topo (categoria livre; decisão do dono de 28/11/2026): "Todas" e as categorias mais usadas
+ * entre as trilhas aprovadas. As outras categorias são encontradas pela busca.
+ */
+function topCategories(list: TrilhaDto[], selected: string) {
+  const count = new Map<string, number>();
+  for (const t of list) if (t.status === 'aprovada') count.set(t.category, (count.get(t.category) ?? 0) + 1);
+  const top = [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR')).slice(0, TRILHA_CATEGORY_FILTERS).map(([c]) => c);
+  if (selected !== 'all' && !top.includes(selected)) top.push(selected);
+  return top;
+}
 
 export default function LojaPage() {
   return (
@@ -52,10 +62,10 @@ function Loja() {
   const unlock = useUnlockWithConfirm();
   const free = me?.social.freeAt ? freeNow(me.social) : false;
   const freeAll = () => unlock.start();
-  const unlockLabel = free ? 'Liberar de graça' : `Liberar por ${gemsLabel(SOCIAL_UNLOCK_PRICE)}`;
+  const unlockLabel = free ? 'Liberar de graça' : <>Liberar por <Gems n={SOCIAL_UNLOCK_PRICE} /></>;
   const countdown = me?.social.freeAt && !free ? `Libera de graça em ${daysLeft(me.social.freeAt) === 1 ? '1 dia' : `${daysLeft(me.social.freeAt)} dias`}` : null;
   const list = (data ?? [])
-    .filter(t => (cat === 'all' || t.category === cat) && (!q || (t.title + t.description).toLowerCase().includes(q.toLowerCase())))
+    .filter(t => (cat === 'all' || t.category === cat) && (!q || `${t.title} ${t.description} ${t.category}`.toLowerCase().includes(q.toLowerCase())))
     .sort((a, b) => Number(lockedTrilha(a.id)) - Number(lockedTrilha(b.id)));
   const pending = list.filter(t => t.status === 'pendente');
   // O admin revisa todas as pendentes, inclusive as que ele mesmo publicou.
@@ -90,16 +100,18 @@ function Loja() {
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar trilhas, temas, hábitos…" className={inputCls + ' pl-10'} />
         </div>
         <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4">
-          {CATS.map(c => (
+          {['all', ...topCategories(data ?? [], cat)].map(c => (
             <button
-              key={c.id}
-              onClick={() => setCat(c.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-[0.8125rem] ${cat === c.id ? 'border-accent bg-accent/5 text-accent' : 'border-line bg-surface'}`}
+              key={c}
+              onClick={() => setCat(c)}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-[0.8125rem] ${cat === c ? 'border-accent bg-accent/5 text-accent' : 'border-line bg-surface'}`}
             >
-              <span style={{ color: c.color || 'rgb(var(--a))' }}>
-                <Icon n={c.icon} className="h-4 w-4" />
-              </span>
-              {c.label}
+              {c === 'all' && (
+                <span className="text-accent">
+                  <Icon n="grid" className="h-4 w-4" />
+                </span>
+              )}
+              {c === 'all' ? 'Todas' : c}
             </button>
           ))}
         </div>
@@ -122,7 +134,7 @@ function Loja() {
             <div className="min-w-0 flex-1">
               <p className="font-semibold">Por enquanto, só a sua primeira trilha</p>
               <p className="mt-0.5 text-sm text-muted">
-                As outras trilhas abrem quando você concluir a sua Jornada{countdown ? `: ${countdown.toLowerCase()}, ou agora, por ${gemsLabel(SOCIAL_UNLOCK_PRICE)}.` : '.'}
+                As outras trilhas abrem quando você concluir a sua Jornada{countdown ? <>: {countdown.toLowerCase()}, ou agora, por <Gems n={SOCIAL_UNLOCK_PRICE} />.</> : '.'}
               </p>
               {me?.journeyFinished && (
                 <Button className="mt-3" disabled={unlock.busy} onClick={freeAll}>
