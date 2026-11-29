@@ -1,5 +1,5 @@
 import type { AreaId, ArtVariant, TrilhaCategoryDto, TrilhaDetailDto, TrilhaDto, TrilhaImportInput } from '@circle/shared';
-import { AREA, categoryKey, cleanCategory, SOCIAL_LOCKED_MESSAGE, TRILHA_CATEGORY_MIN, TRILHA_CATEGORY_STARTERS, socialStatus, STARTER_TRILHA_ID } from '@circle/shared';
+import { AREA, categoryKey, cleanCategory, hasProfanity, PROFANITY_MESSAGE, SOCIAL_LOCKED_MESSAGE, TRILHA_CATEGORY_MIN, TRILHA_CATEGORY_STARTERS, socialStatus, STARTER_TRILHA_ID } from '@circle/shared';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { createTasksInBulk } from '../backlog/bulk-tasks';
 import type { Prisma, Trilha, User } from '../generated/prisma/client';
@@ -123,6 +123,8 @@ export class TrilhasService {
   private async resolveCategory(input: string) {
     const name = cleanCategory(input);
     if (name.length < TRILHA_CATEGORY_MIN) throw new BadRequestException('Escreva uma categoria para a trilha.');
+    // Nada de baixo calão na categoria (decisão do dono de 28/11/2026).
+    if (hasProfanity(name)) throw new BadRequestException(PROFANITY_MESSAGE);
     const key = categoryKey(name);
     const used = await this.prisma.trilha.groupBy({ by: ['category'], where: { status: { not: 'despublicada' } }, _count: { _all: true } });
     used.sort((a, b) => b._count._all - a._count._all);

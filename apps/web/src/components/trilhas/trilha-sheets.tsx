@@ -1,6 +1,6 @@
 'use client';
 
-import { AREA, type AreaId, categoryKey, cleanCategory, TRILHA_CATEGORY_MAX, TRILHA_CATEGORY_MIN, type TrilhaDetailDto, type TrilhaDto, gemsLabel } from '@circle/shared';
+import { AREA, type AreaId, categoryKey, cleanCategory, hasProfanity, PROFANITY_MESSAGE,TRILHA_CATEGORY_MAX, TRILHA_CATEGORY_MIN, type TrilhaDetailDto, type TrilhaDto, gemsLabel } from '@circle/shared';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Art } from '@/components/art';
@@ -258,7 +258,8 @@ function CategoryField({ value, onChange }: { value: string; onChange: (v: strin
   const all = data ?? [];
   const exact = all.find(c => categoryKey(c.name) === key);
   const matches = (key ? all.filter(c => categoryKey(c.name).includes(key) || c.name.toLowerCase().includes(value.trim().toLowerCase())) : all).filter(c => c !== exact).slice(0, 8);
-  const isNew = value.trim().length >= TRILHA_CATEGORY_MIN && !exact;
+  const bad = hasProfanity(value);
+  const isNew = value.trim().length >= TRILHA_CATEGORY_MIN && !exact && !bad;
   return (
     <Field label="Categoria">
       <input
@@ -281,6 +282,7 @@ function CategoryField({ value, onChange }: { value: string; onChange: (v: strin
       {exact && exact.name !== value.trim() && (
         <p className="mt-1 text-xs text-muted">Vai entrar em “{exact.name}”, que já existe.</p>
       )}
+      {bad && <p className="mt-1 text-xs text-red-600">{PROFANITY_MESSAGE}</p>}
       {isNew && <p className="mt-1 text-xs text-muted">Categoria nova. Se alguma das que já existem servir, prefira ela: assim a sua trilha é encontrada mais fácil.</p>}
     </Field>
   );
@@ -333,7 +335,7 @@ function TrilhaEditSheet({ t, onClose }: { t: TrilhaDetailDto; onClose: () => vo
           <Button variant="line" className="flex-1" onClick={onClose}>
             Cancelar
           </Button>
-          <Button variant="accent" className="flex-1" disabled={busy || !f.title.trim() || f.description.trim().length < 10 || !clean.length || !f.areas.length || f.category.trim().length < TRILHA_CATEGORY_MIN} onClick={save}>
+          <Button variant="accent" className="flex-1" disabled={busy || !f.title.trim() || f.description.trim().length < 10 || !clean.length || !f.areas.length || f.category.trim().length < TRILHA_CATEGORY_MIN || hasProfanity(f.category)} onClick={save}>
             Salvar
           </Button>
         </>
@@ -494,7 +496,7 @@ export function PublishSheet({ epicId, groupId, onClose }: { epicId?: string; gr
           <Button variant="line" className="flex-1" onClick={onClose}>
             Cancelar
           </Button>
-          <Button variant="accent" className="flex-1" disabled={busy || !eid || !f.title.trim() || f.description.trim().length < 10 || f.category.trim().length < TRILHA_CATEGORY_MIN} onClick={publish}>
+          <Button variant="accent" className="flex-1" disabled={busy || !eid || !f.title.trim() || f.description.trim().length < 10 || f.category.trim().length < TRILHA_CATEGORY_MIN || hasProfanity(f.category)} onClick={publish}>
             {button}
           </Button>
         </>

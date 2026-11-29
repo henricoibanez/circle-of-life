@@ -13,3 +13,4 @@ export * from './backlog-io';
 export * from './journey';
 export * from './notifications';
 export * from './media';
+export * from './moderation';

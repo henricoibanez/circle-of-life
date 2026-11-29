@@ -246,6 +246,11 @@ describe('Loja de trilhas', () => {
     // Igual a uma sugestão de partida, sem acento: usa a grafia da sugestão.
     assert.equal((await pub('saude e bem-estar', await makeEpic(author.c, 'Livro C'))).body.category, 'Saúde e bem-estar');
     assert.equal((await pub(' ', await makeEpic(author.c, 'Livro D'))).status, 400);
+    // Baixo calão não entra como categoria, nem disfarçado; palavras normais parecidas passam.
+    for (const bad of ['Porra', 'p0rr4', 'filho da puta', 'm e r d a']) assert.equal((await pub(bad, await makeEpic(author.c, 'Livro E'))).status, 400, bad);
+    assert.equal((await pub('Cursos', await makeEpic(author.c, 'Livro F'))).status, 201);
+    const okId = (await pub('Hábitos', await makeEpic(author.c, 'Livro G'))).body.id;
+    assert.equal((await author.c.request('PATCH', `/trilhas/${okId}`, { category: 'Caralho' })).status, 400);
     const cats = (await buyer.c.request('GET', '/trilhas/categories')).body as { name: string; count: number }[];
     assert.ok(cats.some(c => c.name === 'Livros de bolso' && c.count >= 1));
     assert.ok(cats.some(c => c.name === 'Estudos'));
