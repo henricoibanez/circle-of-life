@@ -2,11 +2,12 @@
 
 import { AREA, AREAS, type AreaId, type FeedFilter } from '@circle/shared';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Fragment, Suspense, useEffect, useState } from 'react';
 import { Logo, Wordmark } from '@/components/art';
 import { Bell } from '@/components/bell';
 import { PostCard } from '@/components/feed/post-card';
 import { StoryRow } from '@/components/feed/stories';
+import { GroupSuggestions, PeopleSuggestions } from '@/components/feed/suggestions';
 import { usePostForm } from '@/components/feed/post-form';
 import { Icon, type IconName } from '@/components/icon';
 import { Chips, IconBtn, Tag } from '@/components/primitives';
@@ -15,6 +16,11 @@ import { Button } from '@/components/ui/button';
 import { type FeedParams, useFeed, usePost } from '@/lib/feed';
 import { freeNow, journeyActive } from '@/lib/journey';
 import { useMe } from '@/lib/me';
+import { useSuggestions } from '@/lib/social';
+
+/** As faixas de sugestões entram depois destes posts (pessoas depois do 3º, grupos depois do 8º). */
+const PEOPLE_AT = 3;
+const GROUPS_AT = 8;
 
 const CHIPS: { id: FeedFilter; label: string }[] = [
   { id: 'para', label: 'Para você' },
@@ -62,6 +68,11 @@ function Feed() {
   const feed = useFeed(query);
   const single = usePost(postId);
   const posts = feed.data?.pages.flatMap(p => p.posts) ?? [];
+  // Sugestões de pessoas e grupos só no "Para você", sem filtro de área.
+  const showSuggestions = chip === 'para' && !area && Boolean(feed.data);
+  const suggestions = useSuggestions(showSuggestions);
+  const peopleStrip = showSuggestions && suggestions.data ? <PeopleSuggestions people={suggestions.data.people} /> : null;
+  const groupsStrip = showSuggestions && suggestions.data ? <GroupSuggestions groups={suggestions.data.groups} /> : null;
 
   return (
     <>
@@ -117,9 +128,16 @@ function Feed() {
                 </button>
               </div>
             )}
-            {posts.map(p => (
-              <PostCard key={p.id} p={p} />
+            {posts.map((p, i) => (
+              <Fragment key={p.id}>
+                <PostCard p={p} />
+                {i === PEOPLE_AT - 1 && peopleStrip}
+                {i === GROUPS_AT - 1 && groupsStrip}
+              </Fragment>
             ))}
+            {/* Feed curto: as faixas que não couberam entre os posts vão para o fim. */}
+            {posts.length < PEOPLE_AT && peopleStrip}
+            {posts.length < GROUPS_AT && groupsStrip}
             {feed.hasNextPage && (
               <Button variant="line" className="w-full" disabled={feed.isFetchingNextPage} onClick={() => feed.fetchNextPage()}>
                 {feed.isFetchingNextPage ? 'Carregando…' : 'Ver mais posts'}

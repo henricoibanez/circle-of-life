@@ -31,7 +31,7 @@ export class GroupsService {
     private readonly notifications: NotificationsService,
   ) {}
 
-  private include(userId: string) {
+  include(userId: string) {
     return {
       _count: { select: { members: true, trilhas: { where: { status: 'aprovada' as const } } } },
       members: { where: { userId }, select: { userId: true, role: true } },
@@ -39,7 +39,7 @@ export class GroupsService {
     } as const;
   }
 
-  private async toDto(g: GroupWithCounts): Promise<GroupDto> {
+  async toDto(g: GroupWithCounts): Promise<GroupDto> {
     const cover = g.coverFileId ? await this.prisma.file.findUnique({ where: { id: g.coverFileId } }) : null;
     return {
       id: g.id,

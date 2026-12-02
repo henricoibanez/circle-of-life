@@ -9,6 +9,7 @@ import { FriendsService } from './friends.service';
 import { GroupsService } from './groups.service';
 import { PeopleService } from './people.service';
 import { ProfileService } from './profile.service';
+import { SuggestionsService } from './suggestions.service';
 
 class FriendRequestDto {
   @IsString() @MinLength(2, { message: 'digite o e-mail ou o @ID da pessoa' }) @MaxLength(200) who!: string;
@@ -228,10 +229,22 @@ class PeopleController {
   }
 }
 
+/** Sugestões de pessoas e grupos para as faixas do Feed. */
+@Social()
+@Controller('suggestions')
+class SuggestionsController {
+  constructor(private readonly suggestions: SuggestionsService) {}
+
+  @Get()
+  get(@CurrentUser() u: User) {
+    return this.suggestions.suggestions(u);
+  }
+}
+
 @Module({
   imports: [TrilhasModule],
-  controllers: [FriendsController, GroupsController, ForumController, PeopleController],
-  providers: [PeopleService, FriendsService, GroupsService, ForumService, ProfileService],
+  controllers: [FriendsController, GroupsController, ForumController, PeopleController, SuggestionsController],
+  providers: [PeopleService, FriendsService, GroupsService, ForumService, ProfileService, SuggestionsService],
   exports: [PeopleService, FriendsService, GroupsService],
 })
 export class SocialModule {}

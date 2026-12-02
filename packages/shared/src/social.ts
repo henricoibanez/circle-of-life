@@ -78,6 +78,29 @@ export type GroupListDto = {
   invites: GroupDto[];
 };
 
+/**
+ * Sugestões do Feed (faixas "Pessoas que você talvez conheça" e "Grupos para você").
+ * Pessoas: amigos em comum e grupos em comum. Grupos (só públicos): amigos lá dentro,
+ * área da vida em que você está trabalhando e movimento (posts do mês e membros).
+ */
+export type PersonSuggestionDto = PersonDto & {
+  mutualFriends: number;
+  sharedGroups: number;
+  /** Um grupo em comum, para o texto "Também está em X". */
+  groupName: string | null;
+};
+
+export type GroupSuggestionDto = GroupDto & {
+  /** Quantos amigos seus estão no grupo. */
+  friendsIn: number;
+  /** A área do grupo está entre as que você está trabalhando (épicos em aberto). */
+  areaMatch: boolean;
+  /** Posts publicados no grupo nos últimos 30 dias. */
+  recentPosts: number;
+};
+
+export type SuggestionsDto = { people: PersonSuggestionDto[]; groups: GroupSuggestionDto[] };
+
 export type GroupDetailDto = GroupDto & {
   /** Num grupo privado, quem não é membro não vê a lista (vem vazia). */
   memberList: (PersonDto & { role: 'admin' | 'member'; creator: boolean })[];

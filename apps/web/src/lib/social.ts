@@ -1,6 +1,6 @@
 'use client';
 
-import type { AreaId, FriendsDto, GroupDetailDto, GroupInviteSearchDto, GroupListDto, MiniProfileDto } from '@circle/shared';
+import type { AreaId, FriendsDto, GroupDetailDto, GroupInviteSearchDto, GroupListDto, MiniProfileDto, SuggestionsDto } from '@circle/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
 
@@ -88,6 +88,11 @@ export function useSocialActions() {
     qc.invalidateQueries({ queryKey: ['stories'] });
     return p;
   }
+}
+
+/** Sugestões de pessoas e grupos para as faixas do Feed. */
+export function useSuggestions(enabled = true) {
+  return useQuery({ queryKey: ['suggestions'], queryFn: () => api<SuggestionsDto>('/suggestions'), enabled });
 }
 
 /** Mini-perfil (modal ao tocar na foto). */
