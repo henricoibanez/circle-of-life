@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
 import { useInviteSearch, useSocialActions } from '@/lib/social';
 import { useTrilhas } from '@/lib/trilhas';
-import { uploadImage } from '@/lib/upload';
+import { useCropUpload } from '@/components/image-cropper';
 
 /** Capa do grupo: a foto enviada pelo gestor ou a ilustração da área. */
 export function GroupCover({ g, className }: { g: Pick<GroupDto, 'art' | 'area' | 'coverUrl'>; className?: string }) {
@@ -28,6 +28,7 @@ export function GroupCover({ g, className }: { g: Pick<GroupDto, 'art' | 'area' 
 
 /** Criar ou editar um grupo. Quem cria vira gestor e escolhe os outros gestores. */
 export function GroupForm({ group, onClose, onSaved }: { group?: GroupDetailDto; onClose: () => void; onSaved?: (g: GroupDetailDto) => void }) {
+  const cropUpload = useCropUpload();
   const actions = useSocialActions();
   const toast = useToast();
   const [f, setF] = useState({ name: group?.name ?? '', description: group?.description ?? '', area: (group?.area ?? 'intelectual') as AreaId, private: group?.private ?? false });
@@ -109,7 +110,8 @@ export function GroupForm({ group, onClose, onSaved }: { group?: GroupDetailDto;
               if (!file) return;
               setUploading(true);
               try {
-                const up = await uploadImage(file, 'group', 1200);
+                const up = await cropUpload(file, 'group');
+                if (!up) return;
                 setCover({ id: up.id, url: up.url });
               } catch (err) {
                 toast(err instanceof Error ? err.message : 'Não foi possível enviar a capa.');

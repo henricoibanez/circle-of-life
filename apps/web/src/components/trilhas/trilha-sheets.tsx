@@ -16,7 +16,7 @@ import { useBacklog } from '@/lib/backlog';
 import { useMe } from '@/lib/me';
 import { useGroups } from '@/lib/social';
 import { useTrilha, useTrilhaActions, useTrilhaCategories } from '@/lib/trilhas';
-import { uploadImage } from '@/lib/upload';
+import { useCropUpload } from '@/components/image-cropper';
 
 /** Capa da trilha: imagem enviada ou ilustração com texto (como no protótipo). */
 export function Cover({ t, className }: { t: Pick<TrilhaDto, 'art' | 'color' | 'coverText' | 'coverUrl'>; className?: string }) {
@@ -294,6 +294,7 @@ function CategoryField({ value, onChange }: { value: string; onChange: (v: strin
  * Quem já importou não muda.
  */
 function TrilhaEditSheet({ t, onClose }: { t: TrilhaDetailDto; onClose: () => void }) {
+  const cropUpload = useCropUpload();
   const actions = useTrilhaActions();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -397,7 +398,8 @@ function TrilhaEditSheet({ t, onClose }: { t: TrilhaDetailDto; onClose: () => vo
                 if (!file) return;
                 setBusy(true);
                 try {
-                  const up = await uploadImage(file, 'trilha', 1200);
+                  const up = await cropUpload(file, 'trilha');
+                  if (!up) return;
                   setCover({ id: up.id, url: up.url });
                 } catch (err) {
                   toast(err instanceof Error ? err.message : 'Não foi possível enviar a capa.');
@@ -439,6 +441,7 @@ function TrilhaEditSheet({ t, onClose }: { t: TrilhaDetailDto; onClose: () => vo
  * Sem `epicId`, a pessoa escolhe o épico (usado na tela do grupo).
  */
 export function PublishSheet({ epicId, groupId, onClose }: { epicId?: string; groupId?: string; onClose: () => void }) {
+  const cropUpload = useCropUpload();
   const { data } = useBacklog();
   const { data: groups } = useGroups();
   const actions = useTrilhaActions();
@@ -573,7 +576,8 @@ export function PublishSheet({ epicId, groupId, onClose }: { epicId?: string; gr
               if (!file) return;
               setBusy(true);
               try {
-                const up = await uploadImage(file, 'trilha', 1200);
+                const up = await cropUpload(file, 'trilha');
+                if (!up) return;
                 setCover({ id: up.id, url: up.url });
               } catch (err) {
                 toast(err instanceof Error ? err.message : 'Não foi possível enviar a capa.');

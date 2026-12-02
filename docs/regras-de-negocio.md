@@ -391,6 +391,10 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
 - **RN-FEED-09** — **Comentários:** de 1 a 1.000 caracteres; avisam o autor do post. Apagar: quem escreveu ou o autor do post.
 - **RN-FEED-10** — **Reações em comentários:** uma por pessoa, entre 👍 Curtir, 👎 Não curti e ❤️ Amei. Dá para trocar ou tirar.
 - **RN-FEED-11** — Salvar post é pessoal (aparece no filtro Salvos).
+- **RN-FEED-12** — **Sugestões no Feed** (decisão do dono de 01/12/2026): no filtro **Para você**, sem filtro de área, aparecem duas faixas que rolam para o lado: **"Pessoas que você talvez conheça"** depois do 3º post e **"Grupos para você"** depois do 8º (com menos posts, vão para o fim). Até 10 de cada.
+  - **Pessoas**: amigos dos seus amigos e quem está nos seus grupos. Ordem: cada amigo em comum vale 2 pontos e cada grupo em comum, 1. Ficam de fora você, seus amigos, quem tem pedido de amizade pendente com você (nos dois sentidos) e bloqueados (nos dois sentidos).
+  - **Grupos**: só **públicos**, em que você não está, não foi banido e não tem pedido nem convite pendente. Ordem: mais amigos seus no grupo; depois, grupo da área de algum épico seu em aberto; depois, mais posts nos últimos 30 dias; depois, mais membros.
+  - O **X** tira a sugestão só da faixa, na tela: ao abrir o Feed de novo, ela pode voltar (como no Instagram). Nada é guardado.
 
 ## 11. Stories (RN-STO)
 
@@ -496,6 +500,7 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
 - **RN-ARQ-04** — Envios começados há mais de 1 dia e nunca confirmados são apagados.
 - **RN-ARQ-05** — **Trecho do vídeo** (story e post): o arquivo vai inteiro, como foi gravado (o app não comprime vídeo); a pessoa escolhe o trecho que aparece, e só ele é exibido. A API exige o trecho em todo vídeo de story ou post: começa em 0 ou depois, termina depois do início e dura no máximo o limite daquele lugar (meio segundo de folga). A **duração do arquivo** é conferida no aparelho, antes de enviar; a API garante o tamanho.
 - **RN-ARQ-06** — Imagens são reduzidas no aparelho antes de enviar (por isso o limite delas vale depois da redução); vídeos e documentos vão como estão. Documentos abrem com o **nome original** do arquivo.
+- **RN-ARQ-07** — **Tela de ajuste** (decisão do dono de 01/12/2026): toda imagem, **menos os anexos da tarefa**, passa pela mesma tela de ajuste assim que é escolhida. Nela a pessoa **arrasta**, dá **zoom** (dois dedos, roda do mouse ou barrinha), **gira 90°** e **inclina até 45°** para endireitar, com uma grade de terços. A foto **abre inteira**, sem cortar; o zoom vai de "foto inteira" até 4 vezes o "preencher a moldura". O espaço que sobra em volta é preenchido com **a própria foto desfocada** (decisão do dono de 01/12/2026). A imagem sai exatamente como ficou na moldura, sem ampliar além da resolução da foto. Formatos: foto de perfil **400 × 400 em moldura redonda**; sonho **1200 × 900**; capa de grupo **1200 × 600**; capa de trilha **1200 × 675**; story **1080 × 1920**; post **quadrada 1080 × 1080, vertical 1080 × 1350 ou horizontal 1080 × 566**, escolhida uma vez: todas as fotos do post seguem o mesmo formato (ao editar um post, vale o formato das fotos que ele já tem). Cancelar o ajuste não envia nada.
 
 ## 17. Tarefas automáticas (RN-AUT)
 

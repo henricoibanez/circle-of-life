@@ -503,6 +503,7 @@ Mostra posts seus, dos seus amigos e dos seus grupos.
 - **Filtros**: **Para você**, **Amigos**, **Grupos**, **Seguindo** (amigos e grupos de que você participa) e **Salvos**, além do filtro por área.
 - Em cada post: **Curtir**, **Comentários**, **Compartilhar** (copia o texto) e **Salvar**.
 - Nos seus posts: **Editar post** e **Excluir post**.
+- **Sugestões**: no filtro **Para você**, entre os posts, aparecem as faixas **Pessoas que você talvez conheça** (amigos em comum e pessoas dos seus grupos), com o botão **Adicionar**, e **Grupos para você** (grupos públicos onde estão seus amigos, da área em que você está trabalhando ou mais movimentados), com o botão **Entrar**. O **X** tira a sugestão da faixa; ela pode voltar numa próxima vez.
 - Toque na foto de alguém para ver o **mini-perfil**: XP total, conquistas, as áreas em que a pessoa mais evolui, amigos e grupos em comum. Dali dá para **Adicionar amigo** ou **Bloquear** (vocês deixam de aparecer um para o outro no feed, nos stories e na busca; dá para desbloquear depois).
 
 **Reações em comentários**: em cada comentário você pode reagir com 👍 (Curtir), 👎 (Não curti) ou ❤️ (Amei). Uma reação por pessoa.
@@ -512,7 +513,7 @@ Mostra posts seus, dos seus amigos e dos seus grupos.
 Pelo botão **+** > **Novo post**, ou ao compartilhar uma conclusão. O post tem:
 
 - **Conquista (opcional)** e o texto;
-- até **8 fotos e vídeos** (fotos: depois de escolher, confirme com **Usar esta foto**). **1 vídeo por post**, de até 50 MB: se ele for maior que 60 segundos, arraste a barra para escolher o trecho de 60 s que aparece. No feed, o vídeo toca sozinho e sem som; toque em **Som desligado** para ouvir;
+- até **8 fotos e vídeos**. Fotos: escolha o formato (**Quadrada**, **Vertical** ou **Horizontal**; todas as fotos do post seguem o mesmo), enquadre cada uma e confirme com **Usar esta foto**. **1 vídeo por post**, de até 50 MB: se ele for maior que 60 segundos, arraste a barra para escolher o trecho de 60 s que aparece. No feed, o vídeo toca sozinho e sem som; toque em **Som desligado** para ouvir;
 - **Áreas** (quantas quiser, com **Marcar todas**);
 - **Grupos** (quantos quiser);
 - **Hashtags**;
@@ -525,7 +526,7 @@ Quem vê o post é quem a visibilidade libera **mais** os membros dos grupos esc
 Ficam numa faixa no topo do Feed.
 
 - Um story é uma **foto ou um vídeo que some em 24 horas**. Toque no seu círculo para **Publicar story**.
-- **Foto:** escolha, enquadre (arraste e use o zoom) e confirme com **Usar esta foto**.
+- **Foto:** escolha, enquadre (arraste, zoom, girar e inclinar) e confirme com **Usar esta foto**.
 - **Vídeo:** até 30 MB. Aparecem até **30 segundos**: se o vídeo for maior, arraste a barra para escolher o trecho. Ele já vai sendo enviado enquanto você preenche o resto.
 - Escolha **uma ou mais áreas da vida**: os ícones aparecem como **marca d'água** no canto de baixo da foto.
 - Escreva uma **Legenda (opcional)** curta e escolha **Quem pode ver**.

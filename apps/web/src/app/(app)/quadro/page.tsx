@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { api, ApiError, type Me } from '@/lib/api';
 import { JOURNEY_KEY } from '@/lib/journey';
 import { fmtDay } from '@/lib/sprints';
-import { uploadImage } from '@/lib/upload';
+import { useCropUpload } from '@/components/image-cropper';
 
 type Tab = 'conquistas' | 'quadro';
 const DREAMS = ['dreams'];
@@ -188,6 +188,7 @@ function Quadro() {
 
 /** Folha de um sonho: imagem, texto, área; "Realizei" e excluir. */
 function DreamSheet({ dream, onClose }: { dream?: DreamDto; onClose: () => void }) {
+  const cropUpload = useCropUpload();
   const qc = useQueryClient();
   const toast = useToast();
   const celebrate = useCelebrate();
@@ -293,7 +294,8 @@ function DreamSheet({ dream, onClose }: { dream?: DreamDto; onClose: () => void 
               e.target.value = '';
               if (!file) return;
               await run(async () => {
-                const up = await uploadImage(file, 'dream', 1200);
+                const up = await cropUpload(file, 'dream');
+                if (!up) return;
                 setImage({ id: up.id, url: up.url });
               });
             }}

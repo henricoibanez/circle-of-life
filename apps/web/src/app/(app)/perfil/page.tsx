@@ -22,7 +22,7 @@ import { CoinIcon, Gems } from '@/components/coin';
 import { useMe } from '@/lib/me';
 import { since } from '@/lib/time';
 import { disablePush, enablePush, pushActive, pushSupported } from '@/lib/notifications';
-import { uploadImage } from '@/lib/upload';
+import { useCropUpload } from '@/components/image-cropper';
 import { NotificationPrefsCard } from '@/components/notification-prefs';
 import { VisibilitySeg } from '@/components/feed/visibility-seg';
 
@@ -381,6 +381,7 @@ function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
 
 /** Editar perfil: foto, nome, ID e bio. O e-mail é o da conta Google e não muda aqui. */
 function ProfileForm({ onClose }: { onClose: () => void }) {
+  const cropUpload = useCropUpload();
   const qc = useQueryClient();
   const toast = useToast();
   const { data: me } = useMe();
@@ -433,7 +434,8 @@ function ProfileForm({ onClose }: { onClose: () => void }) {
               if (!file) return;
               setBusy(true);
               try {
-                const up = await uploadImage(file, 'avatar', 400);
+                const up = await cropUpload(file, 'avatar');
+                if (!up) return;
                 setPhoto({ id: up.id, url: up.url });
               } catch (err) {
                 toast(err instanceof Error ? err.message : 'Não foi possível enviar a foto.');

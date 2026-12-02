@@ -13,9 +13,9 @@ import { ApiError } from '@/lib/api';
 import { useMe } from '@/lib/me';
 import { useStories, useStoryActions, useStoryViewers } from '@/lib/stories';
 import { since } from '@/lib/time';
-import { acceptFor, checkFile, uploadBlob, uploadFile, videoDuration } from '@/lib/upload';
+import { acceptFor, checkFile, CROP, uploadBlob, uploadFile, videoDuration } from '@/lib/upload';
 import { ClipPicker, ClipVideo, UploadBar } from '@/components/media';
-import { StoryCropper } from '@/components/feed/story-cropper';
+import { ImageCropper } from '@/components/image-cropper';
 import { ReactionBar } from '@/components/feed/reactions';
 import { VisibilitySeg } from '@/components/feed/visibility-seg';
 
@@ -443,8 +443,9 @@ export function StoryForm({ onClose }: { onClose: () => void }) {
         />
         {cropping && rawFile ? (
           <div className="space-y-2">
-            <StoryCropper
+            <ImageCropper
               file={rawFile}
+              format={CROP.story}
               onCancel={() => fileRef.current?.click()}
               onDone={useCrop}
             />

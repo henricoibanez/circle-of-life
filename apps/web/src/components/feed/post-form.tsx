@@ -11,7 +11,8 @@ import { ApiError } from '@/lib/api';
 import { useFeedActions } from '@/lib/feed';
 import { useMe } from '@/lib/me';
 import { useGroups } from '@/lib/social';
-import { acceptFor, checkFile, uploadFile, uploadImage, videoDuration } from '@/lib/upload';
+import { acceptFor, checkFile, closestFormat, POST_FORMATS, uploadBlob, uploadFile, videoDuration } from '@/lib/upload';
+import { ImageCropper } from '@/components/image-cropper';
 import { ClipPicker, ClipVideo, UploadBar } from '@/components/media';
 import { VisibilitySeg } from '@/components/feed/visibility-seg';
 
@@ -83,23 +84,34 @@ export function PostForm({ draft, groupId, post, onClose }: { draft?: PostDraft;
     setPending(x => (key === undefined ? [] : x.filter(p => p.key !== key)));
   };
 
-  /** "Usar esta foto": envia as fotos confirmadas e libera o resto do formulário. */
-  const confirmPending = async () => {
-    const files = pending.map(p => p.file);
-    dropPending();
-    setUploading(n => n + files.length);
-    await Promise.all(
-      files.map(async file => {
-        try {
-          const up = await uploadImage(file, 'post', 1200);
-          setMedia(x => [...x, { id: up.id, url: up.url, kind: 'image', clip: null }]);
-        } catch (err) {
-          toast(err instanceof Error ? err.message : 'Não foi possível abrir essa imagem');
-        } finally {
-          setUploading(n => n - 1);
-        }
-      }),
-    );
+  // Formato das fotos do post (como no Instagram, um só para todas). Depois da 1ª foto, fica fixo.
+  const [fmt, setFmt] = useState(POST_FORMATS[0]!.id);
+  const hasImages = media.some(m => m.kind === 'image');
+  const format = POST_FORMATS.find(x => x.id === fmt)!.format;
+  // Editando um post com fotos: descobre o formato delas pela primeira foto.
+  const firstImage = post?.media.find(m => m.kind === 'image')?.url;
+  useEffect(() => {
+    if (!firstImage) return;
+    const im = new Image();
+    im.onload = () => setFmt(closestFormat(im.naturalWidth, im.naturalHeight, POST_FORMATS.map(x => ({ ...x.format, id: x.id }))).id);
+    im.src = firstImage;
+  }, [firstImage]);
+
+  /** "Usar esta foto": envia a foto enquadrada e passa para a próxima (ou libera o formulário). */
+  const confirmPending = async (blob: Blob) => {
+    const first = pending[0];
+    if (!first) return;
+    const name = first.file.name.replace(/\.[^.]+$/, '') + '.jpg';
+    dropPending(first.key);
+    setUploading(n => n + 1);
+    try {
+      const up = await uploadBlob(blob, 'post', name);
+      setMedia(x => [...x, { id: up.id, url: up.url, kind: 'image', clip: null }]);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Não foi possível enviar essa imagem');
+    } finally {
+      setUploading(n => n - 1);
+    }
   };
 
   /** Enquanto houver foto sem confirmar, o resto do formulário fica bloqueado e apagado. */
@@ -181,30 +193,41 @@ export function PostForm({ draft, groupId, post, onClose }: { draft?: PostDraft;
         </div>
         {locked && (
           <div className="rounded-2xl border border-primary/40 bg-primary/5 p-3">
-            <div className="grid grid-cols-4 gap-2">
-              {pending.map(p => (
-                <div key={p.key} className="relative overflow-hidden rounded-xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.preview} alt="" className="aspect-square w-full object-cover" />
-                  <button
-                    aria-label="Tirar esta foto"
-                    onClick={() => dropPending(p.key)}
-                    className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/50 text-white"
-                  >
-                    <Icon n="x" className="h-3.5 w-3.5" />
-                  </button>
+            <ImageCropper
+              key={pending[0]!.key}
+              file={pending[0]!.file}
+              format={format}
+              top={
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <div className="flex flex-1 gap-1.5">
+                      {POST_FORMATS.map(x => (
+                        <button
+                          key={x.id}
+                          type="button"
+                          disabled={hasImages && x.id !== fmt}
+                          onClick={() => setFmt(x.id)}
+                          className={`rounded-full border px-3 py-1 text-xs font-semibold transition disabled:opacity-40 ${x.id === fmt ? 'border-primary bg-primary text-onprimary' : 'border-line bg-surface text-ink/80'}`}
+                        >
+                          {x.label}
+                        </button>
+                      ))}
+                    </div>
+                    {pending.length > 1 && <span className="shrink-0 text-xs text-muted">{pending.length} fotos na fila</span>}
+                  </div>
+                  {hasImages && <p className="text-xs text-muted">Todas as fotos do post seguem o mesmo formato.</p>}
                 </div>
-              ))}
-            </div>
-            <div className="mt-3 flex gap-2">
-              <Button variant="line" className="flex-1" onClick={() => dropPending()}>
-                Cancelar
-              </Button>
-              <Button className="flex-1" onClick={confirmPending}>
-                {pending.length > 1 ? 'Usar estas fotos' : 'Usar esta foto'}
-              </Button>
-            </div>
-            <p className="mt-2 text-center text-xs text-muted">{pending.length > 1 ? 'Confirme as fotos para continuar.' : 'Confirme a foto para continuar.'}</p>
+              }
+              cancelLabel="Tirar esta foto"
+              confirmLabel={pending.length > 1 ? 'Usar e ir para a próxima' : 'Usar esta foto'}
+              onCancel={() => dropPending(pending[0]!.key)}
+              onDone={confirmPending}
+            />
+            {pending.length > 1 && (
+              <button type="button" onClick={() => dropPending()} className="mx-auto mt-2 block text-xs font-semibold text-muted underline">
+                Cancelar todas as fotos
+              </button>
+            )}
           </div>
         )}
         <div {...lock('space-y-4')}>
