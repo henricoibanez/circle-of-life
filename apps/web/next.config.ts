@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import type { NextConfig } from 'next';
 
@@ -9,7 +10,17 @@ if (!apiUrl) {
   throw new Error('Falta a variável API_INTERNAL_URL (endereço da API). Confira o arquivo .env.');
 }
 
+/** Versão do app (o commit montado), mandada junto com os pedidos de melhoria e problema. */
+function appVersion() {
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch {
+    return 'desconhecida';
+  }
+}
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_APP_VERSION: appVersion() },
   // Na imagem Docker (apps/web/Dockerfile), gera um servidor enxuto com só o necessário.
   // Na Vercel e no computador local, nada muda.
   ...(process.env.NEXT_OUTPUT === 'standalone' && {

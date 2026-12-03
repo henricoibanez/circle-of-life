@@ -5,7 +5,7 @@ import type { FilePurpose, User } from '../generated/prisma/client';
 import { MEDIA_TYPES } from '@circle/shared';
 import { UploadsService } from './uploads.service';
 
-const PURPOSES: FilePurpose[] = ['avatar', 'dream', 'task', 'post', 'story', 'group', 'trilha'];
+const PURPOSES: FilePurpose[] = ['avatar', 'dream', 'task', 'post', 'story', 'group', 'trilha', 'feedback'];
 
 class CreateUploadDto {
   @IsIn(PURPOSES, { message: 'finalidade do arquivo inválida' }) purpose!: FilePurpose;

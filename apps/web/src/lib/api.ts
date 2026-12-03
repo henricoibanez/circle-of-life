@@ -52,6 +52,8 @@ export type Me = {
   journeyCelebrated: boolean;
   /** Já apertou "Concluir minha jornada" (o XP passa a aparecer e a valer). */
   journeyFinished: boolean;
+  /** Quem pode usar Melhorias e problemas agora (por enquanto, só admins; variável MELHORIAS_PARA). */
+  features: { melhorias: boolean };
 };
 
 /** Sai da conta e volta para a tela de login. */

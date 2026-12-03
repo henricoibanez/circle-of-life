@@ -5,7 +5,7 @@
  */
 
 /** Onde o arquivo vai ser usado (igual ao enum FilePurpose do banco). */
-export type UploadPurpose = 'avatar' | 'dream' | 'task' | 'post' | 'story' | 'group' | 'trilha';
+export type UploadPurpose = 'avatar' | 'dream' | 'task' | 'post' | 'story' | 'group' | 'trilha' | 'feedback';
 
 /** Tipo de arquivo: imagem, vídeo ou documento. */
 export type MediaKind = 'image' | 'video' | 'doc';
@@ -49,6 +49,8 @@ export const MEDIA_RULES: Record<UploadPurpose, Partial<Record<MediaKind, MediaL
   story: { image: { maxMb: 5 }, video: { maxMb: 30, maxSeconds: 30 } },
   group: { image: { maxMb: 5 } },
   trilha: { image: { maxMb: 5 } },
+  /** Prints de um pedido de melhoria ou problema (vão inteiros, sem a tela de ajuste). */
+  feedback: { image: { maxMb: 5 } },
 };
 
 /** No máximo tantos vídeos por post (o resto são fotos). */

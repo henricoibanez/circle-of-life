@@ -470,6 +470,8 @@ O "dia" segue o seu fuso horário. Trilhas de grupo não dão XP ao autor.
 | Concluir minha jornada (uma vez só) | +1.000 |
 | Encerrar sprint com todas as tarefas prontas (e pelo menos uma) | +50 |
 | Abrir o app a cada dia (ofensiva) | de +10 a +40 |
+| Responder uma pesquisa rápida (uma vez por pesquisa) | +50 |
+| Ter um pedido de melhoria ou problema publicado no app | +200 |
 
 | Gastar | Círculos |
 |---|---|
@@ -585,6 +587,17 @@ Uma **trilha** é um épico pronto, com as tarefas, para importar no seu backlog
 
 No detalhe da trilha, as tarefas aparecem como uma lista simples, sem bolinhas para marcar.
 
+### Melhorias e problemas
+
+Teve uma ideia ou achou algo que não funciona? Em **Mais → Melhorias e problemas** (por enquanto, em teste só com os administradores; depois, aberto para todos, até durante a Jornada):
+
+1. Toque em **Novo pedido**, escolha **Melhoria** ou **Problema**, escreva um **título** e conte o que aconteceu (ou qual é a ideia). Se quiser, anexe até **3 prints** da tela. O app guarda sozinho a tela em que você estava, o aparelho e o navegador, então você não precisa explicar isso.
+2. Um **assistente** (uma IA) faz algumas perguntas para entender bem o pedido: numa melhoria, por exemplo, que dificuldade ela resolve, em qual tela ficaria, como funcionaria passo a passo e como saber que ficou bom; num problema, o passo a passo até ele acontecer e o que era esperado. Responda em **Responder**. Quando ele tiver entendido, aparece **Enviar pedido**. Se preferir, toque em **Enviar agora** a qualquer momento.
+3. Se alguém já pediu algo parecido, o app mostra o pedido e o botão **Apoiar este pedido**: em vez de mandar outro igual, você apoia o que já existe e recebe um aviso quando ele for para o app.
+4. Os administradores avaliam. Você recebe um aviso no sino quando o pedido for **aprovado**, **recusado** (com o motivo), estiver **em desenvolvimento** e quando for **publicado**. Se ele for para o app, você ganha **200 círculos**.
+
+Em **Meus pedidos** você acompanha a situação de cada um. Enquanto o pedido é rascunho ou está em análise, dá para apagá-lo.
+
 ---
 
 ## 11. Perfil e configurações
@@ -636,6 +649,12 @@ Toque em **Publicar** para avisar todo mundo que está fora da Jornada: chega no
 Em **Pesquisas**, escreva a pergunta (ex.: "O que está achando do app?") e toque em **Criar rascunho**. Ao **Publicar**, a pesquisa vai para quem está fora da Jornada e não recebeu outra pesquisa nos últimos 30 dias. A pessoa responde com uma nota de 1 a 5 no próprio sino, pode escrever um comentário e ganha 50 círculos.
 
 Cada pesquisa mostra quantas pessoas receberam e responderam, a média, quantas notas de cada valor e os comentários (sem nomes). **Exportar Excel** baixa tudo numa planilha. **Encerrar** fecha a pesquisa para novas respostas.
+
+### Melhorias e problemas
+
+Em **Administração → Melhorias e problemas**, os pedidos ficam nas abas **Enviados**, **Aprovados**, **Em desenvolvimento**, **Publicados** e **Recusados**, com quantas pessoas apoiam cada um. Abra um pedido para ver quem mandou, o contexto (tela, aparelho, navegador, versão), o **PRD** (o documento do que precisa ser feito, montado pela IA com a entrevista), os prints e a conversa. O botão **Copiar PRD** copia o PRD daquele pedido. Os botões mudam conforme a situação: **Aprovar**, **Recusar** (com motivo, que a pessoa vê), **Em desenvolvimento** e **Marcar como publicado** (use quando a melhoria já estiver no app publicado: quem mandou ganha 200 círculos).
+
+**Copiar PRDs aprovados** copia os PRDs dos pedidos aprovados e em desenvolvimento, sem nomes nem e-mails e sem o histórico da conversa. Cole na conversa com o Claude Code: para cada pedido, ele mostra um mini-plano e só programa depois do seu OK, no seu computador, para você testar antes de publicar.
 
 ### Aprovar trilhas
 

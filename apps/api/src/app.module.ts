@@ -12,6 +12,7 @@ import { MaslowModule } from './exercises/maslow.module';
 import { NecrologioModule } from './exercises/necrologio.module';
 import { RodaModule } from './exercises/roda.module';
 import { FeedModule } from './feed/feed.module';
+import { FeedbackModule } from './feedback/feedback.module';
 import { HealthController } from './health/health.controller';
 import { InvitesModule } from './invites/invites.module';
 import { JourneyModule } from './journey/journey.module';
@@ -57,6 +58,7 @@ import { XpModule } from './xp/xp.module';
     FeedModule,
     StoriesModule,
     AnalysisModule,
+    FeedbackModule,
     CronModule,
   ],
   controllers: [HealthController],

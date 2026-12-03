@@ -53,6 +53,8 @@ export const GEMS = {
   sprint: 50,
   /** Responder uma pesquisa rápida (uma vez por pesquisa; decisão do dono de 07/11/2026). */
   pesquisa: 50,
+  /** Pedido de melhoria ou problema publicado no app (uma vez por pedido; decisão do dono de 02/12/2026). */
+  melhoria: 200,
 } as const;
 
 /** Nome da moeda nas telas. */

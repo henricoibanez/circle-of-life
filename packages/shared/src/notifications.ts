@@ -148,6 +148,11 @@ export const NOTIFICATION_TYPE_CATEGORY: Record<string, NotificationCategory> = 
   pesquisa: 'pesquisas',
   sprint_iniciada: 'alertas',
   sprint_prazo: 'alertas',
+  melhoria_nova: 'atividade',
+  melhoria_aprovada: 'atividade',
+  melhoria_recusada: 'atividade',
+  melhoria_desenvolvimento: 'atividade',
+  melhoria_publicada: 'atividade',
 };
 
 export const notificationCategory = (type: string): NotificationCategory => NOTIFICATION_TYPE_CATEGORY[type] ?? 'atividade';

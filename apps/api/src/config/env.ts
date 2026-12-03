@@ -79,6 +79,16 @@ export const envSchema = z.object({
   AFL_API_KEY: z.string().optional().default(''),
   /** Id do agente "Circle of Life — Me analise" no Agents for Life. */
   AFL_AGENT_ID: z.string().optional().default(''),
+  /**
+   * Id do agente "Circle of Life — Melhorias" no Agents for Life (entrevista de Melhorias e problemas;
+   * instruções em docs/agente-melhorias.md). Vazio = entrevista simulada, mesmo com AI_MODE=afl.
+   */
+  AFL_FEEDBACK_AGENT_ID: z.string().optional().default(''),
+  /**
+   * Quem usa Melhorias e problemas: "admins" (fase de teste; decisão do dono de 02/12/2026) ou "todos".
+   * Muda sem mexer no código: é só trocar a variável e publicar de novo.
+   */
+  MELHORIAS_PARA: z.enum(['admins', 'todos']).default('admins'),
   /** Dias entre duas análises da mesma pessoa (0 = sem limite). */
   AI_INTERVAL_DAYS: z.coerce.number().int().nonnegative().default(30),
 });

@@ -14,3 +14,4 @@ export * from './journey';
 export * from './notifications';
 export * from './media';
 export * from './moderation';
+export * from './feedback';

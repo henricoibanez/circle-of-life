@@ -14,6 +14,7 @@ export const IMAGE_SIZE: Record<UploadPurpose, [size: string, note?: string]> = 
   story: ['1080 × 1920 px (vertical)', 'Arraste e dê zoom para enquadrar.'],
   group: ['1200 × 600 px (horizontal)', 'Deixe o assunto no centro: ela também aparece num círculo.'],
   trilha: ['1200 × 675 px (horizontal)'],
+  feedback: ['Print da tela, do jeito que está', 'Vai inteiro, sem cortar.'],
 };
 
 /** Formato (em px) em que a imagem sai da tela de ajuste. `round`: moldura redonda. */
@@ -29,9 +30,9 @@ export const POST_FORMATS: { id: string; label: string; format: CropFormat }[] =
 /**
  * Formato de cada lugar na tela de ajuste (decisão do dono de 01/12/2026). O post usa
  * o formato escolhido em POST_FORMATS (aqui fica o padrão). Os anexos da tarefa não passam
- * pelo ajuste: vão inteiros, só reduzidos.
+ * pelo ajuste (nem os prints dos pedidos de melhoria): vão inteiros, só reduzidos.
  */
-export const CROP: Record<Exclude<UploadPurpose, 'task'>, CropFormat> = {
+export const CROP: Record<Exclude<UploadPurpose, 'task' | 'feedback'>, CropFormat> = {
   avatar: { w: 400, h: 400, round: true },
   dream: { w: 1200, h: 900 },
   post: POST_FORMATS[0]!.format,

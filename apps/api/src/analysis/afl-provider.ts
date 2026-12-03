@@ -85,13 +85,16 @@ export class AflProvider {
     return { result: msg.result, session: session2 };
   }
 
-  /** Uma conversa com o agente: devolve o texto da resposta. */
-  private async ask(message: string): Promise<string> {
-    const signal = AbortSignal.timeout(ATTEMPT_MS);
+  /**
+   * Uma conversa com um agente (por padrão, o do "Me analise"): devolve o texto da resposta.
+   * Também usada pela entrevista de Melhorias e problemas, com outro agente e tempo menor.
+   */
+  async ask(message: string, agentId = this.agentId, timeoutMs = ATTEMPT_MS): Promise<string> {
+    const signal = AbortSignal.timeout(timeoutMs);
     try {
       const init = await this.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'circle-of-life', version: '1' } }, null, signal);
       await this.rpc('notifications/initialized', undefined, init.session, signal, true);
-      const { result } = await this.rpc('tools/call', { name: 'chat_with_agent', arguments: { agentId: this.agentId, message } }, init.session, signal);
+      const { result } = await this.rpc('tools/call', { name: 'chat_with_agent', arguments: { agentId, message } }, init.session, signal);
       const r = result as { isError?: boolean; content?: { type: string; text?: string }[] };
       // O primeiro bloco é a fala do agente; o segundo é o registro do AFL (custo, ferramentas).
       const reply = r.content?.find(c => c.type === 'text')?.text;

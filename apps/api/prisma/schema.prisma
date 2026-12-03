@@ -134,6 +134,9 @@ model User {
   analysisReports        AnalysisReport[]
   groupTopics            GroupTopic[]
   groupReplies           GroupReply[]
+  feedbacks              Feedback[]          @relation("FeedbackAuthor")
+  feedbacksReviewed      Feedback[]          @relation("FeedbackReviewer")
+  feedbackSupports       FeedbackSupport[]
 
   @@map("users")
 }
@@ -369,6 +372,8 @@ enum GemReason {
   rede_social
   /// Responder uma pesquisa rápida (decisão do dono de 07/11/2026).
   pesquisa
+  /// Pedido de melhoria ou problema publicado (decisão do dono de 02/12/2026).
+  melhoria
 }
 
 /// Extrato de gemas: cada ganho (+) e gasto (-). O saldo fica copiado em User.gems.
@@ -438,6 +443,8 @@ enum FilePurpose {
   story
   group
   trilha
+  /// Print anexado a um pedido de melhoria ou problema (só a pessoa e os admins veem).
+  feedback
 }
 
 enum FileStatus {
@@ -608,6 +615,12 @@ enum NotificationType {
   grupo_convite
   grupo_aprovado
   grupo_recusado
+  /// Melhorias e problemas: pedido novo (para os admins), aprovado, recusado, em desenvolvimento e publicado.
+  melhoria_nova
+  melhoria_aprovada
+  melhoria_recusada
+  melhoria_desenvolvimento
+  melhoria_publicada
 }
 
 /// Notificação do sino (e, se ativado, também enviada ao celular).
@@ -1020,12 +1033,12 @@ model PostGroup {
 
 /// Imagens do post (até 8), na ordem escolhida.
 model PostMedia {
-  id       String @id @default(cuid())
-  postId   String
-  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
-  fileId   String @unique
-  file     File   @relation(fields: [fileId], references: [id], onDelete: Cascade)
-  position Int
+  id        String @id @default(cuid())
+  postId    String
+  post      Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  fileId    String @unique
+  file      File   @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  position  Int
   /// Vídeo: trecho exibido (início e fim, em segundos). O arquivo vai inteiro; só esse trecho aparece.
   clipStart Float?
   clipEnd   Float?
@@ -1245,4 +1258,86 @@ model RateLimit {
   windowStart DateTime @default(now())
 
   @@map("rate_limits")
+}
+
+// ---------- Melhorias e problemas (decisão do dono de 02/12/2026; plano em docs/plano-melhorias.md) ----------
+
+enum FeedbackKind {
+  melhoria
+  problema
+}
+
+enum FeedbackStatus {
+  /// A pessoa ainda está conversando com a IA (rascunho; só ela vê).
+  conversando
+  /// Enviado: aguardando os admins.
+  enviado
+  aprovado
+  recusado
+  /// O Claude Code está programando (o admin marca).
+  desenvolvimento
+  /// Foi para o app publicado: a pessoa ganha círculos (GEMS.melhoria).
+  publicado
+}
+
+enum FeedbackRole {
+  pessoa
+  ia
+}
+
+/// Pedido de melhoria ou problema: título, conversa com a IA, resumo e avaliação dos admins.
+model Feedback {
+  id           String            @id @default(cuid())
+  userId       String
+  user         User              @relation("FeedbackAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  kind         FeedbackKind
+  title        String
+  status       FeedbackStatus    @default(conversando)
+  /// Resumo que a IA monta ao enviar (vazio se a IA falhar).
+  summary      String            @default("")
+  /// Contexto guardado sozinho pelo app: tela, aparelho, navegador, versão, dia e hora.
+  context      Json?
+  /// Prints anexados (ids de arquivos com finalidade "feedback"), até 3.
+  fileIds      String[]          @default([])
+  /// Motivo da recusa (opcional), mostrado para a pessoa.
+  reason       String            @default("")
+  reviewedById String?
+  reviewedBy   User?             @relation("FeedbackReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  sentAt       DateTime?
+  publishedAt  DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  messages     FeedbackMessage[]
+  supports     FeedbackSupport[]
+
+  @@index([userId, createdAt])
+  @@index([status, sentAt])
+  @@map("feedbacks")
+}
+
+/// Uma mensagem da conversa entre a pessoa e a IA, em ordem.
+model FeedbackMessage {
+  id         String       @id @default(cuid())
+  feedbackId String
+  feedback   Feedback     @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  role       FeedbackRole
+  text       String
+  createdAt  DateTime     @default(now())
+
+  @@index([feedbackId, createdAt])
+  @@map("feedback_messages")
+}
+
+/// "Apoiar este pedido": outra pessoa que quer a mesma coisa (em vez de mandar um pedido repetido).
+model FeedbackSupport {
+  feedbackId String
+  feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([feedbackId, userId])
+  @@index([userId])
+  @@map("feedback_supports")
 }

@@ -2,6 +2,7 @@ import { BottomNav } from '@/components/bottom-nav';
 import { JourneyDoneCelebration } from '@/components/journey';
 import { ThemeSync } from '@/components/providers';
 import { DailyCheckin } from '@/components/streak';
+import { ScreenTracker } from '@/lib/feedback';
 
 /** Área logada: conteúdo centralizado (largura de celular) e barra inferior. */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -12,6 +13,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <BottomNav />
       <JourneyDoneCelebration />
       <DailyCheckin />
+      <ScreenTracker />
     </>
   );
 }

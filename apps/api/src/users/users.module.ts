@@ -4,6 +4,8 @@ import { IsBoolean, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength, V
 import type { Response } from 'express';
 import { SessionModule } from '../auth/auth.module';
 import { SessionService } from '../auth/session.service';
+import { ConfigService } from '@nestjs/config';
+import type { Env } from '../config/env';
 import { CurrentUser } from '../common/decorators';
 import type { User } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -35,6 +37,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly uploads: UploadsService,
+    private readonly config: ConfigService<Env, true>,
   ) {}
 
   /** O que o app recebe sobre a pessoa logada. */
@@ -64,6 +67,8 @@ export class UsersService {
       journeyCelebrated: Boolean(user.journeyCelebratedAt),
       /** Já apertou "Concluir minha jornada" (o XP passa a aparecer e a valer). */
       journeyFinished: Boolean(user.journeyFinishedAt),
+      /** Funcionalidades ligadas para esta pessoa (Melhorias e problemas: só admins até MELHORIAS_PARA=todos). */
+      features: { melhorias: this.config.get('MELHORIAS_PARA') === 'todos' || user.role === 'admin' },
     };
   }
 

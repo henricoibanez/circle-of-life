@@ -91,6 +91,8 @@ export default function MaisPage() {
           <Row href="/analise" n="sparkles" c="#7c4dde" title="Me analise" d="A IA cruza o que você quer com o que você faz." locked={afterJourney} />
           <Row href="/relatorios" n="chart" c="#7c4dde" title="Relatórios" d="Acompanhe seu progresso e evolução." locked={afterJourney} />
           <Row href="/loja" n="bag" c="#ef4444" title="Loja de trilhas" d="Trilhas prontas para importar no backlog." locked={afterJourney} />
+          {/* Para todos, inclusive na Jornada; na fase de teste, só para admins (MELHORIAS_PARA). */}
+          {me?.features.melhorias && <Row href="/melhorias" n="msg" c="#0ea5e9" title="Melhorias e problemas" d="Conte uma ideia ou algo que não funciona." />}
           <Row href="/perfil" n="settings" c="#6b7280" title="Configurações" d="Ajustes da sua conta e do app." />
         </section>
 
@@ -100,6 +102,7 @@ export default function MaisPage() {
             <Row href="/admin/convites" n="envelope" c="#0ea5e9" title="Convites" d="Convide pessoas por e-mail para entrar no app." />
             <Row href="/admin/novidades" n="rocket" c="#7c4dde" title="Novidades" d="Conte o que mudou em cada versão do app." />
             <Row href="/admin/pesquisas" n="star" c="#f59e0b" title="Pesquisas" d="Pergunte algo rápido e veja as notas." />
+            <Row href="/admin/melhorias" n="msg" c="#16a34a" title="Melhorias e problemas" d="Avalie os pedidos e copie os aprovados para o Claude." />
           </section>
         )}
       </div>
