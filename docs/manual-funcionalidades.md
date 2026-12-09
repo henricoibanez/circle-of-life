@@ -48,7 +48,7 @@ Na aba **Entrar**, use **Entrar com Google** ou o seu e-mail e senha.
 
 ### Antes de continuar (termos e privacidade)
 
-Na primeira entrada (por exemplo, com o Google) e sempre que os termos mudarem, aparece a tela **Antes de continuar**, com os links dos **Termos de uso** e da **Política de privacidade**. Marque "Li e aceito… e tenho 18 anos ou mais" e toque em **Continuar**. Quem não quiser aceitar pode tocar em **Sair**. Os dois textos ficam também no Perfil, em Privacidade.
+Na primeira entrada (por exemplo, com o Google) e sempre que os termos mudarem, aparece a tela **Antes de continuar**, com os links dos **Termos de uso** e da **Política de privacidade**. Marque "Li e aceito… e tenho 18 anos ou mais" e toque em **Continuar**. Quem não quiser aceitar pode tocar em **Sair**. Os dois textos ficam também no Perfil, em Privacidade. Eles abrem numa aba nova; o botão **Voltar**, no topo, leva de volta para onde você estava (ou fecha a aba).
 
 ### Esqueci minha senha
 

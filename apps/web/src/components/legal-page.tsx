@@ -1,5 +1,6 @@
 import { TERMS_VERSION } from '@circle/shared';
 import { Wordmark } from './art';
+import { LegalBack } from './legal-back';
 
 /** Um tópico: título e parágrafos. Um parágrafo pode ser uma lista (array de itens). */
 export type LegalSection = [string, (string | string[])[]];
@@ -14,7 +15,10 @@ const versionDate = TERMS_VERSION.split('-').reverse().join('/');
 export function LegalPage({ title, sections, other }: { title: string; sections: LegalSection[]; other: { href: string; label: string } }) {
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <Wordmark className="text-[1.5rem]" />
+      <div className="flex items-center justify-between gap-3">
+        <Wordmark className="text-[1.5rem]" />
+        <LegalBack />
+      </div>
       <h1 className="mt-6 text-2xl font-bold">{title}</h1>
       <p className="mt-1 text-sm text-muted">
         Versão de testes (beta) · {versionDate} ·{' '}
