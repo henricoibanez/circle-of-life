@@ -23,11 +23,11 @@ const SECTIONS: LegalSection[] = [
     [
       [
         'Sua conta: nome, e-mail, foto (se você colocar), @ID, bio e fuso horário. A senha nunca é guardada: guardamos só um resumo embaralhado dela, que não dá para desfazer.',
-        'O que você cria: necrológio, Roda da Vida, Pirâmide de Maslow, sonhos, iniciativas, épicos, tarefas, sprints, análises, posts, stories, comentários, curtidas, grupos, trilhas e pedidos de melhoria.',
+        'O que você cria no app: exercícios de reflexão, planejamento (iniciativas, épicos, tarefas e sprints), análises, publicações (posts, stories, comentários e curtidas), grupos, trilhas e pedidos de melhoria.',
         'Como você usa o app: os dias em que abriu o app (para a ofensiva), XP, círculos, notificações e, se você ligar as notificações no celular, um endereço do aparelho para mandá-las.',
         'Em "Melhorias e problemas": a tela em que você estava, o tipo de aparelho, o navegador e a versão do app, para entender o problema.',
       ],
-      'Os exercícios de reflexão podem conter informações muito pessoais, como saúde, religião ou vida amorosa. Cuidamos deles com atenção especial: só você vê.',
+      'Parte do que você registra nos exercícios de reflexão pode ser considerada dado sensível pela LGPD. Esses dados recebem proteção reforçada e só você tem acesso a eles.',
     ],
   ],
   [
@@ -46,7 +46,7 @@ const SECTIONS: LegalSection[] = [
     'Quem vê o quê',
     [
       [
-        'Exercícios, backlog, sprints e análises: só você.',
+        'Exercícios de reflexão, backlog, sprints e análises: só você.',
         'Posts e stories: quem a visibilidade que você escolher liberar (todo mundo, amigos ou só você), mais os membros dos grupos escolhidos. Nada vai para o feed sem você confirmar.',
         'Perfil: outras pessoas do app veem o seu nome, @ID, foto, bio e XP. O seu e-mail não aparece para ninguém.',
         'Administradores: veem os pedidos de melhoria e as trilhas enviadas para a loja. Não há tela para eles lerem os seus exercícios.',

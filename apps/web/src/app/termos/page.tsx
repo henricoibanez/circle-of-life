@@ -12,7 +12,7 @@ const SECTIONS: LegalSection[] = [
   [
     'O que é o Circle of Life',
     [
-      'O Circle of Life é um app para aplicar o método Sprint da Vida: refletir sobre a vida que você quer, planejar em iniciativas, épicos e tarefas, e executar em sprints.',
+      'O Circle of Life é um app para aplicar o método Sprint da Vida: refletir sobre os seus objetivos, planejar em iniciativas, épicos e tarefas, e executar em sprints.',
       'Esta é uma versão de testes (beta). Algumas funções podem mudar, ter falhas ou sair do ar por um tempo.',
     ],
   ],
@@ -27,7 +27,7 @@ const SECTIONS: LegalSection[] = [
   [
     'O que você publica',
     [
-      'O que você escreve nos exercícios (necrológio, roda da vida, pirâmide, sonhos) e no backlog é só seu. Ninguém mais vê.',
+      'O que você registra nos exercícios de reflexão e no backlog é privado: só você tem acesso.',
       'Posts, stories, comentários, trilhas e mensagens nos grupos são vistos por outras pessoas, de acordo com a visibilidade que você escolher. Nada vai para o feed sem você confirmar.',
       'Não publique conteúdo ilegal, ofensivo, pornográfico, de apostas ou que não seja seu, nem fotos ou dados de outras pessoas sem a permissão delas. Podemos remover conteúdo e suspender contas que desrespeitem essas regras. Trilhas da loja passam por aprovação antes de aparecer para todos.',
     ],
