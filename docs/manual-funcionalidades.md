@@ -535,7 +535,7 @@ Ficam numa faixa no topo do Feed.
 
 - Um story é uma **foto ou um vídeo que some em 24 horas**. Toque no seu círculo para **Publicar story**.
 - **Foto:** escolha, enquadre (arraste, zoom, girar e inclinar) e confirme com **Usar esta foto**.
-- **Vídeo:** até 30 MB. Aparecem até **30 segundos**: se o vídeo for maior, arraste a barra para escolher o trecho. Ele já vai sendo enviado enquanto você preenche o resto.
+- **Vídeo:** até 30 MB. Antes de enviar, o app apaga do vídeo a localização de onde ele foi gravado (vale para todo vídeo do app: posts, stories e anexos). Aparecem até **30 segundos**: se o vídeo for maior, arraste a barra para escolher o trecho. Ele já vai sendo enviado enquanto você preenche o resto.
 - Escolha **uma ou mais áreas da vida**: os ícones aparecem como **marca d'água** no canto de baixo da foto.
 - Escreva uma **Legenda (opcional)** curta e escolha **Quem pode ver**.
 - Nos stories dos outros, reaja com 👍, 👎 ou ❤️. Não há comentários.
@@ -597,7 +597,7 @@ No detalhe da trilha, as tarefas aparecem como uma lista simples, sem bolinhas p
 
 Teve uma ideia ou achou algo que não funciona? Em **Mais → Melhorias e problemas** (por enquanto, em teste só com os administradores; depois, aberto para todos, até durante a Jornada):
 
-1. Toque em **Novo pedido**, escolha **Melhoria** ou **Problema**, escreva um **título** e conte o que aconteceu (ou qual é a ideia). Se quiser, anexe até **3 prints** da tela. O app guarda sozinho a tela em que você estava, o aparelho e o navegador, então você não precisa explicar isso.
+1. Toque em **Novo pedido**, escolha **Melhoria** ou **Problema**, escreva um **título** e conte o que aconteceu (ou qual é a ideia). Se quiser, anexe até **3 prints** da tela. O app guarda sozinho a tela em que você estava, o aparelho e o navegador, então você não precisa explicar isso. Se um print mostrar post, nome ou foto de outra pessoa, corte ou cubra essa parte antes. A entrevista é feita por uma inteligência artificial do Agents for Life (Eduzz), que recebe o que você escreve, sem o seu nome nem os prints.
 2. Um **assistente** (uma IA) faz algumas perguntas para entender bem o pedido: numa melhoria, por exemplo, que dificuldade ela resolve, em qual tela ficaria, como funcionaria passo a passo e como saber que ficou bom; num problema, o passo a passo até ele acontecer e o que era esperado. Responda em **Responder**. Quando ele tiver entendido, aparece **Enviar pedido**. Se preferir, toque em **Enviar agora** a qualquer momento.
 3. Se alguém já pediu algo parecido, o app mostra o pedido e o botão **Apoiar este pedido**: em vez de mandar outro igual, você apoia o que já existe e recebe um aviso quando ele for para o app.
 4. Os administradores avaliam. Você recebe um aviso no sino quando o pedido for **aprovado**, **recusado** (com o motivo), estiver **em desenvolvimento** e quando for **publicado**. Se ele for para o app, você ganha **200 círculos**.

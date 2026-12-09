@@ -37,8 +37,11 @@ describe('Amigos e grupos', () => {
 
   test('pedido repetido, para si mesmo ou para quem não existe é recusado', async () => {
     assert.equal((await ana.c.request('POST', '/friends/requests', { who: 'bia' })).status, 409);
-    assert.equal((await ana.c.request('POST', '/friends/requests', { who: 'ana@teste.local' })).status, 400);
-    assert.equal((await ana.c.request('POST', '/friends/requests', { who: 'ninguem@teste.local' })).status, 404);
+    // Por e-mail não dá (nem para descobrir se o e-mail tem conta): mesma resposta para quem existe e quem não existe.
+    assert.equal((await ana.c.request('POST', '/friends/requests', { who: 'bia@teste.local' })).status, 400);
+    assert.equal((await ana.c.request('POST', '/friends/requests', { who: 'ninguem@teste.local' })).status, 400);
+    assert.equal((await ana.c.request('POST', '/friends/requests', { who: 'ana' })).status, 400);
+    assert.equal((await ana.c.request('POST', '/friends/requests', { who: '@ninguem_aqui' })).status, 404);
   });
 
   test('aceitar vira amizade e avisa quem pediu; só quem recebeu pode aceitar', async () => {

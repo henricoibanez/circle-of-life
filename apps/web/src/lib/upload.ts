@@ -1,6 +1,6 @@
 'use client';
 
-import { acceptedLabel, MEDIA_RULES, MEDIA_TYPES, MIME_BY_EXT, mediaKind, mediaLimit, type MediaKind, type UploadPurpose } from '@circle/shared';
+import { acceptedLabel, MEDIA_RULES, MEDIA_TYPES, MIME_BY_EXT, mediaKind, mediaLimit, type MediaKind, stripLocationFromMoov, type UploadPurpose } from '@circle/shared';
 import { api } from './api';
 
 export type { UploadPurpose };
@@ -156,9 +156,36 @@ export function checkFile(file: File, purpose: UploadPurpose) {
   return { mime, kind, limit };
 }
 
-/** Envia um vídeo ou documento como está, mostrando o progresso (0 a 1). */
-export async function uploadFile(file: File, purpose: UploadPurpose, onProgress?: (p: number) => void) {
-  const { mime } = checkFile(file, purpose);
+/**
+ * Vídeo MP4/MOV sem a localização de onde foi gravado (decisão do dono de 08/12/2026).
+ * Lê só o bloco de informações (`moov`), apaga a localização lá dentro e monta o arquivo
+ * de novo com o resto intacto (mesmo tamanho, sem regravar o vídeo). Sem localização, devolve o original.
+ */
+export async function withoutVideoLocation(file: File, mime: string): Promise<File> {
+  if (mime !== 'video/mp4' && mime !== 'video/quicktime') return file;
+  let at = 0;
+  while (at + 8 <= file.size) {
+    const head = new DataView(await file.slice(at, at + 16).arrayBuffer());
+    let size = head.getUint32(0);
+    if (size === 1 && head.byteLength >= 16) size = Number(head.getBigUint64(8));
+    else if (size === 0) size = file.size - at;
+    if (size < 8 || at + size > file.size) return file;
+    const type = String.fromCharCode(head.getUint8(4), head.getUint8(5), head.getUint8(6), head.getUint8(7));
+    if (type === 'moov') {
+      if (size > 64 * 1024 * 1024) return file;
+      const moov = new Uint8Array(await file.slice(at, at + size).arrayBuffer());
+      if (!stripLocationFromMoov(moov)) return file;
+      return new File([file.slice(0, at), moov, file.slice(at + size)], file.name, { type: file.type, lastModified: file.lastModified });
+    }
+    at += size;
+  }
+  return file;
+}
+
+/** Envia um vídeo ou documento como está (vídeo sem a localização), mostrando o progresso (0 a 1). */
+export async function uploadFile(original: File, purpose: UploadPurpose, onProgress?: (p: number) => void) {
+  const { mime, kind } = checkFile(original, purpose);
+  const file = kind === 'video' ? await withoutVideoLocation(original, mime).catch(() => original) : original;
   const { fileId, uploadUrl, headers } = await api<{ fileId: string; uploadUrl: string; headers: Record<string, string> }>('/uploads', {
     method: 'POST',
     body: { purpose, mime, size: file.size, name: file.name.slice(0, 200) },

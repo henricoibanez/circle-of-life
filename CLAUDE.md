@@ -17,6 +17,13 @@ Um **app de celular que também funciona no computador**. Nesta versão (beta) e
 
 **Acesso só por convite** nesta versão: apenas participantes do Sprint da Vida entram. **Só administradores convidam**: o admin digita o e-mail, a pessoa recebe o convite e entra com a conta Google daquele e-mail **ou cria uma conta com e-mail e senha** (decisão do dono de 28/10/2026). No cadastro com senha, um **código de 6 números** chega por e-mail e a conta só é criada depois de confirmado; a pessoa aceita os **termos de uso** (texto provisório em `/termos`, a revisar). "Esqueci minha senha" manda um código para criar uma senha nova (serve também para quem só entrava com o Google). Os e-mails listados na variável `ADMIN_EMAILS` entram sem convite e viram administradores (é assim que o primeiro admin entra em produção). Convites feitos por participantes comuns (ex.: "Convidar pelo WhatsApp") ficam para o futuro. No futuro, qualquer pessoa poderá se cadastrar (Google, cadastro próprio etc.). Por isso, o login deve ser feito de um jeito que permita acrescentar outras formas de entrada depois.
 
+**LGPD e privacidade** (varredura de 03/12/2026 em [docs/lgpd-varredura.md](docs/lgpd-varredura.md); decisões do dono de 03 e 08/12/2026):
+- **Termos** (`/termos`) e **política de privacidade** (`/privacidade`) são rascunhos organizados para um advogado revisar no futuro; o responsável é o dono (`DATA_CONTROLLER`) e o contato é genérico até haver um e-mail próprio. Versão, idade mínima (**18 anos**) e esses dados ficam em `packages/shared/src/legal.ts`; mudou algo importante, troque `TERMS_VERSION` e todos aceitam de novo.
+- **"Antes de continuar"**: quem não aceitou a versão atual (qualquer forma de login) só usa o app depois de aceitar. **Consentimento do "Me analise"**: com `AI_MODE=afl`, os dados só vão para a IA depois do "Concordo" (`users.aiConsentAt`); retira-se no Perfil → Privacidade.
+- **Fase de teste**: com `LGPD_PARA=admins` (padrão), as duas coisas acima valem só para administradores (`features.lgpd` no `/me`); `todos` abre para todos.
+- Sobre o Agents for Life, a política diz só que a Eduzz trata os dados com segurança: **não prometa** prazo de guarda, país ou uso para treino sem confirmação.
+- Fotos perdem os dados escondidos (redesenhadas no aparelho) e **vídeos têm a localização apagada** antes de subir.
+
 ## Idioma
 
 Tudo que o usuário vê é em **português do Brasil**: telas, botões, mensagens de erro, e-mails, notificações, textos da IA, dados de exemplo. Datas no formato brasileiro (`23/10`, `23 out`), números com vírgula decimal e ponto de milhar (`2.450 XP`). Fuso padrão `America/Sao_Paulo`.

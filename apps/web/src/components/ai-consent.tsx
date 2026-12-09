@@ -17,7 +17,7 @@ export function useAiConsent() {
   };
 }
 
-// TODO(dono): confirmar com a Eduzz o que o Agents for Life guarda e ajustar a 4ª linha.
+// A Eduzz não detalhou o que o Agents for Life guarda (prazo, país, treino): não prometa nada disso aqui (dono, 08/12/2026).
 const POINTS: [IconName, string, string][] = [
   ['book', 'O que vai', 'O que estiver nas fontes que você marcar: necrológio, notas da Roda, itens da Pirâmide, sonhos e tarefas.'],
   ['globe', 'Para onde', 'Para a inteligência artificial do Agents for Life (Eduzz), só para montar a sua análise.'],
@@ -26,7 +26,7 @@ const POINTS: [IconName, string, string][] = [
     'O que protegemos',
     'Antes de sair, o seu nome, e-mails, telefones, CPFs e links viram marcadores. Nomes de outras pessoas que você citar (cônjuge, filhos) vão como estão: se preferir, troque por "minha esposa", "meu filho".',
   ],
-  ['calendar', 'Por quanto tempo', 'Estamos confirmando com o Agents for Life por quanto tempo eles guardam as mensagens. Esta explicação será atualizada.'],
+  ['calendar', 'Por quanto tempo', 'A análise fica guardada no app até você apagar a conta. A Eduzz, que fornece a IA, se compromete a tratar os dados com segurança.'],
   ['undo', 'Você decide', 'Dá para retirar o consentimento quando quiser, no Perfil. As análises que você já fez continuam no app.'],
 ];
 

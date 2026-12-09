@@ -3,7 +3,7 @@ import { LegalPage, type LegalSection } from '@/components/legal-page';
 
 export const metadata = { title: 'Política de privacidade · Circle of Life' };
 
-const contact = PRIVACY_CONTACT ? `pelo e-mail ${PRIVACY_CONTACT}` : 'pelo contato de privacidade, que será informado aqui em breve';
+const contact = PRIVACY_CONTACT ? `pelo e-mail ${PRIVACY_CONTACT}` : 'pelos canais de atendimento do Circle of Life (o mesmo contato por onde você recebeu o convite para o app)';
 
 /**
  * Política de privacidade (LGPD). RASCUNHO escrito a partir do código (varredura de
@@ -62,7 +62,7 @@ const SECTIONS: LegalSection[] = [
         'Supabase: guarda o banco de dados e os arquivos (fotos, vídeos, anexos), em São Paulo.',
         'Google: login com Google e envio dos e-mails do app.',
         'Serviços de notificação dos navegadores (Google, Apple, Mozilla, Microsoft): entregam os avisos no celular. O conteúdo vai cifrado: eles não conseguem ler.',
-        'Agents for Life (Eduzz): a inteligência artificial do "Me analise" e da entrevista de "Melhorias e problemas". Só recebe dados no "Me analise" depois do seu "Concordo", e o seu nome, e-mails, telefones, CPFs e links são trocados por marcadores antes do envio.',
+        'Agents for Life (Eduzz): a inteligência artificial do "Me analise" e da entrevista de "Melhorias e problemas". Só recebe dados no "Me analise" depois do seu "Concordo", e o seu nome, e-mails, telefones, CPFs e links são trocados por marcadores antes do envio. A Eduzz se compromete a tratar esses dados com segurança.',
       ],
       'Alguns desses serviços podem processar dados fora do Brasil, sempre para os fins descritos aqui.',
     ],
@@ -71,7 +71,7 @@ const SECTIONS: LegalSection[] = [
     'Fotos e arquivos',
     [
       'O app só recebe o arquivo que você escolher; ele não acessa a sua galeria inteira.',
-      'As fotos são redesenhadas no seu aparelho antes de subir, e por isso perdem os dados escondidos, como o lugar onde foram tiradas. Vídeos e documentos sobem como estão e podem levar esses dados.',
+      'As fotos são redesenhadas no seu aparelho antes de subir e por isso perdem os dados escondidos, como o lugar onde foram tiradas. Nos vídeos, o app apaga a localização antes de enviar. Documentos (PDF, Word etc.) sobem como estão e podem levar o nome de quem os criou.',
     ],
   ],
   [

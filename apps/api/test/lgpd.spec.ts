@@ -2,7 +2,8 @@
  * Correções da varredura de LGPD e segurança (docs/lgpd-varredura.md, 03/12/2026):
  * - T1: o log nunca mostra o código de 6 números nem o e-mail inteiro;
  * - T2: notificação no celular só vai para serviços de push de verdade;
- * - T3: vários pedidos ao mesmo tempo não pagam o mesmo prêmio duas vezes.
+ * - T3: vários pedidos ao mesmo tempo não pagam o mesmo prêmio duas vezes;
+ * - T4: pedido de amizade só pelo @ID, com no máximo um e-mail por semana para a mesma pessoa.
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
@@ -11,7 +12,7 @@ import { describeMail, maskEmail } from '../src/mail/mail.service';
 import { isPushEndpoint } from '../src/notifications/notifications.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { XpService } from '../src/xp/xp.service';
-import { loginAs, startApi } from './helpers';
+import { loginAs, mailpitMessages, startApi } from './helpers';
 
 describe('LGPD e segurança', () => {
   let api: Awaited<ReturnType<typeof startApi>>;
@@ -64,6 +65,19 @@ describe('LGPD e segurança', () => {
     const body = (await me.c.request('GET', '/me')).body;
     assert.equal(body.termsPending, false);
     assert.equal(body.features.lgpd, false);
+  });
+
+  test('amizade: pedir, cancelar e pedir de novo manda um e-mail só', async () => {
+    const run = Date.now().toString(36); // a caixa de teste guarda e-mails de rodadas anteriores
+    const a = await loginAs(api, `lgpd_amiga${run}`);
+    const b = await loginAs(api, `lgpd_alvo${run}`);
+    for (let i = 0; i < 3; i++) {
+      assert.equal((await a.c.request('POST', '/friends/requests', { who: `@${b.user.handle}` })).status, 201);
+      const id = (await a.c.request('GET', '/friends')).body.sent[0].id;
+      assert.equal((await a.c.request('DELETE', `/friends/requests/${id}`)).status, 204);
+    }
+    const mails = (await mailpitMessages(b.user.email)).filter(m => m.Subject.includes('quer ser seu amigo'));
+    assert.equal(mails.length, 1);
   });
 
   test('termos: quem ainda não aceitou a versão atual precisa aceitar (com a idade mínima)', async () => {

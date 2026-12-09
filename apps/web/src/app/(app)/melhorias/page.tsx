@@ -180,8 +180,20 @@ function NewRequest({ onCancel }: { onCancel: () => void }) {
           )}
         </div>
         <ImageHint purpose="feedback" />
-        <p className="text-xs text-muted">Só você e os administradores veem os prints. O app também guarda sozinho a tela em que você estava, o aparelho e o navegador.</p>
+        <p className="text-xs text-muted">
+          Só você e os administradores veem os prints. Se o print mostrar post, nome ou foto de outra pessoa, corte ou cubra essa parte antes de
+          enviar. O app também guarda sozinho a tela em que você estava, o aparelho e o navegador.
+        </p>
       </div>
+
+      {/* Aviso de privacidade (LGPD, item C5 da varredura; decisão do dono de 08/12/2026). */}
+      <p className="flex items-start gap-2 rounded-xl bg-sunk p-3 text-xs text-ink/80">
+        <Icon n="lock" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <span>
+          Ao continuar, uma inteligência artificial do Agents for Life (Eduzz) faz algumas perguntas sobre o seu pedido. O que você escrever aqui e nas
+          respostas vai para ela, sem o seu nome nem os seus prints.
+        </span>
+      </p>
 
       <div className="flex gap-2">
         <Button variant="line" className="flex-1" onClick={onCancel}>
