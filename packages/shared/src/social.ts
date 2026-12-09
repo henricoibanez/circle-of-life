@@ -103,6 +103,7 @@ export type SuggestionsDto = { people: PersonSuggestionDto[]; groups: GroupSugge
 
 export type GroupDetailDto = GroupDto & {
   /** Num grupo privado, quem não é membro não vê a lista (vem vazia). */
+  /** creator = é o dono do grupo (quem criou ou herdou a coroa). */
   memberList: (PersonDto & { role: 'admin' | 'member'; creator: boolean })[];
   /** Só para gestores: pedidos para entrar aguardando resposta. */
   requests: GroupRequestDto[];
@@ -110,6 +111,8 @@ export type GroupDetailDto = GroupDto & {
   invites: GroupRequestDto[];
   /** Posso escolher quem é gestor (o criador; se ele saiu, os gestores). */
   canManageGestores: boolean;
+  /** Sou o dono (quem criou ou herdou): só o dono exclui o grupo (decisão do dono de 08/12/2026). */
+  owner: boolean;
   /** Pessoas banidas do grupo (só preenchido para gestores, para poder desbanir). */
   bans: PersonDto[];
   trilhaList: TrilhaDto[];

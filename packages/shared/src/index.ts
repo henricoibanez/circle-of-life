@@ -17,3 +17,4 @@ export * from './moderation';
 export * from './feedback';
 export * from './legal';
 export * from './video-location';
+export * from './data-export';

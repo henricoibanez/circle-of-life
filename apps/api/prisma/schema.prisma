@@ -480,6 +480,19 @@ model File {
 }
 
 /// Imagem anexada a uma tarefa.
+/// Arquivo que o storage não deixou apagar (ex.: fora do ar na hora de excluir a conta).
+/// Toda noite o app tenta de novo; depois de 3 tentativas, avisa os admins (LGPD, item D2;
+/// decisão do dono de 08/12/2026). A linha some quando o arquivo é apagado.
+model StorageOrphan {
+  key       String    @id
+  attempts  Int       @default(1)
+  lastError String    @default("")
+  warnedAt  DateTime?
+  createdAt DateTime  @default(now())
+
+  @@map("storage_orphans")
+}
+
 model TaskAttachment {
   id        String   @id @default(cuid())
   taskId    String
@@ -625,6 +638,8 @@ enum NotificationType {
   melhoria_recusada
   melhoria_desenvolvimento
   melhoria_publicada
+  /// Para os admins: arquivos que o storage não deixou apagar há 3 dias (LGPD, item D2).
+  arquivos_presos
 }
 
 /// Notificação do sino (e, se ativado, também enviada ao celular).

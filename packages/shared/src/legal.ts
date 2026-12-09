@@ -16,8 +16,8 @@ export const TERMS_ACCEPT_LABEL = `Li e aceito os termos de uso e a política de
 
 /**
  * Responsável pelos dados (controlador) e contato de privacidade (encarregado),
- * mostrados na política de privacidade (decisão do dono de 03/12/2026: por enquanto, ele).
+ * mostrados na política de privacidade (decisão do dono de 08/12/2026: a Equipe WeDoes).
  */
-export const DATA_CONTROLLER = 'Henrico Ibanez';
+export const DATA_CONTROLLER = 'Equipe WeDoes';
 /** E-mail de privacidade (ainda não há; decisão do dono de 08/12/2026). Vazio = a política indica o contato genérico. */
 export const PRIVACY_CONTACT = '';

@@ -13,11 +13,15 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env';
+import { PrismaService } from '../prisma/prisma.service';
 
 /**
  * Acesso ao storage compatível com S3 (SeaweedFS local, Supabase ou Amazon S3 em produção).
  * Só usa o SDK S3 padrão: trocar de provedor é trocar variáveis de ambiente.
  */
+/** Depois de quantas tentativas sem sucesso os admins são avisados de um arquivo preso. */
+export const ORPHAN_WARN_ATTEMPTS = 3;
+
 @Injectable()
 export class StorageService implements OnModuleInit {
   private readonly logger = new Logger(StorageService.name);
@@ -26,7 +30,10 @@ export class StorageService implements OnModuleInit {
   private readonly publicClient: S3Client;
   readonly bucket: string;
 
-  constructor(private readonly config: ConfigService<Env, true>) {
+  constructor(
+    private readonly config: ConfigService<Env, true>,
+    private readonly prisma: PrismaService,
+  ) {
     this.bucket = config.get('S3_BUCKET');
     const accessKeyId = config.get('S3_ACCESS_KEY_ID');
     const base: S3ClientConfig = {
@@ -103,8 +110,41 @@ export class StorageService implements OnModuleInit {
     }
   }
 
+  /**
+   * Apaga um arquivo. Se o storage falhar, não trava quem pediu (excluir a conta, um post…):
+   * o arquivo entra na lista de "presos" e o app tenta de novo toda noite (retryOrphans).
+   */
   async remove(key: string) {
-    await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key })).catch(() => undefined);
+    try {
+      await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
+    } catch (e) {
+      const lastError = (e instanceof Error ? e.message : String(e)).slice(0, 300);
+      this.logger.warn(`Não consegui apagar um arquivo; vai para a lista de nova tentativa (${lastError})`);
+      await this.prisma.storageOrphan
+        .upsert({ where: { key }, create: { key, lastError }, update: { attempts: { increment: 1 }, lastError } })
+        .catch(() => undefined);
+    }
+  }
+
+  /**
+   * Nova tentativa de apagar os arquivos presos (tarefa diária). Devolve quantos foram
+   * apagados agora e os que passaram de 3 tentativas sem aviso aos admins (que o chamador avisa).
+   */
+  async retryOrphans() {
+    const orphans = await this.prisma.storageOrphan.findMany({ orderBy: { createdAt: 'asc' }, take: 500 });
+    let removed = 0;
+    for (const o of orphans) {
+      try {
+        await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: o.key }));
+        await this.prisma.storageOrphan.delete({ where: { key: o.key } });
+        removed++;
+      } catch (e) {
+        const lastError = (e instanceof Error ? e.message : String(e)).slice(0, 300);
+        await this.prisma.storageOrphan.update({ where: { key: o.key }, data: { attempts: { increment: 1 }, lastError } });
+      }
+    }
+    const stuck = await this.prisma.storageOrphan.findMany({ where: { attempts: { gte: ORPHAN_WARN_ATTEMPTS }, warnedAt: null } });
+    return { removed, stuck };
   }
 
   /** Usado pelo health check: o bucket existe e responde? */

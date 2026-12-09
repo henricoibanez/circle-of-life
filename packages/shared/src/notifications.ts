@@ -153,6 +153,7 @@ export const NOTIFICATION_TYPE_CATEGORY: Record<string, NotificationCategory> = 
   melhoria_recusada: 'atividade',
   melhoria_desenvolvimento: 'atividade',
   melhoria_publicada: 'atividade',
+  arquivos_presos: 'alertas',
 };
 
 export const notificationCategory = (type: string): NotificationCategory => NOTIFICATION_TYPE_CATEGORY[type] ?? 'atividade';

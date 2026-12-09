@@ -91,9 +91,9 @@ export const envSchema = z.object({
   MELHORIAS_PARA: z.enum(['admins', 'todos']).default('admins'),
   /**
    * Quem vê a tela "Antes de continuar" (termos e privacidade) e o consentimento do "Me analise":
-   * "admins" (fase de teste; decisão do dono de 08/12/2026) ou "todos". Troque e publique de novo para abrir.
+   * "todos" (padrão: liberado para todos em 08/12/2026, decisão do dono) ou "admins" (volta à fase de teste).
    */
-  LGPD_PARA: z.enum(['admins', 'todos']).default('admins'),
+  LGPD_PARA: z.enum(['admins', 'todos']).default('todos'),
   /** Dias entre duas análises da mesma pessoa (0 = sem limite). */
   AI_INTERVAL_DAYS: z.coerce.number().int().nonnegative().default(30),
 });

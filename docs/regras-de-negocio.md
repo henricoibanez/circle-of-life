@@ -94,7 +94,7 @@ Versão de 06/11/2026. Conferida no código da API (`apps/api/src`) e nos testes
 - **RN-ACESSO-20** — Ao criar a conta, todos os convites pendentes daquele e-mail ficam marcados como aceitos.
 - **RN-ACESSO-21** — Toda conta nova, **inclusive de admin**, começa pela **Jornada**. Quem já usava o app antes da Jornada existir fica fora dela (tudo liberado).
 - **RN-ACESSO-22** — **Aceite dos termos em qualquer login** (LGPD; decisão do dono de 03/12/2026): a conta guarda a **data e a versão** aceitas (`TERMS_VERSION` em `packages/shared/src/legal.ts`). Quem ainda não aceitou a versão atual (conta do Google, conta antiga ou termos que mudaram) vê a tela **"Antes de continuar"** com os links de `/termos` e `/privacidade` e a caixa "Li e aceito… e tenho 18 anos ou mais"; só usa o app depois de aceitar (ou sai). A API recusa aceite de uma versão que não é a atual. O cadastro com senha já grava a versão.
-- **RN-ACESSO-22a** — **Fase de teste** (decisão do dono de 08/12/2026): com a variável `LGPD_PARA=admins` (o padrão), a tela "Antes de continuar" (RN-ACESSO-22), o consentimento do "Me analise" (RN-IA-10) e os links e o botão de Privacidade no Perfil valem **só para administradores**; os outros seguem como antes. Com `LGPD_PARA=todos`, valem para todos. O `/me` diz em `features.lgpd` se vale para a pessoa.
+- **RN-ACESSO-22a** — **Para quem vale** (decisão do dono de 08/12/2026): a tela "Antes de continuar" (RN-ACESSO-22), o consentimento do "Me analise" (RN-IA-10) e os links e o botão de Privacidade no Perfil valem para **todos** (variável `LGPD_PARA=todos`, o padrão). Com `LGPD_PARA=admins`, valem só para administradores (para testar mudanças). O `/me` diz em `features.lgpd` se vale para a pessoa.
 
 ## 3. Perfil, preferências e conta (RN-CONTA)
 
@@ -104,8 +104,11 @@ Versão de 06/11/2026. Conferida no código da API (`apps/api/src`) e nos testes
 - **RN-CONTA-04** — Preferências: paleta (Natureza, Serenity, Soft, Dourado, Mindfulness, Premium), modo aleatório, aparência (automática, clara, escura) e **visibilidade padrão** dos posts e stories (Todo mundo, Somente amigos, Privado; o padrão é **Somente amigos**). Escolher **Todo mundo** (no perfil, no post ou no story) sempre pede confirmação: avisa que qualquer pessoa do aplicativo vai ver. Na mudança, quem estava em Todo mundo passou para Somente amigos; os posts já publicados não mudaram (decisão do dono de 27/11/2026).
 - **RN-CONTA-05** — **Excluir minha conta** exige digitar **DELETAR** (a API confere; maiúsculas e minúsculas não importam). É definitivo e:
   - apaga todos os dados da pessoa e todos os arquivos dela no storage;
+  - nos grupos de que ela é **dona**, a coroa passa ao membro mais antigo (RN-GRP-02a); grupo sem mais ninguém é apagado;
   - apaga os **convites e códigos** daquele e-mail, para que um admin possa convidar de novo e a pessoa recomece do zero;
   - encerra a sessão.
+- **RN-CONTA-06** — **Baixar meus dados** (LGPD; decisão do dono de 08/12/2026): no Perfil → Privacidade, qualquer pessoa baixa uma planilha Excel com uma aba "Sobre este arquivo" e uma aba por assunto: conta, necrológio, Roda da Vida, Pirâmide e reflexões, sonhos, iniciativas, épicos, tarefas (com checklist e nomes dos anexos), sprints, análises, posts, comentários, amigos, grupos, fórum, trilhas publicadas, melhorias, extratos de XP e de círculos, acessos e fotos e arquivos. De outras pessoas entram só nome e @ID. Os links das fotos e arquivos valem **7 dias**. A API monta os dados (`GET /me/export`, no máximo **5 vezes por hora**) e o site monta a planilha.
+- **RN-CONTA-07** — **Arquivos que ficam para trás** (LGPD; decisão do dono de 08/12/2026): se o storage recusa apagar um arquivo (ao excluir a conta, um post, uma foto…), quem pediu não fica travado; o arquivo entra na lista `storage_orphans` e o app tenta de novo **toda noite**. Depois de **3 tentativas**, os admins recebem um aviso no sino (uma vez por arquivo). Quando apaga, a linha some da lista.
 
 ## 4. Jornada de primeiro acesso (RN-JOR)
 
@@ -424,7 +427,8 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
 ### Grupo
 
 - **RN-GRP-01** — Qualquer pessoa (com a rede liberada) cria grupo: nome de 3 a 60 caracteres, descrição até 300, uma área da vida, capa opcional e se é **privado**. Quem cria vira **gestor**.
-- **RN-GRP-02** — **Editar e excluir o grupo:** qualquer gestor.
+- **RN-GRP-02** — **Editar o grupo:** qualquer gestor. **Excluir o grupo:** só o **dono** (decisão do dono de 08/12/2026). Grupo antigo cujo dono já não está nele pode ser excluído por qualquer gestor.
+- **RN-GRP-02a** — **Dono do grupo:** é quem criou. Se o dono **sai do grupo ou exclui a conta**, a coroa passa sozinha para o **membro mais antigo**, que vira gestor também, recebe um aviso e leva junto a capa do grupo. Na lista de membros, o dono aparece como "Dono • Gestor".
 - **RN-GRP-03** — **Grupo público:** entrar é na hora; os gestores são avisados.
 - **RN-GRP-04** — **Grupo privado:**
   - quem está de fora vê só nome, descrição e capa (não vê membros nem trilhas);

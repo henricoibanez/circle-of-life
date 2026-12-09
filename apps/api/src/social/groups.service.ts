@@ -7,6 +7,26 @@ import { TrilhasService } from '../trilhas/trilhas.service';
 import { UploadsService } from '../uploads/uploads.service';
 import { PeopleService, PERSON_SELECT } from './people.service';
 
+type Tx = Parameters<Parameters<PrismaService['$transaction']>[0]>[0];
+
+/**
+ * A coroa de dono passa para o membro mais antigo (que vira gestor também), quando o dono
+ * sai do grupo ou exclui a conta (decisão do dono de 08/12/2026). Sem mais ninguém, o grupo
+ * fica sem dono (e some se não tiver membros). Devolve o novo dono, se houver.
+ */
+export async function passGroupOwnership(tx: Tx, groupId: string, leavingUserId: string) {
+  const next = await tx.groupMember.findFirst({ where: { groupId, userId: { not: leavingUserId } }, orderBy: { joinedAt: 'asc' } });
+  if (!next) {
+    await tx.group.update({ where: { id: groupId }, data: { createdById: null } });
+    return null;
+  }
+  await tx.groupMember.update({ where: { groupId_userId: { groupId, userId: next.userId } }, data: { role: 'admin' } });
+  const g = await tx.group.update({ where: { id: groupId }, data: { createdById: next.userId } });
+  // A capa é um arquivo de quem criou: passa para o novo dono (senão sumiria com a conta antiga).
+  if (g.coverFileId) await tx.file.updateMany({ where: { id: g.coverFileId }, data: { userId: next.userId } });
+  return next.userId;
+}
+
 export type GroupInput = { name: string; description: string; area: AreaId; coverFileId?: string | null; private?: boolean };
 
 type GroupWithCounts = Group & {
@@ -106,6 +126,7 @@ export class GroupsService {
       ...(await this.toDto(g)),
       memberList: people.map((p, i) => ({ ...p, role: members[i]!.role, creator: p.id === g.createdById })),
       canManageGestores: this.canManage(g, user.id, members.map(m => m.userId)),
+      owner: this.isOwner(g, user.id, members.map(m => m.userId)),
       bans: await this.people.many(bans.map(b => b.user)),
       requests: await asPeople('pedido'),
       invites: await asPeople('convite'),
@@ -181,8 +202,14 @@ export class GroupsService {
     return this.detail(user, id);
   }
 
+  /**
+   * Excluir o grupo: só o dono (decisão do dono de 08/12/2026). Grupo antigo cujo dono
+   * já não está nele pode ser excluído por qualquer gestor.
+   */
   async remove(user: User, id: string) {
     const g = await this.requireAdmin(user.id, id);
+    const memberIds = (await this.prisma.groupMember.findMany({ where: { groupId: id }, select: { userId: true } })).map(m => m.userId);
+    if (!this.isOwner(g, user.id, memberIds)) throw new ForbiddenException('Só o dono do grupo pode excluí-lo.');
     await this.prisma.group.delete({ where: { id } });
     if (g.coverFileId && g.createdById) await this.uploads.remove(g.createdById, g.coverFileId).catch(() => undefined);
   }
@@ -336,16 +363,34 @@ export class GroupsService {
     return (await this.people.many(rows)).map(p => ({ ...p, status: status(p.id) }));
   }
 
-  /** Sair. Se era o único gestor e ainda há membros, o membro mais antigo vira gestor. */
+  /**
+   * Sair. Se era o dono, a coroa passa ao membro mais antigo. Se era o único gestor e ainda
+   * há membros, o membro mais antigo vira gestor.
+   */
   async leave(user: User, id: string) {
     const g = await this.get(user.id, id);
     if (!g.members.length) return;
-    await this.prisma.$transaction(async tx => {
+    const newOwner = await this.prisma.$transaction(async tx => {
+      const owner = g.createdById === user.id ? await passGroupOwnership(tx, id, user.id) : null;
       await tx.groupMember.delete({ where: { groupId_userId: { groupId: id, userId: user.id } } });
       if (g.members[0]!.role === 'admin' && !(await tx.groupMember.count({ where: { groupId: id, role: 'admin' } }))) {
         const next = await tx.groupMember.findFirst({ where: { groupId: id }, orderBy: { joinedAt: 'asc' } });
         if (next) await tx.groupMember.update({ where: { groupId_userId: { groupId: id, userId: next.userId } }, data: { role: 'admin' } });
       }
+      return owner;
+    });
+    if (newOwner) await this.notifyNewOwner(newOwner, g);
+  }
+
+  /** Avisa quem herdou a coroa de dono. */
+  async notifyNewOwner(userId: string, g: Pick<Group, 'id' | 'name'>) {
+    await this.notifications.notify({
+      userId,
+      type: 'grupo_gestor',
+      title: `Agora você é o dono de ${g.name}`,
+      body: 'Quem criou o grupo saiu. Como membro mais antigo, você passa a cuidar dele.',
+      link: `/grupos/${g.id}`,
+      refId: g.id,
     });
   }
 
@@ -360,6 +405,12 @@ export class GroupsService {
     await this.requireAdmin(user.id, id);
     await this.prisma.trilha.deleteMany({ where: { id: trilhaId, groupId: id } });
     return this.detail(user, id);
+  }
+
+  /** Dono: quem criou (ou herdou a coroa). Sem dono no grupo, qualquer gestor faz o papel. */
+  private isOwner(g: GroupWithCounts, userId: string, memberIds: string[]) {
+    if (g.createdById === userId) return true;
+    return g.members[0]?.role === 'admin' && (!g.createdById || !memberIds.includes(g.createdById));
   }
 
   /** Quem escolhe os gestores: o criador; se ele não está mais no grupo, qualquer gestor. */

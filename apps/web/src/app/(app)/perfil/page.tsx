@@ -26,6 +26,7 @@ import { useCropUpload } from '@/components/image-cropper';
 import { NotificationPrefsCard } from '@/components/notification-prefs';
 import { VisibilitySeg } from '@/components/feed/visibility-seg';
 import { AiConsentSheet, useAiConsent } from '@/components/ai-consent';
+import { downloadMyData } from '@/lib/data-export';
 
 type Usage = { maslow: number; roda: number; necrologio: number; quadro: number; backlog: number };
 type Activity = { id: string; icon: IconName; text: string; link: string; createdAt: string };
@@ -312,7 +313,7 @@ export default function PerfilPage() {
           <h2 className="font-semibold">Privacidade</h2>
           <p className="mb-3 text-xs text-muted">Quem vê os seus posts e stories, por padrão. Dá para mudar em cada post.</p>
           <VisibilitySeg value={prefs.defaultPostVisibility} onChange={defaultPostVisibility => setPrefs({ defaultPostVisibility })} />
-          {/* Fase de teste: só para admins até LGPD_PARA=todos. */}
+          {/* Vale para todos (LGPD_PARA=todos, o padrão); com "admins", só administradores. */}
           {me?.features.lgpd && (
             <>
               <AiConsentRow />
@@ -326,6 +327,7 @@ export default function PerfilPage() {
               </p>
             </>
           )}
+          <DownloadDataRow />
         </Card>
 
         <PushCard />
@@ -568,5 +570,32 @@ function PushCard() {
         <span className={`block h-6 w-6 rounded-full bg-white shadow transition ${on ? 'translate-x-5' : ''}`} />
       </button>
     </Card>
+  );
+}
+
+/** "Baixar meus dados" (LGPD; decisão do dono de 08/12/2026): planilha Excel com tudo da pessoa, em abas. */
+function DownloadDataRow() {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    try {
+      await downloadMyData();
+      toast('Planilha baixada');
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Não foi possível gerar a planilha. Tente de novo.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-4 border-t border-line pt-3">
+      <p className="text-sm font-semibold">Meus dados</p>
+      <p className="mb-2 text-xs text-muted">Uma planilha do Excel com tudo o que você criou e o que o app guarda sobre você, separada em abas.</p>
+      <Button variant="line" className="w-full" disabled={busy} onClick={() => void run()}>
+        <Icon n="download" className="h-4 w-4" />
+        {busy ? 'Montando a planilha…' : 'Baixar meus dados'}
+      </Button>
+    </div>
   );
 }

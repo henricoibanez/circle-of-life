@@ -14,7 +14,7 @@ const SECTIONS: LegalSection[] = [
   [
     'Quem cuida dos seus dados',
     [
-      `O Circle of Life é mantido por ${DATA_CONTROLLER}, que decide como os seus dados são usados (na LGPD, o "controlador").`,
+      `O Circle of Life é mantido pela ${DATA_CONTROLLER}, que decide como os seus dados são usados (na LGPD, o "controlador").`,
       `Para qualquer pedido ou dúvida sobre os seus dados, fale ${contact}.`,
     ],
   ],

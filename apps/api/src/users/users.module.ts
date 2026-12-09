@@ -7,6 +7,10 @@ import { SessionService } from '../auth/session.service';
 import { ConfigService } from '@nestjs/config';
 import { type Env, lgpdOn } from '../config/env';
 import { CurrentUser } from '../common/decorators';
+import { RateLimitService } from '../auth/rate-limit.service';
+import { DataExportService } from './data-export.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { passGroupOwnership } from '../social/groups.service';
 import type { User } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { UploadsService } from '../uploads/uploads.service';
@@ -47,6 +51,7 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly uploads: UploadsService,
     private readonly config: ConfigService<Env, true>,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** O que o app recebe sobre a pessoa logada. */
@@ -148,6 +153,22 @@ export class UsersService {
    */
   async deleteAccount(userId: string) {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true } });
+    // Grupos de que ela é dona: a coroa passa ao membro mais antigo; grupo sem mais ninguém some
+    // (decisão do dono de 08/12/2026).
+    const owned = await this.prisma.group.findMany({ where: { createdById: userId }, select: { id: true, name: true } });
+    for (const g of owned) {
+      const heir = await this.prisma.$transaction(tx => passGroupOwnership(tx, g.id, userId));
+      if (heir)
+        await this.notifications.notify({
+          userId: heir,
+          type: 'grupo_gestor',
+          title: `Agora você é o dono de ${g.name}`,
+          body: 'Quem criou o grupo saiu do app. Como membro mais antigo, você passa a cuidar dele.',
+          link: `/grupos/${g.id}`,
+          refId: g.id,
+        });
+      else await this.prisma.group.delete({ where: { id: g.id } });
+    }
     const files = await this.prisma.file.findMany({ where: { userId }, select: { id: true } });
     for (const f of files) await this.uploads.remove(userId, f.id).catch(() => undefined);
     await this.prisma.$transaction([
@@ -163,7 +184,17 @@ class MeController {
   constructor(
     private readonly users: UsersService,
     private readonly session: SessionService,
+    private readonly dataExport: DataExportService,
+    private readonly rate: RateLimitService,
   ) {}
+
+  /** "Baixar meus dados" (LGPD): tudo da pessoa, em abas, para o site montar a planilha. */
+  @Get('export')
+  async export(@CurrentUser() user: User) {
+    // Junta muita coisa de uma vez: no máximo 5 vezes por hora.
+    await this.rate.hit(`export:${user.id}`, 5, 3_600_000);
+    return this.dataExport.build(user);
+  }
 
   /** Dados da pessoa logada. */
   @Get()
@@ -209,5 +240,5 @@ class MeController {
   }
 }
 
-@Module({ imports: [SessionModule], controllers: [MeController], providers: [UsersService], exports: [UsersService] })
+@Module({ imports: [SessionModule], controllers: [MeController], providers: [UsersService, DataExportService, RateLimitService], exports: [UsersService] })
 export class UsersModule {}

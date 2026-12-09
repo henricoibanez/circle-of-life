@@ -121,6 +121,39 @@ describe('Amigos e grupos', () => {
     assert.equal(d.members, 2);
   });
 
+  test('dono do grupo: só ele exclui; se sair ou excluir a conta, o membro mais antigo herda', async () => {
+    const dono = await loginAs(api, 'dono_g');
+    const velho = await loginAs(api, 'velho_g');
+    const novo = await loginAs(api, 'novo_g');
+    const g = (await dono.c.request('POST', '/groups', { name: 'Coroa', description: '', area: 'lazer' })).body;
+    await velho.c.request('POST', `/groups/${g.id}/join`);
+    await novo.c.request('POST', `/groups/${g.id}/join`);
+    await dono.c.request('PUT', `/groups/${g.id}/members/${novo.user.id}/role`, { role: 'admin' });
+    assert.equal((await dono.c.request('GET', `/groups/${g.id}`)).body.owner, true);
+    assert.equal((await novo.c.request('GET', `/groups/${g.id}`)).body.owner, false);
+    assert.equal((await novo.c.request('DELETE', `/groups/${g.id}`)).status, 403, 'gestor que não é dono não exclui');
+
+    // O dono exclui a conta: o membro mais antigo vira dono e gestor, e é avisado.
+    assert.equal((await dono.c.request('DELETE', '/me', { confirm: 'DELETAR' })).status, 204);
+    const d = (await velho.c.request('GET', `/groups/${g.id}`)).body;
+    assert.equal(d.owner, true);
+    assert.equal(d.admin, true);
+    assert.ok(d.memberList.find((m: { id: string; creator: boolean }) => m.id === velho.user.id).creator);
+    assert.ok(await api.prisma.notification.count({ where: { userId: velho.user.id, type: 'grupo_gestor', refId: g.id } }));
+
+    // O novo dono sai do grupo: a coroa passa para o próximo mais antigo.
+    assert.equal((await velho.c.request('DELETE', `/groups/${g.id}/membership`)).status, 204);
+    assert.equal((await novo.c.request('GET', `/groups/${g.id}`)).body.owner, true);
+    assert.equal((await novo.c.request('DELETE', `/groups/${g.id}`)).status, 204);
+  });
+
+  test('dono que exclui a conta sozinho no grupo: o grupo some', async () => {
+    const solo = await loginAs(api, 'solo_g');
+    const g = (await solo.c.request('POST', '/groups', { name: 'Sozinho', description: '', area: 'lazer' })).body;
+    assert.equal((await solo.c.request('DELETE', '/me', { confirm: 'DELETAR' })).status, 204);
+    assert.equal(await api.prisma.group.count({ where: { id: g.id } }), 0);
+  });
+
   test('bloquear: desfaz amizade, some do feed e da busca, impede pedido; desbloquear volta', async () => {
     const x = await loginAs(api, 'blkx');
     const y = await loginAs(api, 'blky');

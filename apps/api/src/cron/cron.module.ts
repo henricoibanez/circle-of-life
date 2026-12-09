@@ -10,6 +10,7 @@ import { EngagementModule, EngagementService } from '../notifications/engagement
 import { NotificationsService } from '../notifications/notifications.service';
 import { StoriesModule } from '../stories/stories.module';
 import { StoriesService } from '../stories/stories.service';
+import { StorageOrphansService } from '../storage/storage-orphans.service';
 
 /**
  * Tarefas diárias chamadas de fora (na Vercel, pelo agendador "Cron Jobs", que
@@ -25,6 +26,7 @@ class CronController {
     private readonly rate: RateLimitService,
     private readonly roda: RodaService,
     private readonly engagement: EngagementService,
+    private readonly orphans: StorageOrphansService,
   ) {}
 
   @Public()
@@ -43,9 +45,11 @@ class CronController {
     const stories = await this.stories.cleanup();
     // Limpa contadores de limite com mais de um dia (a tabela não cresce à toa).
     await this.rate.pruneOlderThan(24 * 3600_000);
-    return { ok: true, storiesApagados: stories };
+    // Arquivos que o storage não deixou apagar: tenta de novo e avisa os admins se travar.
+    const arquivos = await this.orphans.run();
+    return { ok: true, storiesApagados: stories, arquivosPresos: arquivos };
   }
 }
 
-@Module({ imports: [StoriesModule, SessionModule, RodaModule, EngagementModule], controllers: [CronController] })
+@Module({ imports: [StoriesModule, SessionModule, RodaModule, EngagementModule], controllers: [CronController], providers: [StorageOrphansService] })
 export class CronModule {}

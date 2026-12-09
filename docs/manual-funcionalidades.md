@@ -48,8 +48,6 @@ Na aba **Entrar**, use **Entrar com Google** ou o seu e-mail e senha.
 
 ### Antes de continuar (termos e privacidade)
 
-> Em teste: por enquanto, só administradores veem esta tela e o consentimento do Me analise.
-
 Na primeira entrada (por exemplo, com o Google) e sempre que os termos mudarem, aparece a tela **Antes de continuar**, com os links dos **Termos de uso** e da **Política de privacidade**. Marque "Li e aceito… e tenho 18 anos ou mais" e toque em **Continuar**. Quem não quiser aceitar pode tocar em **Sair**. Os dois textos ficam também no Perfil, em Privacidade.
 
 ### Esqueci minha senha
@@ -561,9 +559,9 @@ Grupos reúnem pessoas com os mesmos interesses. A aba mostra **Convites para vo
 - Para entrar: **Entrar no grupo** (público) ou **Pedir para entrar** (privado). Recebeu convite? Aceite ou recuse.
 - Dentro do grupo: **Trilhas do grupo**, **Posts do grupo**, **Fórum** e **Membros**.
 
-**Gestores.** Quem cria o grupo é gestor e pode escolher outros gestores. Os gestores:
+**Dono e gestores.** Quem cria o grupo é o **dono** (aparece como "Dono • Gestor") e pode escolher outros gestores. Só o dono pode **excluir o grupo**. Se o dono sair do grupo ou excluir a conta, o **membro mais antigo** vira o novo dono, recebe um aviso e passa a ser gestor. Os gestores:
 
-- editam e excluem o grupo;
+- editam o grupo;
 - convidam pessoas (**Convidar pessoas**) e aprovam ou recusam pedidos para entrar (com motivo opcional);
 - **Tornar gestor** / **Tirar de gestor**, **Remover do grupo** e **Banir do grupo** (a pessoa só volta se um gestor desbanir);
 - cuidam das trilhas do grupo e moderam o fórum.
@@ -629,6 +627,7 @@ Abra pelo cartão do seu nome no **Mais** ou por **Configurações**. A tela **M
 - **Aparência**: **Automática**, **Clara** ou **Escura**.
 - **Privacidade**: o consentimento do **Me analise com IA** (ligar mostra a explicação; desligar retira), os links dos Termos de uso e da Política de privacidade e quem vê os seus posts e stories por padrão (**Todo mundo**, **Somente amigos** ou **Privado**). Conta nova começa em **Somente amigos**; escolher **Todo mundo** pede confirmação. Dá para mudar em cada post.
 - **Notificações no celular**: ligar ou desligar neste aparelho.
+- **Meus dados**: **Baixar meus dados** gera uma planilha do Excel com tudo o que você criou e o que o app guarda sobre você, uma aba por assunto (conta, necrológio, Roda da Vida, Pirâmide, sonhos, backlog, sprints, análises, posts, amigos, grupos, extratos de XP e círculos, fotos e arquivos). A primeira aba explica o que tem em cada uma. Os links das fotos funcionam por 7 dias.
 - **Sair da conta**.
 - **Excluir minha conta**: apaga para sempre o backlog, as sprints, os exercícios, os sonhos, as fotos e o XP. Para confirmar, digite **DELETAR** e toque em **Excluir para sempre**. Não dá para desfazer.
 

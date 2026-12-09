@@ -108,13 +108,16 @@ function Grupo() {
         run: () =>
           openSheet(close => (
             <ConfirmSheet title={`Sair de ${g.name}?`} confirm="Sair" onConfirm={() => run(() => actions.leave(g.id), `Você saiu de ${g.name}`)} onClose={close}>
-              {g.admin && g.memberList.filter(m => m.role === 'admin').length === 1 && g.members > 1
-                ? 'Você é o único gestor. O membro mais antigo passa a ser gestor do grupo.'
-                : 'Você pode entrar de novo quando quiser.'}
+              {g.memberList.some(m => m.creator && m.id === me?.id) && g.members > 1
+                ? 'Você é o dono do grupo. O membro mais antigo passa a ser o novo dono.'
+                : g.admin && g.memberList.filter(m => m.role === 'admin').length === 1 && g.members > 1
+                  ? 'Você é o único gestor. O membro mais antigo passa a ser gestor do grupo.'
+                  : 'Você pode entrar de novo quando quiser.'}
             </ConfirmSheet>
           )),
       },
-      g.admin && {
+      // Só o dono exclui o grupo (decisão do dono de 08/12/2026).
+      g.owner && {
         icon: 'trash',
         label: 'Excluir grupo',
         danger: true,
@@ -368,7 +371,7 @@ function Grupo() {
                   </p>
                   <p className="truncate text-xs text-muted">@{m.handle}</p>
                 </div>
-                {m.role === 'admin' && <Tag c="rgb(var(--a))">{m.creator ? 'Criador • Gestor' : 'Gestor'}</Tag>}
+                {m.role === 'admin' && <Tag c="rgb(var(--a))">{m.creator ? 'Dono • Gestor' : 'Gestor'}</Tag>}
                 {g.admin && !m.creator && m.id !== me?.id && (g.canManageGestores || m.role !== 'admin') && (
                   <IconBtn
                     n="more"

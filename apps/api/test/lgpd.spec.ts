@@ -3,7 +3,9 @@
  * - T1: o log nunca mostra o código de 6 números nem o e-mail inteiro;
  * - T2: notificação no celular só vai para serviços de push de verdade;
  * - T3: vários pedidos ao mesmo tempo não pagam o mesmo prêmio duas vezes;
- * - T4: pedido de amizade só pelo @ID, com no máximo um e-mail por semana para a mesma pessoa.
+ * - T4: pedido de amizade só pelo @ID, com no máximo um e-mail por semana para a mesma pessoa;
+ * - D1: "Baixar meus dados" traz tudo da pessoa (e nada dos outros), com limite de 5 por hora;
+ * - D2: arquivo que o storage não deixa apagar entra numa lista, é tentado de novo e os admins são avisados.
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
@@ -12,6 +14,8 @@ import { describeMail, maskEmail } from '../src/mail/mail.service';
 import { isPushEndpoint } from '../src/notifications/notifications.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { XpService } from '../src/xp/xp.service';
+import { StorageService } from '../src/storage/storage.service';
+import { StorageOrphansService } from '../src/storage/storage-orphans.service';
 import { loginAs, mailpitMessages, startApi } from './helpers';
 
 describe('LGPD e segurança', () => {
@@ -78,6 +82,64 @@ describe('LGPD e segurança', () => {
     }
     const mails = (await mailpitMessages(b.user.email)).filter(m => m.Subject.includes('quer ser seu amigo'));
     assert.equal(mails.length, 1);
+  });
+
+  test('baixar meus dados: tudo da pessoa, nada dos outros, até 5 vezes por hora', async () => {
+    const run = Date.now().toString(36);
+    const me = await loginAs(api, `lgpd_dados${run}`);
+    const other = await loginAs(api, `lgpd_outro${run}`);
+    for (const [who, title] of [[me, 'Minha tarefa secreta'], [other, 'Tarefa de outra pessoa']] as const) {
+      const ini = await api.prisma.initiative.create({ data: { userId: who.user.id, title: `Iniciativa ${title}`, areas: ['saude'] } });
+      const epic = await api.prisma.epic.create({ data: { userId: who.user.id, initiativeId: ini.id, title: `Épico ${title}`, area: 'saude', areas: ['saude'] } });
+      await api.prisma.task.create({ data: { userId: who.user.id, epicId: epic.id, title, areas: ['saude'], checklist: { create: [{ text: 'Passo 1', done: true }] } } });
+    }
+    await api.prisma.necrologio.create({ data: { userId: me.user.id, html: '<p>Foi uma pessoa generosa.</p><p>Plantou árvores.</p>' } });
+
+    const r = await me.c.request('GET', '/me/export');
+    assert.equal(r.status, 200);
+    const sheet = (name: string) => r.body.sheets.find((s: { name: string }) => s.name === name);
+    const all = JSON.stringify(r.body);
+    assert.ok(all.includes('Minha tarefa secreta'));
+    assert.ok(!all.includes('Tarefa de outra pessoa'), 'nada de outra pessoa');
+    assert.deepEqual(sheet('Necrológio').rows, [['Foi uma pessoa generosa.'], ['Plantou árvores.']]);
+    const task = sheet('Tarefas').rows[0];
+    assert.equal(task[0], 'Minha tarefa secreta');
+    assert.equal(task[8], 'Física');
+    assert.equal(task[10], '[x] Passo 1');
+    assert.equal(sheet('Conta').rows.find((x: string[]) => x[0] === 'E-mail')[1], me.user.email);
+    for (const s of r.body.sheets) {
+      assert.ok(s.name.length <= 31, `nome de aba longo demais: ${s.name}`);
+      for (const row of s.rows) assert.equal(row.length, s.columns.length, `linha com colunas a mais ou a menos em ${s.name}`);
+    }
+    for (let i = 0; i < 4; i++) assert.equal((await me.c.request('GET', '/me/export')).status, 200);
+    assert.equal((await me.c.request('GET', '/me/export')).status, 429);
+  });
+
+  test('arquivo preso no storage: lista, nova tentativa, aviso aos admins e limpeza', async () => {
+    const storage = api.app.get(StorageService);
+    const orphans = api.app.get(StorageOrphansService);
+    const admin = await loginAs(api, `lgpd_admin${Date.now().toString(36)}`, { role: 'admin' });
+    await api.prisma.storageOrphan.deleteMany();
+    const send = storage.client.send.bind(storage.client);
+    const fail = () => Promise.reject(new Error('storage fora do ar'));
+    try {
+      (storage.client as { send: unknown }).send = fail;
+      await storage.remove('users/x/post/preso.jpg'); // não trava quem pediu
+      let row = await api.prisma.storageOrphan.findUniqueOrThrow({ where: { key: 'users/x/post/preso.jpg' } });
+      assert.equal(row.attempts, 1);
+      assert.match(row.lastError, /fora do ar/);
+      assert.deepEqual(await orphans.run(), { removed: 0, stuck: 0 }, 'com 2 tentativas ainda não avisa');
+      assert.deepEqual(await orphans.run(), { removed: 0, stuck: 1 }, 'na 3ª tentativa avisa');
+      const notes = await api.prisma.notification.findMany({ where: { userId: admin.user.id, type: 'arquivos_presos' } });
+      assert.equal(notes.length, 1);
+      assert.deepEqual(await orphans.run(), { removed: 0, stuck: 0 }, 'não avisa o mesmo arquivo duas vezes');
+      row = await api.prisma.storageOrphan.findUniqueOrThrow({ where: { key: 'users/x/post/preso.jpg' } });
+      assert.equal(row.attempts, 4);
+    } finally {
+      (storage.client as { send: unknown }).send = send;
+    }
+    assert.deepEqual(await orphans.run(), { removed: 1, stuck: 0 }, 'storage de volta: apaga e tira da lista');
+    assert.equal(await api.prisma.storageOrphan.count(), 0);
   });
 
   test('termos: quem ainda não aceitou a versão atual precisa aceitar (com a idade mínima)', async () => {
