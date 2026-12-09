@@ -11,7 +11,7 @@ import {
   type SurveyDto,
   TIPS_PER_DAY,
 } from '@circle/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import webpush from 'web-push';
 import type { Env } from '../config/env';
@@ -22,6 +22,26 @@ import { StorageService } from '../storage/storage.service';
 type Tx = Prisma.TransactionClient;
 
 /** Dia "AAAA-MM-DD" no fuso da pessoa. */
+/**
+ * Serviços de push dos navegadores (Chrome/Android, Firefox, Safari/iPhone, Edge).
+ * O servidor só manda notificação para estes endereços: um endereço qualquer faria a
+ * API "bater" em lugares internos a pedido de quem cadastrou (ataque chamado SSRF).
+ */
+const PUSH_HOSTS = ['fcm.googleapis.com', '.push.services.mozilla.com', '.push.apple.com', '.notify.windows.com'];
+
+/** O endereço é de um serviço de push conhecido, por https? */
+export function isPushEndpoint(endpoint: string) {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'https:' || url.port || url.username || url.password) return false;
+  const host = url.hostname.toLowerCase();
+  return PUSH_HOSTS.some(h => (h.startsWith('.') ? host.endsWith(h) : host === h));
+}
+
 const dayKey = (tz: string, d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(d);
 /** Hora local (0 a 23) no fuso da pessoa. */
 const localHour = (tz: string, d: Date) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hourCycle: 'h23' }).format(d));
@@ -139,6 +159,8 @@ export class NotificationsService {
     if (!this.pushEnabled) return;
     const subs = await this.prisma.pushSubscription.findMany({ where: { userId } });
     for (const s of subs) {
+      // Inscrição antiga com endereço que não é de push: não envia.
+      if (!isPushEndpoint(s.endpoint)) continue;
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 3600 });
       } catch (e) {
@@ -210,6 +232,7 @@ export class NotificationsService {
   // ---------- Push: aparelhos ----------
 
   async subscribe(userId: string, sub: { endpoint: string; keys: { p256dh: string; auth: string } }, userAgent?: string) {
+    if (!isPushEndpoint(sub.endpoint)) throw new BadRequestException('Este navegador não é aceito para notificações no celular.');
     await this.prisma.pushSubscription.upsert({
       where: { endpoint: sub.endpoint },
       create: { userId, endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, userAgent },

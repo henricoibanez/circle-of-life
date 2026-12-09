@@ -1,5 +1,6 @@
 'use client';
 
+import { MIN_AGE } from '@circle/shared';
 import { useSearchParams } from 'next/navigation';
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { Leaves, Logo, Wordmark } from '@/components/art';
@@ -217,9 +218,13 @@ export function LoginScreen() {
               <span>
                 Li e aceito os{' '}
                 <a href="/termos" target="_blank" className="font-semibold text-primary underline-offset-2 hover:underline">
-                  termos de uso e a política de privacidade
+                  termos de uso
+                </a>{' '}
+                e a{' '}
+                <a href="/privacidade" target="_blank" className="font-semibold text-primary underline-offset-2 hover:underline">
+                  política de privacidade
                 </a>
-                .
+                , e tenho {MIN_AGE} anos ou mais.
               </span>
             </label>
           )}

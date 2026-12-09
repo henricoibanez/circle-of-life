@@ -15,3 +15,4 @@ export * from './notifications';
 export * from './media';
 export * from './moderation';
 export * from './feedback';
+export * from './legal';

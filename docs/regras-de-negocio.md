@@ -63,7 +63,7 @@ Versão de 06/11/2026. Conferida no código da API (`apps/api/src`) e nos testes
 
 ### Cadastro com e-mail e senha
 
-- **RN-ACESSO-09** — O cadastro tem dois passos: (1) nome, e-mail, senha e aceite dos **termos de uso**; (2) um **código de 6 números** chega por e-mail. A conta só é criada depois que o código é confirmado.
+- **RN-ACESSO-09** — O cadastro tem dois passos: (1) nome, e-mail, senha e aceite dos **termos de uso e da política de privacidade**, declarando ter **18 anos ou mais** (`MIN_AGE`); (2) um **código de 6 números** chega por e-mail. A conta só é criada depois que o código é confirmado.
   - Nome: 2 a 80 caracteres. Senha: **mínimo de 8 caracteres**. Aceitar os termos é obrigatório.
   - Se já existe conta com o e-mail, o cadastro é recusado e a pessoa é orientada a entrar ou usar "Esqueci minha senha".
   - O convite é conferido de novo no passo 2.
@@ -93,6 +93,8 @@ Versão de 06/11/2026. Conferida no código da API (`apps/api/src`) e nos testes
 - **RN-ACESSO-19** — Se o e-mail do convite não puder ser enviado, o convite é desfeito e o admin vê o erro. Sem e-mail configurado, o convite vale mesmo assim: a pessoa entra com o Google daquele e-mail.
 - **RN-ACESSO-20** — Ao criar a conta, todos os convites pendentes daquele e-mail ficam marcados como aceitos.
 - **RN-ACESSO-21** — Toda conta nova, **inclusive de admin**, começa pela **Jornada**. Quem já usava o app antes da Jornada existir fica fora dela (tudo liberado).
+- **RN-ACESSO-22** — **Aceite dos termos em qualquer login** (LGPD; decisão do dono de 03/12/2026): a conta guarda a **data e a versão** aceitas (`TERMS_VERSION` em `packages/shared/src/legal.ts`). Quem ainda não aceitou a versão atual (conta do Google, conta antiga ou termos que mudaram) vê a tela **"Antes de continuar"** com os links de `/termos` e `/privacidade` e a caixa "Li e aceito… e tenho 18 anos ou mais"; só usa o app depois de aceitar (ou sai). A API recusa aceite de uma versão que não é a atual. O cadastro com senha já grava a versão.
+- **RN-ACESSO-22a** — **Fase de teste** (decisão do dono de 08/12/2026): com a variável `LGPD_PARA=admins` (o padrão), a tela "Antes de continuar" (RN-ACESSO-22), o consentimento do "Me analise" (RN-IA-10) e os links e o botão de Privacidade no Perfil valem **só para administradores**; os outros seguem como antes. Com `LGPD_PARA=todos`, valem para todos. O `/me` diz em `features.lgpd` se vale para a pessoa.
 
 ## 3. Perfil, preferências e conta (RN-CONTA)
 
@@ -151,6 +153,7 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
 - **RN-XP-02** — Cada coisa (uma tarefa, um item de checklist, um épico…) rende XP **uma vez enquanto estiver valendo**. Concluir, reabrir e concluir de novo não acumula.
 - **RN-XP-03** — Todo ganho e todo estorno ficam no **extrato de XP**.
 - **RN-XP-04** — Durante a Jornada nada rende XP (ver RN-JOR-04).
+- **RN-XP-05** — **Pedidos ao mesmo tempo não pagam em dobro** (varredura de 03/12/2026): cada ganho ou estorno de XP e de círculos "trava" a conta da pessoa até terminar (`XpService.lockUser`); "Concluir minha jornada" e "Liberar" também. O segundo pedido já vê o primeiro.
 
 | Ação | XP | Condições e estornos |
 |---|---|---|
@@ -452,6 +455,7 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
 - **RN-IA-07** — **Importar sugestão:** a pessoa marca os épicos e as tarefas que quer (pelo menos 1 épico). Cria uma **iniciativa nova** com a descrição e o "Por que é importante", e os épicos e tarefas vão para o backlog. Não passa pela loja.
 - **RN-IA-08** — Sem nenhuma análise, a tela mostra um relatório de exemplo. Relatórios antigos abrem no formato novo.
 - **RN-IA-09** — Modo simulado (`AI_MODE=mock`) monta um relatório com os dados da pessoa sem chamar serviço externo; o modo real (`AI_MODE=afl`) usa o agente do Agents for Life e exige endereço, chave e agente configurados.
+- **RN-IA-10** — **Consentimento** (LGPD; decisão do dono de 03/12/2026): com a IA externa (`AI_MODE=afl`), a 1ª análise abre a folha **"Antes da sua análise"** (o que vai, para onde, o que é protegido, por quanto tempo, como retirar). Só depois do **"Concordo"** os dados saem; a data fica em `users.aiConsentAt`. Sem consentimento, a API recusa a análise (403) e nada é enviado. No **Perfil → Privacidade**, "Me analise com IA" mostra a data e **retira** o consentimento (as análises já feitas continuam).
 
 ## 15. Notificações (RN-NOT)
 
@@ -462,6 +466,7 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
 - **RN-NOT-02b** — **Avisos automáticos** (os que o app manda sozinho pelas tarefas agendadas: alertas, Jornada parada, dicas e lembranças) só saem se: a pessoa **não está na Jornada** (antes de "Concluir minha jornada"); a categoria está ligada; o **mesmo aviso nunca saiu** antes (o app guarda o registro por 1 ano, mesmo que a pessoa limpe o sino); e o **limite do dia e da semana** (segunda a domingo) não foi atingido. O que não coube fica para a próxima rodada. Avisos de Atividade saem na hora e não contam no limite.
 - **RN-NOT-02c** — Categorias: **Atividade** (o que outras pessoas fizeram), **Alertas** (atrasadas, sprint, épicos parados e Jornada parada), **Dicas**, **Lembranças**, **Novidades** e **Pesquisas**. Só **Alertas, Dicas e Lembranças** contam no limite do dia e da semana. **Dicas: no máximo uma por dia.** Ordem de prioridade no dia: alertas, depois lembrança, depois uma dica ("volte ao app" primeiro; as outras se revezam a cada dia).
 - **RN-NOT-02d** — **Durante a Jornada** (antes de "Concluir minha jornada") o único aviso automático é o da **Jornada parada**; novidades e pesquisas também não chegam (decisão do dono de 07/11/2026). Fora da Jornada, o aviso da Jornada não sai.
+- **RN-NOT-02e** — O app só cadastra e só manda notificação no celular para os **serviços de push dos navegadores** (Google, Mozilla, Apple, Microsoft), por `https` (`isPushEndpoint`). Outro endereço é recusado.
 - **RN-NOT-03** — No sino: lista das 50 mais recentes, em duas abas, **Para você** (alertas, dicas, lembranças, novidades e pesquisas) e **Atividade** (o que os outros fizeram); abre na aba que tem aviso não lido. Contador de não lidas, marcar como lida ou não lida, marcar todas, apagar uma e limpar todas.
 - **RN-NOT-04** — Notificações com mais de **90 dias** são apagadas automaticamente.
 - **RN-NOT-05** — **Tarefas atrasadas:** **um resumo por dia** (decisão do dono de 07/11/2026), a partir das **8h** no fuso da pessoa (`OVERDUE_HOUR`), só quando há alguma tarefa que passou do prazo e **ainda não entrou num resumo**. O resumo conta todas as atrasadas ("Você tem 3 tarefas atrasadas"; com uma só, mostra o nome dela). Tarefa com prazo hoje não conta. Mudar o prazo permite que a tarefa puxe um novo resumo. Tarefas prontas ou arquivadas não contam. Prazo da sprint: um aviso por sprint, no dia seguinte ao fim previsto, a partir da mesma hora.

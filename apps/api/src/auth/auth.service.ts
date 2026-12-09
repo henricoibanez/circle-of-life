@@ -1,3 +1,4 @@
+import { TERMS_VERSION } from '@circle/shared';
 import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env';
@@ -16,7 +17,7 @@ export type LoginError = 'email-nao-verificado' | 'sem-convite' | 'convite-outro
 const NO_INVITE = 'O Circle of Life está em fase de testes e o acesso é só por convite. Peça um convite a um administrador.';
 
 /** Dados do cadastro guardados junto com o código, até o e-mail ser confirmado. */
-type PendingSignup = { name: string; passwordHash: string; termsAcceptedAt: string };
+type PendingSignup = { name: string; passwordHash: string; termsAcceptedAt: string; termsVersion?: string };
 
 @Injectable()
 export class AuthService {
@@ -47,7 +48,7 @@ export class AuthService {
    * Cria a conta e marca como aceitos os convites pendentes para o e-mail.
    * Toda conta nova, admins inclusive, começa pela Jornada (decisão do dono de 05/11/2026).
    */
-  private async register(data: { email: string; name: string; googleId?: string; passwordHash?: string; termsAcceptedAt?: Date }, inviteIds: string[]) {
+  private async register(data: { email: string; name: string; googleId?: string; passwordHash?: string; termsAcceptedAt?: Date; termsVersion?: string | null }, inviteIds: string[]) {
     const handle = await uniqueHandle(data.name, data.email, async h =>
       Boolean(await this.prisma.user.findUnique({ where: { handle: h }, select: { id: true } })),
     );
@@ -101,7 +102,7 @@ export class AuthService {
       throw new ConflictException('Já existe uma conta com esse e-mail. Entre com a senha ou com o Google, ou use "Esqueci minha senha".');
     }
     if (!(await this.access(email)).allowed) throw new ForbiddenException(NO_INVITE);
-    const data: PendingSignup = { name: input.name.trim(), passwordHash: await hashPassword(input.password), termsAcceptedAt: new Date().toISOString() };
+    const data: PendingSignup = { name: input.name.trim(), passwordHash: await hashPassword(input.password), termsAcceptedAt: new Date().toISOString(), termsVersion: TERMS_VERSION };
     await this.codes.send(email, 'cadastro', data);
   }
 
@@ -114,7 +115,7 @@ export class AuthService {
     const { valid, allowed } = await this.access(email);
     if (!allowed) throw new ForbiddenException(NO_INVITE);
     return this.register(
-      { email, name: data.name, passwordHash: data.passwordHash, termsAcceptedAt: new Date(data.termsAcceptedAt) },
+      { email, name: data.name, passwordHash: data.passwordHash, termsAcceptedAt: new Date(data.termsAcceptedAt), termsVersion: data.termsVersion ?? null },
       valid.map(i => i.id),
     );
   }

@@ -51,8 +51,12 @@ model User {
   googleId              String?    @unique
   /// Resumo (scrypt) da senha, para quem entra com e-mail e senha. Nunca a senha em si.
   passwordHash          String?
-  /// Quando aceitou os termos de uso (no cadastro com senha).
+  /// Quando aceitou os termos de uso e a política de privacidade (qualquer forma de login).
   termsAcceptedAt       DateTime?
+  /// Versão aceita (TERMS_VERSION em packages/shared/src/legal.ts). Diferente da atual = aceitar de novo.
+  termsVersion          String?
+  /// Quando concordou em mandar os dados para a IA externa do "Me analise" (nulo = não concordou ou retirou).
+  aiConsentAt           DateTime?
   role                  UserRole   @default(member)
   name                  String
   /// Aparece no perfil como "ID: @handle".

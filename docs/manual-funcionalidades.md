@@ -37,7 +37,7 @@ Se o convite já foi usado ou expirou, a tela avisa. Nesse caso, peça um novo a
 
 1. Na tela de login, toque em **Criar conta**.
 2. Preencha como você quer ser chamado, o e-mail do convite e uma senha (pelo menos 8 caracteres).
-3. Marque **"Li e aceito os termos de uso e a política de privacidade"**.
+3. Marque **"Li e aceito os termos de uso e a política de privacidade, e tenho 18 anos ou mais"**.
 4. Chega no seu e-mail um **código de 6 números**. Digite o código e toque em **Confirmar e entrar**. Não achou o e-mail? Confira a caixa de spam ou toque em **Reenviar código**.
 
 A conta só é criada depois que o código é confirmado.
@@ -45,6 +45,12 @@ A conta só é criada depois que o código é confirmado.
 ### Entrar
 
 Na aba **Entrar**, use **Entrar com Google** ou o seu e-mail e senha.
+
+### Antes de continuar (termos e privacidade)
+
+> Em teste: por enquanto, só administradores veem esta tela e o consentimento do Me analise.
+
+Na primeira entrada (por exemplo, com o Google) e sempre que os termos mudarem, aparece a tela **Antes de continuar**, com os links dos **Termos de uso** e da **Política de privacidade**. Marque "Li e aceito… e tenho 18 anos ou mais" e toque em **Continuar**. Quem não quiser aceitar pode tocar em **Sair**. Os dois textos ficam também no Perfil, em Privacidade.
 
 ### Esqueci minha senha
 
@@ -418,7 +424,7 @@ Antes da primeira análise, a tela mostra um **exemplo**.
 - **Para você levar**: uma pergunta para refletir.
 - **Sugestões para o seu backlog**: em forma de iniciativa, épicos e tarefas, com "Por que é importante". Marque só o que fizer sentido, **tarefa por tarefa**, e toque em **Importar para o backlog**.
 
-**Privacidade:** os dados das fontes marcadas são enviados para a IA só no momento da análise. Antes do envio, o seu nome e sobrenome são trocados por uma marca genérica, e e-mails, telefones, CPFs e links também são escondidos. Nomes de outras pessoas que você escreveu não são detectados.
+**Privacidade:** na primeira análise aparece a folha **Antes da sua análise**, explicando o que vai para a IA, para onde e como retirar. A análise só é feita depois do **Concordo**. Para retirar, desligue **Me analise com IA** no Perfil, em Privacidade (as análises já feitas continuam). Os dados das fontes marcadas são enviados para a IA só no momento da análise. Antes do envio, o seu nome e sobrenome são trocados por uma marca genérica, e e-mails, telefones, CPFs e links também são escondidos. Nomes de outras pessoas que você escreveu não são detectados.
 
 ### Relatórios
 
@@ -621,7 +627,7 @@ Abra pelo cartão do seu nome no **Mais** ou por **Configurações**. A tela **M
 
   Ou escolha **Aleatório**: as cores mudam sozinhas a cada 2 minutos (o claro ou escuro continua como você escolheu).
 - **Aparência**: **Automática**, **Clara** ou **Escura**.
-- **Privacidade**: quem vê os seus posts e stories por padrão (**Todo mundo**, **Somente amigos** ou **Privado**). Conta nova começa em **Somente amigos**; escolher **Todo mundo** pede confirmação. Dá para mudar em cada post.
+- **Privacidade**: o consentimento do **Me analise com IA** (ligar mostra a explicação; desligar retira), os links dos Termos de uso e da Política de privacidade e quem vê os seus posts e stories por padrão (**Todo mundo**, **Somente amigos** ou **Privado**). Conta nova começa em **Somente amigos**; escolher **Todo mundo** pede confirmação. Dá para mudar em cada post.
 - **Notificações no celular**: ligar ou desligar neste aparelho.
 - **Sair da conta**.
 - **Excluir minha conta**: apaga para sempre o backlog, as sprints, os exercícios, os sonhos, as fotos e o XP. Para confirmar, digite **DELETAR** e toque em **Excluir para sempre**. Não dá para desfazer.

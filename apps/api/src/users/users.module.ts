@@ -1,11 +1,11 @@
-import { MASLOW_ITEM_KEYS, MAX_OPEN_DREAMS, socialStatus } from '@circle/shared';
-import { BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpCode, Injectable, Module, Patch, Res } from '@nestjs/common';
-import { IsBoolean, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength, ValidateIf } from 'class-validator';
+import { MASLOW_ITEM_KEYS, MAX_OPEN_DREAMS, socialStatus, TERMS_VERSION } from '@circle/shared';
+import { BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpCode, Injectable, Module, Patch, Post, Res } from '@nestjs/common';
+import { Equals, IsBoolean, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength, ValidateIf } from 'class-validator';
 import type { Response } from 'express';
 import { SessionModule } from '../auth/auth.module';
 import { SessionService } from '../auth/session.service';
 import { ConfigService } from '@nestjs/config';
-import type { Env } from '../config/env';
+import { type Env, lgpdOn } from '../config/env';
 import { CurrentUser } from '../common/decorators';
 import type { User } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -18,6 +18,15 @@ class UpdateMeDto {
   handle?: string;
   @IsOptional() @IsString() @MaxLength(300, { message: 'a bio pode ter até 300 caracteres' }) bio?: string;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() photoFileId?: string | null;
+}
+
+class AcceptTermsDto {
+  /** A versão que a pessoa leu (tem que ser a atual: evita aceitar um texto que já mudou). */
+  @Equals(TERMS_VERSION, { message: 'os termos mudaram: recarregue a página e leia de novo' }) version!: string;
+}
+
+class AiConsentDto {
+  @IsBoolean() consent!: boolean;
 }
 
 class DeleteAccountDto {
@@ -68,8 +77,22 @@ export class UsersService {
       /** Já apertou "Concluir minha jornada" (o XP passa a aparecer e a valer). */
       journeyFinished: Boolean(user.journeyFinishedAt),
       /** Funcionalidades ligadas para esta pessoa (Melhorias e problemas: só admins até MELHORIAS_PARA=todos). */
-      features: { melhorias: this.config.get('MELHORIAS_PARA') === 'todos' || user.role === 'admin' },
+      features: { melhorias: this.config.get('MELHORIAS_PARA') === 'todos' || user.role === 'admin', lgpd: lgpdOn(this.config, user) },
+      /** Falta aceitar a versão atual dos termos e da política (o app mostra a tela "Antes de continuar"). */
+      termsPending: lgpdOn(this.config, user) && user.termsVersion !== TERMS_VERSION,
+      /** Quando concordou em mandar os dados para a IA do "Me analise" (nulo = não concordou). */
+      aiConsentAt: user.aiConsentAt?.toISOString() ?? null,
     };
+  }
+
+  /** Aceite dos termos e da política de privacidade (com a idade mínima), em qualquer forma de login. */
+  async acceptTerms(user: User) {
+    return this.toMe(await this.prisma.user.update({ where: { id: user.id }, data: { termsAcceptedAt: new Date(), termsVersion: TERMS_VERSION } }));
+  }
+
+  /** Dar ou retirar o consentimento do "Me analise" (dados enviados para a IA externa). */
+  async aiConsent(user: User, consent: boolean) {
+    return this.toMe(await this.prisma.user.update({ where: { id: user.id }, data: { aiConsentAt: consent ? new Date() : null } }));
   }
 
   async update(user: User, dto: UpdateMeDto) {
@@ -156,6 +179,18 @@ class MeController {
   @Patch('preferences')
   preferences(@CurrentUser() user: User, @Body() dto: PreferencesDto) {
     return this.users.preferences(user, dto);
+  }
+
+  @Post('terms')
+  @HttpCode(200)
+  acceptTerms(@CurrentUser() user: User, @Body() _dto: AcceptTermsDto) {
+    return this.users.acceptTerms(user);
+  }
+
+  @Post('ai-consent')
+  @HttpCode(200)
+  aiConsent(@CurrentUser() user: User, @Body() dto: AiConsentDto) {
+    return this.users.aiConsent(user, dto.consent);
   }
 
   @Get('usage')

@@ -28,6 +28,16 @@ export const dayKey = (timezone: string, date = new Date()) => new Intl.DateTime
 export class XpService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * Trava a linha da pessoa até o fim da transação. Dois pedidos ao mesmo tempo (ex.:
+   * apertar "Concluir minha jornada" várias vezes) passam a ser atendidos um depois do
+   * outro: o segundo já enxerga o prêmio do primeiro e não ganha de novo.
+   * Só protege dentro de uma transação (`prisma.$transaction(async tx => ...)`).
+   */
+  async lockUser(tx: Tx, userId: string) {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+  }
+
   /** Quanto essa coisa está rendendo agora (soma dos lançamentos dela). */
   private async net(tx: Tx, userId: string, reason: EarnReason, refId: string) {
     const r = await tx.xpEvent.aggregate({ where: { userId, reason, refId }, _sum: { amount: true } });
@@ -45,6 +55,7 @@ export class XpService {
 
   /** Dá o XP do motivo (valor da tabela, ou `amount`), se essa coisa ainda não estiver rendendo. Devolve quanto ganhou. */
   async grant(tx: Tx, userId: string, reason: EarnReason, refId: string, amount: number = XP[reason]) {
+    await this.lockUser(tx, userId);
     if ((await this.net(tx, userId, reason, refId)) > 0 || amount <= 0) return 0;
     if (await this.onJourney(tx, userId)) return 0;
     await tx.xpEvent.create({ data: { userId, reason, refId, amount } });
@@ -54,6 +65,7 @@ export class XpService {
 
   /** Tira o XP que essa coisa rendeu (ex.: tarefa pronta reaberta). Devolve quanto tirou (negativo). */
   async revoke(tx: Tx, userId: string, reason: EarnReason, refId: string) {
+    await this.lockUser(tx, userId);
     const net = await this.net(tx, userId, reason, refId);
     if (net <= 0) return 0;
     await tx.xpEvent.create({ data: { userId, reason, refId, amount: -net } });
@@ -63,6 +75,7 @@ export class XpService {
 
   /** XP do "primeiro do dia" (post, story, comentário). Apagar depois não devolve a chance no mesmo dia. */
   async grantDaily(tx: Tx, userId: string, reason: 'post' | 'story' | 'comentario') {
+    await this.lockUser(tx, userId);
     const user = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { timezone: true } });
     const key = dayKey(user.timezone);
     const already = await tx.xpEvent.count({ where: { userId, reason, refId: key } });
@@ -72,6 +85,7 @@ export class XpService {
 
   /** Dá gemas por um motivo, uma vez só por `refId`. Devolve quanto ganhou. */
   async grantGems(tx: Tx, userId: string, reason: GemEarnReason, refId: string, amount: number) {
+    await this.lockUser(tx, userId);
     if (amount <= 0 || (await tx.gemEvent.count({ where: { userId, reason, refId } }))) return 0;
     // Durante a Jornada, o único prêmio é o da própria Jornada (como no XP).
     if (reason !== 'jornada' && (await this.onJourney(tx, userId))) return 0;

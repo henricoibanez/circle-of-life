@@ -53,7 +53,11 @@ export type Me = {
   /** Já apertou "Concluir minha jornada" (o XP passa a aparecer e a valer). */
   journeyFinished: boolean;
   /** Quem pode usar Melhorias e problemas agora (por enquanto, só admins; variável MELHORIAS_PARA). */
-  features: { melhorias: boolean };
+  features: { melhorias: boolean; lgpd: boolean };
+  /** Falta aceitar a versão atual dos termos e da política de privacidade. */
+  termsPending: boolean;
+  /** Quando concordou em mandar os dados para a IA do "Me analise" (nulo = não concordou). */
+  aiConsentAt: string | null;
 };
 
 /** Sai da conta e volta para a tela de login. */

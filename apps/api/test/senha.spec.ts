@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
+import { TERMS_VERSION } from '@circle/shared';
 import { hashPassword } from '../src/auth/password';
 import { client, mailpitMessages, startApi } from './helpers';
 
@@ -67,6 +68,7 @@ describe('Login com e-mail e senha', () => {
     const user = await api.prisma.user.findUniqueOrThrow({ where: { email } });
     assert.ok(user.passwordHash?.startsWith('scrypt$') && !user.passwordHash.includes('segredo123'));
     assert.ok(user.termsAcceptedAt);
+    assert.equal(user.termsVersion, TERMS_VERSION, 'o cadastro com senha já grava a versão aceita');
     assert.ok((await api.prisma.invite.findFirstOrThrow({ where: { email } })).acceptedAt);
     // O código já foi usado.
     assert.equal((await client(api.url).request('POST', '/auth/signup/verify', { email, code })).status, 400);

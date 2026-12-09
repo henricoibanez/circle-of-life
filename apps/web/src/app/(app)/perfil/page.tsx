@@ -25,6 +25,7 @@ import { disablePush, enablePush, pushActive, pushSupported } from '@/lib/notifi
 import { useCropUpload } from '@/components/image-cropper';
 import { NotificationPrefsCard } from '@/components/notification-prefs';
 import { VisibilitySeg } from '@/components/feed/visibility-seg';
+import { AiConsentSheet, useAiConsent } from '@/components/ai-consent';
 
 type Usage = { maslow: number; roda: number; necrologio: number; quadro: number; backlog: number };
 type Activity = { id: string; icon: IconName; text: string; link: string; createdAt: string };
@@ -311,6 +312,20 @@ export default function PerfilPage() {
           <h2 className="font-semibold">Privacidade</h2>
           <p className="mb-3 text-xs text-muted">Quem vê os seus posts e stories, por padrão. Dá para mudar em cada post.</p>
           <VisibilitySeg value={prefs.defaultPostVisibility} onChange={defaultPostVisibility => setPrefs({ defaultPostVisibility })} />
+          {/* Fase de teste: só para admins até LGPD_PARA=todos. */}
+          {me?.features.lgpd && (
+            <>
+              <AiConsentRow />
+              <p className="mt-3 flex gap-4 text-xs font-semibold">
+                <a href="/termos" target="_blank" className="text-primary underline-offset-2 hover:underline">
+                  Termos de uso
+                </a>
+                <a href="/privacidade" target="_blank" className="text-primary underline-offset-2 hover:underline">
+                  Política de privacidade
+                </a>
+              </p>
+            </>
+          )}
         </Card>
 
         <PushCard />
@@ -469,6 +484,51 @@ function ProfileForm({ onClose }: { onClose: () => void }) {
 }
 
 /** Ligar ou desligar as notificações neste aparelho (Web Push). */
+/** Consentimento do "Me analise": ligar abre a explicação; desligar retira na hora. */
+function AiConsentRow() {
+  const { data: me } = useMe();
+  const { openSheet } = useSheets();
+  const consent = useAiConsent();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const on = Boolean(me?.aiConsentAt);
+  const toggle = async () => {
+    if (!on) return openSheet(close => <AiConsentSheet onClose={close} onAgree={() => (close(), toast('Consentimento registrado'))} />);
+    setBusy(true);
+    try {
+      await consent(false);
+      toast('Consentimento retirado. Nada mais vai para a IA até você concordar de novo.');
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Não foi possível salvar.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-4 flex items-center gap-3 rounded-2xl bg-sunk/60 p-3.5">
+      <Icon n="sparkles" className="h-6 w-6 shrink-0 text-primary" />
+      <div className="flex-1">
+        <p className="text-sm font-semibold">Me analise com IA</p>
+        <p className="text-xs text-muted">
+          {on
+            ? `Você concordou em ${new Date(me!.aiConsentAt!).toLocaleDateString('pt-BR')} em mandar os dados escolhidos para a IA do Agents for Life.`
+            : 'Desligado: nada do que você escreve vai para a IA.'}
+        </p>
+      </div>
+      <button
+        role="switch"
+        aria-checked={on}
+        aria-label="Me analise com IA"
+        disabled={busy || !me}
+        onClick={toggle}
+        className={`h-7 w-12 shrink-0 rounded-full p-0.5 transition disabled:opacity-50 ${on ? 'bg-primary' : 'bg-line'}`}
+      >
+        <span className={`block h-6 w-6 rounded-full bg-white shadow transition ${on ? 'translate-x-5' : ''}`} />
+      </button>
+    </div>
+  );
+}
+
 function PushCard() {
   const toast = useToast();
   const [on, setOn] = useState<boolean | null>(null);

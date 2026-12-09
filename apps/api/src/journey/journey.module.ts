@@ -125,6 +125,8 @@ export class JourneyService {
   /** "Concluir minha jornada": precisa ter iniciado a 1ª sprint. Rende o prêmio (uma vez) e começa os 7 dias. */
   async finish(userId: string) {
     return this.prisma.$transaction(async tx => {
+      // Um "Concluir" de cada vez: o segundo toque já vê a Jornada concluída.
+      await this.xp.lockUser(tx, userId);
       const user = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { journey: true, journeyFinishedAt: true } });
       if (!user.journey) throw new BadRequestException('Você não está na Jornada.');
       if (user.journeyFinishedAt) throw new BadRequestException('Você já concluiu a sua Jornada.');
@@ -151,6 +153,8 @@ export class JourneyService {
    */
   async unlockSocial(userId: string) {
     return this.prisma.$transaction(async tx => {
+      // Um "Liberar" de cada vez: o segundo toque não cobra os 500 círculos de novo.
+      await this.xp.lockUser(tx, userId);
       const u = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: SOCIAL_FIELDS });
       const s = socialStatus(u);
       if (s.open) throw new BadRequestException('Você já liberou tudo.');

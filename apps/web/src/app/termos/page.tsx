@@ -1,22 +1,25 @@
-import { Wordmark } from '@/components/art';
+import { MIN_AGE } from '@circle/shared';
+import { LegalPage, type LegalSection } from '@/components/legal-page';
 
 export const metadata = { title: 'Termos de uso · Circle of Life' };
 
 /**
- * Termos de uso e política de privacidade. TEXTO PROVISÓRIO, escrito para o beta:
- * o dono do projeto ainda vai revisar (e, se precisar, passar por um advogado).
+ * Termos de uso. TEXTO PROVISÓRIO, escrito para o beta: o dono ainda vai revisar (e, se
+ * precisar, passar por um advogado). Como os dados são tratados está em /privacidade.
+ * Mudou algo importante? Troque TERMS_VERSION em packages/shared/src/legal.ts.
  */
-const SECTIONS: [string, string[]][] = [
+const SECTIONS: LegalSection[] = [
   [
     'O que é o Circle of Life',
     [
-      'O Circle of Life é um app para aplicar o método Sprint da Vida: refletir sobre a vida que você quer, planejar em iniciativas, épicos e tarefas, e executar em sprints de 14 dias.',
+      'O Circle of Life é um app para aplicar o método Sprint da Vida: refletir sobre a vida que você quer, planejar em iniciativas, épicos e tarefas, e executar em sprints.',
       'Esta é uma versão de testes (beta). Algumas funções podem mudar, ter falhas ou sair do ar por um tempo.',
     ],
   ],
   [
     'Sua conta',
     [
+      `O app é para pessoas com ${MIN_AGE} anos ou mais. Ao aceitar estes termos, você declara ter essa idade.`,
       'Nesta fase, só entra quem recebeu um convite. Você é responsável por manter a sua senha em segredo e pelo que for feito com a sua conta.',
       'Use um e-mail que seja seu: é por ele que mandamos o código de confirmação e o código para criar uma senha nova.',
     ],
@@ -26,7 +29,13 @@ const SECTIONS: [string, string[]][] = [
     [
       'O que você escreve nos exercícios (necrológio, roda da vida, pirâmide, sonhos) e no backlog é só seu. Ninguém mais vê.',
       'Posts, stories, comentários, trilhas e mensagens nos grupos são vistos por outras pessoas, de acordo com a visibilidade que você escolher. Nada vai para o feed sem você confirmar.',
-      'Não publique conteúdo ilegal, ofensivo, pornográfico, de apostas ou que não seja seu. Podemos remover conteúdo e suspender contas que desrespeitem essas regras. Trilhas da loja passam por aprovação antes de aparecer para todos.',
+      'Não publique conteúdo ilegal, ofensivo, pornográfico, de apostas ou que não seja seu, nem fotos ou dados de outras pessoas sem a permissão delas. Podemos remover conteúdo e suspender contas que desrespeitem essas regras. Trilhas da loja passam por aprovação antes de aparecer para todos.',
+    ],
+  ],
+  [
+    'Análise com inteligência artificial',
+    [
+      'O "Me analise" usa uma inteligência artificial de fora. Ela só recebe os seus dados depois do seu "Concordo", e as respostas dela são sugestões para reflexão, não conselho profissional (médico, psicológico ou financeiro).',
     ],
   ],
   [
@@ -36,41 +45,14 @@ const SECTIONS: [string, string[]][] = [
     ],
   ],
   [
-    'Privacidade: o que guardamos',
+    'Seus dados',
     [
-      'Guardamos o seu nome, e-mail, foto (se você colocar) e tudo que você cria no app. A senha nunca é guardada: guardamos só um resumo embaralhado dela, que não dá para desfazer.',
-      'Usamos esses dados só para o app funcionar. Não vendemos nem compartilhamos os seus dados com terceiros para propaganda.',
-      'Para funcionar, o app usa serviços de terceiros: hospedagem do site, banco de dados e arquivos, envio de e-mails, login com Google e, na análise inteligente, um serviço de inteligência artificial que recebe só o que você escolher incluir.',
+      'Como guardamos, usamos e protegemos os seus dados, e como pedir os seus direitos, está na política de privacidade. Em Perfil, "Excluir minha conta" apaga a sua conta e o que você criou.',
     ],
   ],
-  [
-    'Seus direitos',
-    [
-      'Você pode ver e corrigir os seus dados no perfil a qualquer momento. Em Configurações, "Excluir minha conta" apaga a sua conta e o que você criou.',
-      'Dúvidas sobre os seus dados: fale com a equipe do Sprint da Vida.',
-    ],
-  ],
-  ['Mudanças nestes termos', ['Podemos atualizar estes termos. Quando a mudança for importante, avisamos no app.']],
+  ['Mudanças nestes termos', ['Quando estes termos mudarem de forma importante, o app mostra o texto novo e pede o seu aceite de novo.']],
 ];
 
 export default function TermsPage() {
-  return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <Wordmark className="text-[1.5rem]" />
-      <h1 className="mt-6 text-2xl font-bold">Termos de uso e política de privacidade</h1>
-      <p className="mt-1 text-sm text-muted">Versão de testes (beta) · 28/10/2026</p>
-      <div className="mt-6 space-y-6">
-        {SECTIONS.map(([title, paragraphs]) => (
-          <section key={title}>
-            <h2 className="text-lg font-semibold">{title}</h2>
-            {paragraphs.map(p => (
-              <p key={p.slice(0, 30)} className="mt-2 leading-relaxed text-ink/80">
-                {p}
-              </p>
-            ))}
-          </section>
-        ))}
-      </div>
-    </main>
-  );
+  return <LegalPage title="Termos de uso" sections={SECTIONS} other={{ href: '/privacidade', label: 'Política de privacidade' }} />;
 }

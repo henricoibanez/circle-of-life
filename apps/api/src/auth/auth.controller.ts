@@ -1,3 +1,4 @@
+import { MIN_AGE } from '@circle/shared';
 import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
@@ -21,7 +22,7 @@ class LoginDto extends EmailDto {
 class SignupDto extends EmailDto {
   @IsString() @MinLength(2, { message: 'digite o seu nome' }) @MaxLength(80) name!: string;
   @IsString() @MinLength(MIN_PASSWORD, { message: PASSWORD_MSG }) @MaxLength(200) password!: string;
-  @Equals(true, { message: 'é preciso aceitar os termos de uso' }) acceptTerms!: boolean;
+  @Equals(true, { message: `é preciso aceitar os termos de uso e a política de privacidade e ter ${MIN_AGE} anos ou mais` }) acceptTerms!: boolean;
 }
 class CodeDto extends EmailDto {
   @IsString() @Length(6, 6, { message: 'o código tem 6 números' }) code!: string;

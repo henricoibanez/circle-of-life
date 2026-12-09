@@ -137,6 +137,7 @@ A pasta `referencia/` e os arquivos `.env` nunca vão para o GitHub.
 | `AFL_AGENT_ID` | id do agente "Circle of Life — Me analise" |
 | `AFL_FEEDBACK_AGENT_ID` | id do agente "Circle of Life — Melhorias" (entrevista de Melhorias e problemas; como criar em [agente-melhorias.md](agente-melhorias.md)). Vazio = entrevista simulada |
 | `MELHORIAS_PARA` | `admins` (fase de teste: só administradores veem e usam Melhorias e problemas) ou `todos`. Para abrir para todos, troque o valor e faça Redeploy |
+| `LGPD_PARA` | `admins` (fase de teste: só administradores veem a tela "Antes de continuar" e o consentimento do Me analise) ou `todos`. Para abrir para todos, troque o valor e faça Redeploy |
 | `AI_INTERVAL_DAYS` | `30` (uma análise por mês por pessoa) |
 
 Deixe vazias as variáveis de e-mail (`SMTP_*`): o envio fica desligado.

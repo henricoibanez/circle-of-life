@@ -5,6 +5,19 @@ import type { Env } from '../config/env';
 
 export type Mail = { to: string; subject: string; title: string; paragraphs: string[]; button?: { label: string; url: string }; code?: string };
 
+/** "a***@gmail.com": dá para achar o envio no log sem expor o endereço inteiro. */
+export const maskEmail = (email: string) => {
+  const at = email.lastIndexOf('@');
+  return at < 0 ? '***' : `${email.slice(0, 1)}***${email.slice(at)}`;
+};
+
+/**
+ * Como um e-mail aparece no log (o "diário" do servidor). Nunca com o assunto de um
+ * e-mail de código: o assunto leva o código, e quem lesse o log entraria na conta.
+ */
+export const describeMail = (mail: Pick<Mail, 'to' | 'subject' | 'code'>) =>
+  `${mail.code ? 'código por e-mail' : `"${mail.subject}"`} para ${maskEmail(mail.to)}`;
+
 /**
  * Envio de e-mails por SMTP (Mailpit localmente). Todos os e-mails usam o
  * mesmo modelo simples: título, parágrafos e um botão opcional.
@@ -37,7 +50,7 @@ export class MailService {
   /** Envia o e-mail. Devolve false quando o envio de e-mails está desligado. */
   async send(mail: Mail) {
     if (!this.transport) {
-      this.logger.log(`E-mail desligado: "${mail.subject}" para ${mail.to} não foi enviado`);
+      this.logger.log(`E-mail desligado: ${describeMail(mail)} não foi enviado`);
       return false;
     }
     await this.transport.sendMail({
@@ -47,7 +60,7 @@ export class MailService {
       text: [mail.title, ...(mail.code ? [mail.code] : []), ...mail.paragraphs, mail.button ? `${mail.button.label}: ${mail.button.url}` : ''].join('\n\n'),
       html: renderHtml(mail),
     });
-    this.logger.log(`E-mail "${mail.subject}" enviado para ${mail.to}`);
+    this.logger.log(`E-mail enviado: ${describeMail(mail)}`);
     return true;
   }
 }

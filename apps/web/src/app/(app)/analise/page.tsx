@@ -7,10 +7,12 @@ import { Header, InfoSheet } from '@/components/header';
 import { Icon, type IconName } from '@/components/icon';
 import { AreaIcon, MANY_AREAS, Ring, Tag } from '@/components/primitives';
 import { useSheets } from '@/components/sheet';
+import { AiConsentSheet } from '@/components/ai-consent';
 import { useToast } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
 import { api, ApiError } from '@/lib/api';
 import { BACKLOG_KEY } from '@/lib/backlog';
+import { useMe } from '@/lib/me';
 
 const KEY = ['analysis'];
 const fmtDay = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
@@ -45,6 +47,7 @@ export default function AnalisePage() {
   const qc = useQueryClient();
   const toast = useToast();
   const { openSheet } = useSheets();
+  const { data: me } = useMe();
   const { data } = useQuery({ queryKey: KEY, queryFn: () => api<AnalysisLatestDto>('/analysis/latest') });
   const [chosen, setChosen] = useState<AnalysisSource[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -66,7 +69,16 @@ export default function AnalisePage() {
   const toggle = (s: AnalysisSource) => setChosen(sel.includes(s) ? sel.filter(x => x !== s) : [...sel, s]);
   const waiting = data.nextAllowedAt && new Date(data.nextAllowedAt) > new Date() ? data.nextAllowedAt : null;
 
-  const run = async () => {
+  // Com a IA externa, a 1ª análise pede o "Concordo" (consentimento do envio dos dados).
+  const run = () => {
+    if (data.mode === 'afl' && me?.features.lgpd && !me.aiConsentAt) {
+      openSheet(close => <AiConsentSheet onClose={close} onAgree={() => (close(), void generate())} />);
+      return;
+    }
+    void generate();
+  };
+
+  const generate = async () => {
     setBusy(true);
     setErr('');
     try {
@@ -267,7 +279,7 @@ export default function AnalisePage() {
                   : 'Escolha pelo menos uma fonte'}
           </span>
         </button>
-        {data.mode === 'afl' && <p className="text-center text-[0.6875rem] text-muted">Os dados das fontes marcadas são enviados para a IA do Agents for Life só para gerar a análise.</p>}
+        {data.mode === 'afl' && <p className="text-center text-[0.6875rem] text-muted">Os dados das fontes marcadas são enviados para a IA do Agents for Life só para gerar a análise. Você pode retirar o consentimento no Perfil.</p>}
       </div>
     </>
   );

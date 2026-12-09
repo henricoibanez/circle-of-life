@@ -89,6 +89,11 @@ export const envSchema = z.object({
    * Muda sem mexer no código: é só trocar a variável e publicar de novo.
    */
   MELHORIAS_PARA: z.enum(['admins', 'todos']).default('admins'),
+  /**
+   * Quem vê a tela "Antes de continuar" (termos e privacidade) e o consentimento do "Me analise":
+   * "admins" (fase de teste; decisão do dono de 08/12/2026) ou "todos". Troque e publique de novo para abrir.
+   */
+  LGPD_PARA: z.enum(['admins', 'todos']).default('admins'),
   /** Dias entre duas análises da mesma pessoa (0 = sem limite). */
   AI_INTERVAL_DAYS: z.coerce.number().int().nonnegative().default(30),
 });
@@ -118,4 +123,9 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     throw new Error(`Variáveis de ambiente inválidas ou ausentes:\n${problems}\nConfira o arquivo .env (modelo em .env.example).`);
   }
   return result.data;
+}
+
+/** Termos, privacidade e consentimento do "Me analise" valem para esta pessoa? (fase de teste: LGPD_PARA=admins). */
+export function lgpdOn(config: { get(key: 'LGPD_PARA'): Env['LGPD_PARA'] }, user: { role: string }) {
+  return config.get('LGPD_PARA') === 'todos' || user.role === 'admin';
 }
