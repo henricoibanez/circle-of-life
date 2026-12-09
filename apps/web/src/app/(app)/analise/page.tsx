@@ -7,7 +7,7 @@ import { Header, InfoSheet } from '@/components/header';
 import { Icon, type IconName } from '@/components/icon';
 import { AreaIcon, MANY_AREAS, Ring, Tag } from '@/components/primitives';
 import { useSheets } from '@/components/sheet';
-import { AiConsentSheet } from '@/components/ai-consent';
+import { AiConsentNotice } from '@/components/ai-consent';
 import { useToast } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
 import { api, ApiError } from '@/lib/api';
@@ -69,14 +69,9 @@ export default function AnalisePage() {
   const toggle = (s: AnalysisSource) => setChosen(sel.includes(s) ? sel.filter(x => x !== s) : [...sel, s]);
   const waiting = data.nextAllowedAt && new Date(data.nextAllowedAt) > new Date() ? data.nextAllowedAt : null;
 
-  // Com a IA externa, a 1ª análise pede o "Concordo" (consentimento do envio dos dados).
-  const run = () => {
-    if (data.mode === 'afl' && me?.features.lgpd && !me.aiConsentAt) {
-      openSheet(close => <AiConsentSheet onClose={close} onAgree={() => (close(), void generate())} />);
-      return;
-    }
-    void generate();
-  };
+  // Com a IA externa, sem o "Concordo" o botão fica travado e o aviso no topo pede o aceite
+  // (decisão do dono de 08/12/2026). As análises que já existem continuam à vista.
+  const locked = Boolean(me?.features.aiConsent.analise && !me.aiConsentAt);
 
   const generate = async () => {
     setBusy(true);
@@ -104,6 +99,7 @@ export default function AnalisePage() {
     <>
       <Header title={title} sub={sub} info="analise" />
       <div className="space-y-4 px-4 pb-8">
+        {locked && <AiConsentNotice what="o Me analise" />}
         <div>
           <div className="grid grid-cols-5 gap-2">
             {ANALYSIS_SOURCES.map(s => {
@@ -261,8 +257,8 @@ export default function AnalisePage() {
 
         {err && <p className="text-sm text-red-600">{err}</p>}
         <button
-          disabled={busy || !sel.length || Boolean(waiting)}
-          onClick={run}
+          disabled={busy || locked || !sel.length || Boolean(waiting)}
+          onClick={() => void generate()}
           className="w-full rounded-[1.375rem] bg-accent py-4 text-center text-onprimary disabled:opacity-50"
         >
           <span className="flex items-center justify-center gap-2 text-[1.0625rem] font-semibold">
@@ -272,11 +268,13 @@ export default function AnalisePage() {
           <span className="mt-0.5 block text-xs opacity-85">
             {busy
               ? 'Isso costuma levar de 20 a 40 segundos'
-              : waiting
-                ? `Você pode gerar uma análise por mês. A próxima fica disponível em ${fmtDay(waiting)}.`
-                : sel.length
-                  ? 'Uma por mês: a IA analisa os dados mais recentes das fontes marcadas'
-                  : 'Escolha pelo menos uma fonte'}
+              : locked
+                ? 'Aceite o envio dos dados para a IA para liberar'
+                : waiting
+                  ? `Você pode gerar uma análise por mês. A próxima fica disponível em ${fmtDay(waiting)}.`
+                  : sel.length
+                    ? 'Uma por mês: a IA analisa os dados mais recentes das fontes marcadas'
+                    : 'Escolha pelo menos uma fonte'}
           </span>
         </button>
         {data.mode === 'afl' && <p className="text-center text-[0.6875rem] text-muted">Os dados das fontes marcadas são enviados para a IA do Agents for Life só para gerar a análise. Você pode retirar o consentimento no Perfil.</p>}

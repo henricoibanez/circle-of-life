@@ -59,11 +59,36 @@ describe('Melhorias e problemas com o agente do Agents for Life', () => {
       MELHORIAS_PARA: 'todos',
     });
     joana = await loginAs(api, 'joana');
+    // Com a IA externa, o pedido só vai para o agente depois do "Concordo" (decisão do dono de 08/12/2026).
+    assert.equal((await joana.c.request('POST', '/me/ai-consent', { consent: true })).status, 200);
   });
   after(async () => {
     afl.server.close();
     await api.prisma.$disconnect();
     await api.app.close();
+  });
+
+  test('sem o "Concordo" da IA, não dá para abrir, responder nem enviar pedido; ver continua livre', async () => {
+    const leo = await loginAs(api, 'leo_sem_aceite');
+    await leo.c.request('POST', '/me/ai-consent', { consent: false });
+    const me = (await leo.c.request('GET', '/me')).body;
+    assert.deepEqual(me.features.aiConsent, { analise: true, melhorias: true });
+    const before = afl.state.messages.length;
+    const r = await leo.c.request('POST', '/feedback', { kind: 'melhoria', title: 'Tema rosa', text: 'Queria uma paleta rosa no app.' });
+    assert.equal(r.status, 403);
+    assert.match(r.body.message, /concorde antes/);
+    assert.equal(afl.state.messages.length, before, 'nada foi para a IA');
+    assert.equal((await leo.c.request('GET', '/feedback')).status, 200);
+
+    // Com o aceite, abre; retirando, o rascunho fica parado (sem responder nem enviar).
+    await leo.c.request('POST', '/me/ai-consent', { consent: true });
+    afl.state.replies.push(ask('Em qual tela?'));
+    const ok = await leo.c.request('POST', '/feedback', { kind: 'melhoria', title: 'Tema rosa', text: 'Queria uma paleta rosa no app.' });
+    assert.equal(ok.status, 201);
+    await leo.c.request('POST', '/me/ai-consent', { consent: false });
+    assert.equal((await leo.c.request('POST', `/feedback/${ok.body.id}/messages`, { text: 'Na tela de tema.' })).status, 403);
+    assert.equal((await leo.c.request('POST', `/feedback/${ok.body.id}/send`)).status, 403);
+    assert.equal((await leo.c.request('DELETE', `/feedback/${ok.body.id}`)).status < 300, true, 'descartar continua livre');
   });
 
   test('a pergunta vem do agente de Melhorias, que recebe o pedido, o contexto e os pontos do PRD, sem o nome da pessoa', async () => {

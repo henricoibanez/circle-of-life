@@ -3,6 +3,7 @@
 import { FEEDBACK_KIND_LABEL, FEEDBACK_LIMITS, GEMS, type FeedbackDto } from '@circle/shared';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { AiConsentNotice } from '@/components/ai-consent';
 import { Gems } from '@/components/coin';
 import { ConfirmSheet } from '@/components/confirm';
 import { CopySheet, StatusTag } from '@/components/feedback';
@@ -76,6 +77,9 @@ function Chat({ f }: { f: FeedbackDto }) {
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const draft = f.status === 'conversando' && f.mine;
+  const { data: me } = useMe();
+  // Sem o "Concordo" da IA, o rascunho fica parado: dá para ler e descartar, não para responder nem enviar.
+  const locked = Boolean(me?.features.aiConsent.melhorias && !me.aiConsentAt);
 
   useEffect(() => {
     if (draft) end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
@@ -131,6 +135,7 @@ function Chat({ f }: { f: FeedbackDto }) {
 
       {draft && (
         <div className="space-y-2">
+          {locked && <AiConsentNotice what="Melhorias e problemas" />}
           <textarea
             rows={3}
             className={inputCls}
@@ -143,7 +148,7 @@ function Chat({ f }: { f: FeedbackDto }) {
             <Button
               variant="line"
               className="flex-1"
-              disabled={busy || !text.trim()}
+              disabled={busy || locked || !text.trim()}
               onClick={async () => {
                 if (await run(() => actions.reply(f.id, text.trim()))) setText('');
               }}
@@ -153,7 +158,7 @@ function Chat({ f }: { f: FeedbackDto }) {
             <Button
               variant={f.ready ? 'primary' : 'soft'}
               className="flex-1"
-              disabled={busy}
+              disabled={busy || locked}
               onClick={() => run(() => actions.send(f.id), 'Pedido enviado aos administradores.')}
             >
               {f.ready ? 'Enviar pedido' : 'Enviar agora'}

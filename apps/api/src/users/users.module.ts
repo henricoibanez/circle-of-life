@@ -5,7 +5,7 @@ import type { Response } from 'express';
 import { SessionModule } from '../auth/auth.module';
 import { SessionService } from '../auth/session.service';
 import { ConfigService } from '@nestjs/config';
-import { type Env, lgpdOn } from '../config/env';
+import { aiConsentNeeded, type Env, lgpdOn } from '../config/env';
 import { CurrentUser } from '../common/decorators';
 import { RateLimitService } from '../auth/rate-limit.service';
 import { DataExportService } from './data-export.service';
@@ -82,7 +82,10 @@ export class UsersService {
       /** Já apertou "Concluir minha jornada" (o XP passa a aparecer e a valer). */
       journeyFinished: Boolean(user.journeyFinishedAt),
       /** Funcionalidades ligadas para esta pessoa (Melhorias e problemas: só admins até MELHORIAS_PARA=todos). */
-      features: { melhorias: this.config.get('MELHORIAS_PARA') === 'todos' || user.role === 'admin', lgpd: lgpdOn(this.config, user) },
+      features: { melhorias: this.config.get('MELHORIAS_PARA') === 'todos' || user.role === 'admin', lgpd: lgpdOn(this.config, user),
+        // Usos da IA que pedem o "Concordo" antes (travados até a pessoa aceitar).
+        aiConsent: { analise: aiConsentNeeded(this.config, user, 'analise'), melhorias: aiConsentNeeded(this.config, user, 'melhorias') },
+      },
       /** Falta aceitar a versão atual dos termos e da política (o app mostra a tela "Antes de continuar"). */
       termsPending: lgpdOn(this.config, user) && user.termsVersion !== TERMS_VERSION,
       /** Quando concordou em mandar os dados para a IA do "Me analise" (nulo = não concordou). */

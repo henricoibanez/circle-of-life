@@ -3,7 +3,7 @@ import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Inj
 import { ConfigService } from '@nestjs/config';
 import { createTasksInBulk } from '../backlog/bulk-tasks';
 import { ActivityService } from '../xp/activity.service';
-import { type Env, lgpdOn } from '../config/env';
+import { aiConsentNeeded, type Env } from '../config/env';
 import type { AnalysisReport, User } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AiError, AflProvider } from './afl-provider';
@@ -123,7 +123,7 @@ export class AnalysisService {
   async generate(user: User, sources: AnalysisSource[]) {
     // Com a IA externa (Agents for Life), os dados só saem com o "Concordo" da pessoa
     // (LGPD: o necrológio pode ter dados sensíveis; varredura de 03/12/2026).
-    if (this.afl && lgpdOn(this.config, user) && !user.aiConsentAt) {
+    if (aiConsentNeeded(this.config, user, 'analise') && !user.aiConsentAt) {
       throw new ForbiddenException('Para gerar a análise, concorde antes com o envio dos dados para a IA.');
     }
     const available = await availableSources(this.prisma, user.id);

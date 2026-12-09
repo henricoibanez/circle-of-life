@@ -422,7 +422,7 @@ Antes da primeira análise, a tela mostra um **exemplo**.
 - **Para você levar**: uma pergunta para refletir.
 - **Sugestões para o seu backlog**: em forma de iniciativa, épicos e tarefas, com "Por que é importante". Marque só o que fizer sentido, **tarefa por tarefa**, e toque em **Importar para o backlog**.
 
-**Privacidade:** na primeira análise aparece a folha **Antes da sua análise**, explicando o que vai para a IA, para onde e como retirar. A análise só é feita depois do **Concordo**. Para retirar, desligue **Me analise com IA** no Perfil, em Privacidade (as análises já feitas continuam). Os dados das fontes marcadas são enviados para a IA só no momento da análise. Antes do envio, o seu nome e sobrenome são trocados por uma marca genérica, e e-mails, telefones, CPFs e links também são escondidos. Nomes de outras pessoas que você escreveu não são detectados.
+**Privacidade:** enquanto você não concordar com o envio dos dados para a IA, o Me analise fica travado: no topo aparece um aviso com o botão **Ler e aceitar**, que abre a folha **Antes de usar a IA** (o que vai, para onde e como retirar). Depois do **Concordo**, o botão de gerar é liberado. O mesmo aceite vale para Melhorias e problemas. Para retirar, desligue **Usar a IA** no Perfil, em Privacidade (as análises já feitas continuam). Os dados das fontes marcadas são enviados para a IA só no momento da análise. Antes do envio, o seu nome e sobrenome são trocados por uma marca genérica, e e-mails, telefones, CPFs e links também são escondidos. Nomes de outras pessoas que você escreveu não são detectados.
 
 ### Relatórios
 
@@ -593,7 +593,7 @@ No detalhe da trilha, as tarefas aparecem como uma lista simples, sem bolinhas p
 
 ### Melhorias e problemas
 
-Teve uma ideia ou achou algo que não funciona? Em **Mais → Melhorias e problemas** (por enquanto, em teste só com os administradores; depois, aberto para todos, até durante a Jornada):
+Teve uma ideia ou achou algo que não funciona? Em **Mais → Melhorias e problemas** (aberto para todos, até durante a Jornada). Como as perguntas são feitas por uma IA, é preciso concordar antes com o envio do que você escreve para ela (o mesmo aceite do Me analise): sem isso, aparece um aviso com **Ler e aceitar** e o botão **Novo pedido** fica travado.
 
 1. Toque em **Novo pedido**, escolha **Melhoria** ou **Problema**, escreva um **título** e conte o que aconteceu (ou qual é a ideia). Se quiser, anexe até **3 prints** da tela. O app guarda sozinho a tela em que você estava, o aparelho e o navegador, então você não precisa explicar isso. Se um print mostrar post, nome ou foto de outra pessoa, corte ou cubra essa parte antes. A entrevista é feita por uma inteligência artificial do Agents for Life (Eduzz), que recebe o que você escreve, sem o seu nome nem os prints.
 2. Um **assistente** (uma IA) faz algumas perguntas para entender bem o pedido: numa melhoria, por exemplo, que dificuldade ela resolve, em qual tela ficaria, como funcionaria passo a passo e como saber que ficou bom; num problema, o passo a passo até ele acontecer e o que era esperado. Responda em **Responder**. Quando ele tiver entendido, aparece **Enviar pedido**. Se preferir, toque em **Enviar agora** a qualquer momento.
@@ -625,7 +625,7 @@ Abra pelo cartão do seu nome no **Mais** ou por **Configurações**. A tela **M
 
   Ou escolha **Aleatório**: as cores mudam sozinhas a cada 2 minutos (o claro ou escuro continua como você escolheu).
 - **Aparência**: **Automática**, **Clara** ou **Escura**.
-- **Privacidade**: o consentimento do **Me analise com IA** (ligar mostra a explicação; desligar retira), os links dos Termos de uso e da Política de privacidade e quem vê os seus posts e stories por padrão (**Todo mundo**, **Somente amigos** ou **Privado**). Conta nova começa em **Somente amigos**; escolher **Todo mundo** pede confirmação. Dá para mudar em cada post.
+- **Privacidade**: o consentimento **Usar a IA**, do Me analise e de Melhorias e problemas (ligar mostra a explicação; desligar retira e trava os dois), os links dos Termos de uso e da Política de privacidade e quem vê os seus posts e stories por padrão (**Todo mundo**, **Somente amigos** ou **Privado**). Conta nova começa em **Somente amigos**; escolher **Todo mundo** pede confirmação. Dá para mudar em cada post.
 - **Notificações no celular**: ligar ou desligar neste aparelho.
 - **Meus dados**: **Baixar meus dados** gera uma planilha do Excel com tudo o que você criou e o que o app guarda sobre você, uma aba por assunto (conta, necrológio, Roda da Vida, Pirâmide, sonhos, backlog, sprints, análises, posts, amigos, grupos, extratos de XP e círculos, fotos e arquivos). A primeira aba explica o que tem em cada uma. Os links das fotos funcionam por 7 dias.
 - **Sair da conta**.

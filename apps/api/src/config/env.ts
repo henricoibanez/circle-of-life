@@ -126,6 +126,20 @@ export function validateEnv(raw: Record<string, unknown>): Env {
 }
 
 /** Termos, privacidade e consentimento do "Me analise" valem para esta pessoa? (fase de teste: LGPD_PARA=admins). */
-export function lgpdOn(config: { get(key: 'LGPD_PARA'): Env['LGPD_PARA'] }, user: { role: string }) {
+export function lgpdOn(config: { get(key: 'LGPD_PARA'): string | undefined }, user: { role: string }) {
   return config.get('LGPD_PARA') === 'todos' || user.role === 'admin';
+}
+
+/**
+ * Este uso da IA precisa do "Concordo" da pessoa? Só quando os dados vão para a IA externa
+ * (Agents for Life) e a LGPD vale para ela. Sem o aceite, o Me analise e o Melhorias e problemas
+ * ficam travados (decisão do dono de 08/12/2026).
+ */
+export function aiConsentNeeded(
+  config: { get(key: 'LGPD_PARA' | 'AI_MODE' | 'AFL_FEEDBACK_AGENT_ID'): string | undefined },
+  user: { role: string },
+  use: 'analise' | 'melhorias',
+) {
+  if (!lgpdOn(config, user) || config.get('AI_MODE') !== 'afl') return false;
+  return use === 'analise' || !!config.get('AFL_FEEDBACK_AGENT_ID');
 }

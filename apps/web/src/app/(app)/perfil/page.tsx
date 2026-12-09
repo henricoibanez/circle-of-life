@@ -486,7 +486,7 @@ function ProfileForm({ onClose }: { onClose: () => void }) {
 }
 
 /** Ligar ou desligar as notificações neste aparelho (Web Push). */
-/** Consentimento do "Me analise": ligar abre a explicação; desligar retira na hora. */
+/** Consentimento da IA (Me analise e Melhorias e problemas): ligar abre a explicação; desligar retira na hora. */
 function AiConsentRow() {
   const { data: me } = useMe();
   const { openSheet } = useSheets();
@@ -499,7 +499,7 @@ function AiConsentRow() {
     setBusy(true);
     try {
       await consent(false);
-      toast('Consentimento retirado. Nada mais vai para a IA até você concordar de novo.');
+      toast('Consentimento retirado. O Me analise e Melhorias e problemas ficam travados até você concordar de novo.');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Não foi possível salvar.');
     } finally {
@@ -510,17 +510,17 @@ function AiConsentRow() {
     <div className="mt-4 flex items-center gap-3 rounded-2xl bg-sunk/60 p-3.5">
       <Icon n="sparkles" className="h-6 w-6 shrink-0 text-primary" />
       <div className="flex-1">
-        <p className="text-sm font-semibold">Me analise com IA</p>
+        <p className="text-sm font-semibold">Usar a IA</p>
         <p className="text-xs text-muted">
           {on
-            ? `Você concordou em ${new Date(me!.aiConsentAt!).toLocaleDateString('pt-BR')} em mandar os dados escolhidos para a IA do Agents for Life.`
-            : 'Desligado: nada do que você escreve vai para a IA.'}
+            ? `Você concordou em ${new Date(me!.aiConsentAt!).toLocaleDateString('pt-BR')} em mandar os dados escolhidos para a IA do Agents for Life (Me analise e Melhorias e problemas).`
+            : 'Desligado: nada do que você escreve vai para a IA, e o Me analise e Melhorias e problemas ficam travados.'}
         </p>
       </div>
       <button
         role="switch"
         aria-checked={on}
-        aria-label="Me analise com IA"
+        aria-label="Usar a IA"
         disabled={busy || !me}
         onClick={toggle}
         className={`h-7 w-12 shrink-0 rounded-full p-0.5 transition disabled:opacity-50 ${on ? 'bg-primary' : 'bg-line'}`}

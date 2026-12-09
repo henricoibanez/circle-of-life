@@ -3,6 +3,7 @@
 import { FEEDBACK_LIMITS, GEMS, type FeedbackKind } from '@circle/shared';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { AiConsentNotice } from '@/components/ai-consent';
 import { Gems } from '@/components/coin';
 import { FeedbackRow } from '@/components/feedback';
 import { Header } from '@/components/header';
@@ -34,12 +35,16 @@ export default function MelhoriasPage() {
 
 function Melhorias() {
   const { data } = useMyFeedback();
+  const { data: me } = useMe();
   const [open, setOpen] = useState(false);
+  // Com o agente de IA externo, sem o "Concordo" não dá para abrir pedido (decisão do dono de 08/12/2026).
+  const locked = Boolean(me?.features.aiConsent.melhorias && !me.aiConsentAt);
   return (
     <>
       <Header title="Melhorias e problemas" sub="Ajude a melhorar o Circle of Life" />
       <div className="space-y-5 px-4 pb-8">
-        {open ? (
+        {locked && <AiConsentNotice what="Melhorias e problemas" />}
+        {open && !locked ? (
           <NewRequest onCancel={() => setOpen(false)} />
         ) : (
           <Card className="space-y-3 p-4">
@@ -47,7 +52,7 @@ function Melhorias() {
               Teve uma ideia ou achou algo que não funciona? Conte aqui. Uma IA conversa com você para entender bem o pedido, e os administradores avaliam. Se ele for
               para o app, você ganha <Gems n={GEMS.melhoria} />.
             </p>
-            <Button className="w-full" onClick={() => setOpen(true)}>
+            <Button className="w-full" disabled={locked} onClick={() => setOpen(true)}>
               <Icon n="plus" className="h-4 w-4" />
               Novo pedido
             </Button>

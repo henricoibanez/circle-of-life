@@ -18,7 +18,7 @@ import { AflProvider } from '../analysis/afl-provider';
 import { anonymizer } from '../analysis/anonymize';
 import { RateLimitService } from '../auth/rate-limit.service';
 import { AdminOnly, CurrentUser } from '../common/decorators';
-import type { Env } from '../config/env';
+import { aiConsentNeeded, type Env } from '../config/env';
 import type { Prisma, User } from '../generated/prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -102,7 +102,7 @@ export class FeedbackService {
     private readonly notifications: NotificationsService,
     private readonly xp: XpService,
     private readonly rate: RateLimitService,
-    config: ConfigService<Env, true>,
+    private readonly config: ConfigService<Env, true>,
   ) {
     // Etapa 2: com AI_MODE=afl e o agente de Melhorias configurado, a entrevista é feita por ele
     // (e, se ele falhar, pela simulada). Sem o agente, fica a simulada.
@@ -119,6 +119,15 @@ export class FeedbackService {
     if (this.onlyAdmins && user.role !== 'admin') throw new ForbiddenException('Melhorias e problemas ainda está em teste e vai abrir para todos em breve.');
   }
 
+  /**
+   * Com a IA externa (agente de Melhorias do AFL), o que a pessoa escreve só vai para ela depois
+   * do "Concordo" (o mesmo do Me analise; decisão do dono de 08/12/2026). Ver e apoiar continuam livres.
+   */
+  private needsConsent(user: User) {
+    if (aiConsentNeeded(this.config, user, 'melhorias') && !user.aiConsentAt)
+      throw new ForbiddenException('Para usar Melhorias e problemas, concorde antes com o envio dos dados para a IA.');
+  }
+
   // ---------- Pessoa ----------
 
   async mine(user: User): Promise<MyFeedbackDto> {
@@ -130,6 +139,7 @@ export class FeedbackService {
   }
 
   async create(user: User, dto: CreateDto) {
+    this.needsConsent(user);
     const files = [...new Set(dto.fileIds ?? [])];
     for (const id of files) await this.uploads.readyFile(user.id, id, 'feedback');
     await this.rate.hit(`feedback:${user.id}`, FEEDBACK_LIMITS.perDay, 86_400_000);
@@ -145,6 +155,7 @@ export class FeedbackService {
 
   /** A pessoa responde a IA (só no rascunho). */
   async reply(user: User, id: string, text: string) {
+    this.needsConsent(user);
     const f = await this.draft(user, id);
     await this.prisma.feedbackMessage.create({ data: { feedbackId: f.id, role: 'pessoa', text: text.trim() } });
     await this.interview(user, f.id);
@@ -160,6 +171,7 @@ export class FeedbackService {
 
   /** "Enviar pedido" (ou "Enviar agora"): fecha o resumo e avisa os admins. */
   async send(user: User, id: string) {
+    this.needsConsent(user);
     const f = await this.draft(user, id);
     let summary = f.summary;
     if (!summary) {
