@@ -11,7 +11,7 @@ import { useBoardLocked, useJourney } from '@/lib/journey';
 import { Icon } from '@/components/icon';
 import { AreaIcon, AreaIcons, Bar, Card, IconBtn, inputCls, Prio, Tag } from '@/components/primitives';
 import { useSheets, type Action } from '@/components/sheet';
-import { taskAreas, useBacklog, useBacklogActions } from '@/lib/backlog';
+import { byTitle, taskAreas, useBacklog, useBacklogActions } from '@/lib/backlog';
 import { boardTasks, fmtDay, sprintPeriod, useSprints } from '@/lib/sprints';
 
 const COLS: { id: 'todo' | 'doing' | 'done'; label: string; c: string }[] = [
@@ -135,8 +135,8 @@ export default function BoardPage() {
 
   // Só entram nas listas as iniciativas e os épicos que têm tarefas no quadro.
   const onBoardTasks = data ? boardTasks(data) : [];
-  const boardEpics = data ? data.epics.filter(e => onBoardTasks.some(t => t.epicId === e.id)) : [];
-  const boardInitiatives = data ? data.initiatives.filter(i => boardEpics.some(e => e.initiativeId === i.id)) : [];
+  const boardEpics = data ? byTitle(data.epics).filter(e => onBoardTasks.some(t => t.epicId === e.id)) : [];
+  const boardInitiatives = data ? byTitle(data.initiatives).filter(i => boardEpics.some(e => e.initiativeId === i.id)) : [];
   const initiativeName = (id: string | null) => data?.initiatives.find(i => i.id === id)?.title;
   const epicName = (id: string | null) => data?.epics.find(e => e.id === id)?.title;
 

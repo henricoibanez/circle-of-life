@@ -106,7 +106,10 @@ export class GroupsService {
     const hidden = g.private && !g.members.length;
     const members = hidden
       ? []
-      : await this.prisma.groupMember.findMany({ where: { groupId: id }, include: { user: { select: PERSON_SELECT } }, orderBy: [{ role: 'asc' }, { joinedAt: 'asc' }] });
+      : await this.prisma.groupMember.findMany({ where: { groupId: id }, include: { user: { select: PERSON_SELECT } } }).then(rows =>
+          // Gestores primeiro; em cada parte, A–Z pelo nome (decisão do dono de 11/12/2026).
+          rows.sort((a, b) => (a.role === b.role ? 0 : a.role === 'admin' ? -1 : 1) || a.user.name.localeCompare(b.user.name, 'pt-BR', { sensitivity: 'base' })),
+        );
     const people = await this.people.many(members.map(m => m.user));
     const gestor = g.members[0]?.role === 'admin';
     const pending = gestor

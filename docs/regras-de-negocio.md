@@ -210,6 +210,7 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
   - O épico nunca fica sem área: se nem ele nem a iniciativa têm área, recebe "Lazer" (a primeira da lista).
 - **RN-BKL-05** — Prioridades: Alta, Média (padrão) e Baixa. Prazo é opcional.
 - **RN-BKL-06** — A ordem pode ser escolhida arrastando; "voltar à ordem padrão" zera as posições (o backlog volta à ordem alfabética).
+- **RN-BKL-06a** — **Listas em ordem alfabética** (decisão do dono de 11/12/2026), sem diferenciar maiúsculas e acentos: as listas de escolha de iniciativa e de épico (formulários, detalhe da tarefa, importar e publicar trilha), os filtros do Board, os cartões de cada coluna do Board e as abas Épicos e Tarefas do Backlog. A aba Iniciativas continua com a ordem de arrastar (RN-BKL-06). Os membros de um grupo aparecem com os gestores primeiro e, em cada parte, em A–Z. Listas por data (feed, notificações, fórum, relatórios) e com sequência (checklist, tarefas da trilha) não mudam.
 
 ### Iniciativas
 
@@ -342,6 +343,7 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
   - o autor: as suas pendentes ("Em análise") e recusadas (com o motivo);
   - admins do app: também todas as pendentes.
   - Trilhas de grupo nunca aparecem na loja.
+- **RN-TRI-05a** — **Ordem da loja** (decisão do dono de 11/12/2026): as **mais baixadas primeiro** (downloads = número inicial da trilha + pessoas que importaram ou compraram); no empate, A–Z. Para o admin, as que aguardam aprovação ficam no topo.
 - **RN-TRI-06** — **Só admins do app aprovam ou recusam** trilhas da loja, inclusive a própria (pode haver um único admin). Só trilhas pendentes podem ser revisadas. Recusar aceita um **motivo opcional** (até 500 caracteres) e o autor é avisado, para ajustar e publicar de novo. Aprovar também avisa o autor.
 - **RN-TRI-07** — **Nova versão:** publicar de novo o mesmo épico cria uma nova versão pendente. A versão aprovada **continua na loja** até a nova ser aprovada; aí a antiga sai. Uma versão anterior ainda pendente ou recusada é substituída.
 - **RN-TRI-07a** — **Editar depois de publicada** (decisão do dono de 27/11/2026): só **quem criou** e **quem aprova** (admin do app na loja; gestor no grupo). Dá para mudar nome, descrição, categoria, áreas, preço (só loja), capa e tarefas. Quem aprova muda **na hora**. O **autor** que edita a versão **aprovada** cria uma **versão nova pendente** (como em RN-TRI-07: a aprovada segue no ar até a nova ser aprovada; só uma versão em análise por vez) e quem aprova é avisado. Pendente ou recusada é ajustada no lugar; a recusada volta para pendente. Tarefas que continuam com o mesmo nome guardam a descrição e as áreas. Nada muda para quem já importou.

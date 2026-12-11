@@ -7,7 +7,7 @@ import { AreaIcon, Field, inputCls, Seg } from '@/components/primitives';
 import { Sheet } from '@/components/sheet';
 import { useToast } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
-import { useBacklog, useBacklogActions } from '@/lib/backlog';
+import { byTitle, useBacklog, useBacklogActions } from '@/lib/backlog';
 import { CalendarLink } from './calendar-link';
 
 /**
@@ -155,7 +155,7 @@ export function EpicForm({
   const actions = useBacklogActions();
   const toast = useToast();
   const edit = id ? data?.epics.find(e => e.id === id) : undefined;
-  const inis = data?.initiatives ?? [];
+  const inis = byTitle(data?.initiatives ?? []);
   const iniAreasOf = (iid: string): AreaId[] => inis.find(i => i.id === iid)?.areas ?? [];
   const iid0 = edit?.initiativeId ?? initiativeId ?? inis[0]?.id ?? '';
   const [f, setF] = useState({
@@ -238,7 +238,7 @@ export function TaskForm({
   const actions = useBacklogActions();
   const toast = useToast();
   const edit = id ? data?.tasks.find(t => t.id === id) : undefined;
-  const open = (data?.epics ?? []).filter(e => !e.closedAt || e.id === edit?.epicId);
+  const open = byTitle((data?.epics ?? []).filter(e => !e.closedAt || e.id === edit?.epicId));
   const epicAreasOf = (eid: string): AreaId[] => data?.epics.find(e => e.id === eid)?.areas ?? [];
   const iid0 = edit?.epicId ?? epicId ?? open[0]?.id ?? '';
   const [f, setF] = useState({

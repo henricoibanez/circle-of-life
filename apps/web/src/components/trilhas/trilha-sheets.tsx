@@ -12,7 +12,7 @@ import { Sheet } from '@/components/sheet';
 import { useToast } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
-import { useBacklog } from '@/lib/backlog';
+import { byTitle, useBacklog } from '@/lib/backlog';
 import { useMe } from '@/lib/me';
 import { useGroups } from '@/lib/social';
 import { useTrilha, useTrilhaActions, useTrilhaCategories } from '@/lib/trilhas';
@@ -187,7 +187,7 @@ function ImportStep({ t, needsPayment, onBack, onDone }: { t: TrilhaDetailDto; n
   const toast = useToast();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const inis = (data?.initiatives ?? []).filter(i => !i.completedAt);
+  const inis = byTitle((data?.initiatives ?? []).filter(i => !i.completedAt));
   const [target, setTarget] = useState<string>('new');
   const [name, setName] = useState(t.title);
   if (!me) return null;
@@ -446,7 +446,7 @@ export function PublishSheet({ epicId, groupId, onClose }: { epicId?: string; gr
   const { data: groups } = useGroups();
   const actions = useTrilhaActions();
   const toast = useToast();
-  const epics = (data?.epics ?? []).filter(e => data?.tasks.some(t => t.epicId === e.id));
+  const epics = byTitle((data?.epics ?? []).filter(e => data?.tasks.some(t => t.epicId === e.id)));
   const [eid, setEid] = useState(epicId ?? '');
   const epic = data?.epics.find(e => e.id === eid);
   const [dest, setDest] = useState(groupId ?? 'loja');

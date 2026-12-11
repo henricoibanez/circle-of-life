@@ -16,7 +16,7 @@ import { Bar, Card, Empty, IconBtn, inputCls, Seg, Tag } from '@/components/prim
 import { useSheets } from '@/components/sheet';
 import { useToast } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
-import { epicTasks, initEpics, progress, sortByOrder, taskAreas, useBacklog, useBacklogActions } from '@/lib/backlog';
+import { byTitle, epicTasks, initEpics, progress, sortByOrder, taskAreas, useBacklog, useBacklogActions } from '@/lib/backlog';
 import { downloadBacklogSpreadsheet } from '@/lib/backlog-io';
 
 type Tab = 'ini' | 'epi' | 'tar';
@@ -119,11 +119,13 @@ function Backlog() {
       actions.reorder('epic', data.epics.map(e => e.id), true),
       actions.reorder('task', data.tasks.map(t => t.id), true),
     ]).then(() => toast('Ordem alfabética restaurada'));
-  const tks = data.tasks.filter(
+  const tks = byTitle(
+    data.tasks.filter(
     t =>
       (area === 'all' || taskAreas(data, t).includes(area)) &&
       m(t.title) &&
       (st === 'backlog' ? t.status === 'backlog' : st === 'sprint' ? t.status === 'todo' || t.status === 'doing' : t.status === 'done'),
+    ),
   );
 
   const initiativeMenu = (i: (typeof data.initiatives)[number]) => {
@@ -268,7 +270,7 @@ function Backlog() {
 
         {tab === 'epi' && (
           <div className="space-y-3">
-            {data.epics.filter(epOk).map(e => (
+            {byTitle(data.epics.filter(epOk)).map(e => (
               <EpicCard key={e.id} e={e} data={data} showIni />
             ))}
             {!data.epics.filter(epOk).length && <p className="py-10 text-center text-muted">Nenhum épico com esse filtro.</p>}

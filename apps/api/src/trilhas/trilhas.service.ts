@@ -100,8 +100,12 @@ export class TrilhasService {
     const where: Prisma.TrilhaWhereInput = { AND: [this.storeWhere(user)] };
     if (category && category !== 'all') (where.AND as Prisma.TrilhaWhereInput[]).push({ category });
     if (q) (where.AND as Prisma.TrilhaWhereInput[]).push({ OR: [{ title: { contains: q, mode: 'insensitive' } }, { description: { contains: q, mode: 'insensitive' } }] });
-    const items = await this.prisma.trilha.findMany({ where, include: this.include, orderBy: [{ status: 'asc' }, { createdAt: 'desc' }] });
-    return this.dtos(items, user);
+    const items = await this.prisma.trilha.findMany({ where, include: this.include, orderBy: [{ createdAt: 'desc' }] });
+    // As que esperam aprovação primeiro; depois as mais baixadas e, no empate, A–Z (decisão do dono de 11/12/2026).
+    const pend = (s: string) => (s === 'pendente' ? 0 : 1);
+    return (await this.dtos(items, user)).sort(
+      (a, b) => pend(a.status) - pend(b.status) || b.downloads - a.downloads || a.title.localeCompare(b.title, 'pt-BR', { sensitivity: 'base' }),
+    );
   }
 
   /**

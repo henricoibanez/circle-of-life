@@ -361,6 +361,7 @@ O quadro tem três colunas: **A Fazer**, **Fazendo** e **Pronto**.
 - **Arraste** os cartões entre as colunas. No celular, segure o cartão e arraste.
 - Nas opções do cartão: **Mover para** outra coluna, **Voltar para o backlog** e **Abrir e editar** (abre o detalhe da tarefa).
 - Alterne entre a visão **Quadro** e **Lista**.
+- Os cartões de cada coluna, os filtros e as listas de escolha de iniciativa e épico ficam em **ordem alfabética**.
 - Cada cartão mostra, em etiquetas pequenas, a **iniciativa** (cinza, com o alvo) e o **épico** (na cor da área principal do épico) da tarefa. Nomes longos aparecem cortados. A visão Lista mostra as mesmas etiquetas.
 - Use a **busca** ("Pesquisar título da tarefa") e o botão **Filtros**, que filtra por **área da vida**, **iniciativa** e **épico**. Os filtros se somam: a tarefa precisa passar em todos (e na busca). As listas mostram só as iniciativas e os épicos que têm tarefas no quadro; com uma iniciativa escolhida, aparecem só os épicos dela. Os filtros ativos ficam logo abaixo dos botões: toque no nome para trocar e no **x** para tirar (ou em **Limpar** para tirar todos). Os filtros valem enquanto a tela está aberta.
 - **Tarefas atrasadas** (prazo vencido e ainda não prontas) aparecem num aviso vermelho no topo. Toque para ver a lista e abrir cada uma. Elas também geram aviso no sino e no celular.
@@ -564,6 +565,7 @@ Se o único gestor sair, o membro mais antigo passa a ser gestor.
 
 Uma **trilha** é um épico pronto, com as tarefas, para importar no seu backlog.
 
+- As trilhas aparecem das **mais baixadas** para as menos baixadas (no empate, em ordem alfabética).
 - Busque (a busca também procura no nome da categoria), filtre por categoria e por área, e favorite trilhas. Os filtros do topo mostram as categorias mais usadas; as outras você encontra pela busca.
 - Abra uma trilha para ver o épico e as tarefas. Toque em **Importar para o backlog** (ou **Comprar por N círculos**, se for paga) e escolha em qual iniciativa sua o épico entra, ou crie uma **+ Nova iniciativa**. A compra mostra quantos círculos vão sobrar e não mexe no seu XP. Importar de novo uma trilha que você já tem é grátis.
 - O botão **Minhas trilhas** (no topo) lista as que você importou ou publicou.

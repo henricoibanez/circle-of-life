@@ -4,7 +4,7 @@ import type { BacklogDto, SprintDto, SprintOverviewDto, XpChange } from '@circle
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/toasts';
 import { api, ApiError, type Me } from './api';
-import { BACKLOG_KEY } from './backlog';
+import { BACKLOG_KEY, byTitle } from './backlog';
 
 export const SPRINTS_KEY = ['sprints'];
 
@@ -14,7 +14,8 @@ export function useSprints() {
 }
 
 /** Tarefas que estão no quadro: A Fazer, Fazendo e Pronto, ainda não arquivadas. */
-export const boardTasks = (b: BacklogDto) => b.tasks.filter(t => (t.status === 'todo' || t.status === 'doing' || t.status === 'done') && !t.archivedAt);
+export const boardTasks = (b: BacklogDto) =>
+  byTitle(b.tasks.filter(t => (t.status === 'todo' || t.status === 'doing' || t.status === 'done') && !t.archivedAt));
 
 export type SprintEdit = { name?: string; description?: string; length?: number };
 export type CloseSprintResult = { closed: SprintDto; next: SprintDto; done: number; open: number; full: boolean; xp: XpChange };

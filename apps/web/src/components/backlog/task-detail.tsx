@@ -10,7 +10,7 @@ import { Sheet, useSheets } from '@/components/sheet';
 import { useToast } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
 import { api, ApiError, type Me } from '@/lib/api';
-import { BACKLOG_KEY, useBacklog, useBacklogActions } from '@/lib/backlog';
+import { BACKLOG_KEY, byTitle, useBacklog, useBacklogActions } from '@/lib/backlog';
 import { AreaPicker } from './forms';
 import { tint } from '@/lib/color';
 import { fmtDay, useSprints } from '@/lib/sprints';
@@ -129,7 +129,7 @@ export function TaskDetail({ id, onClose }: { id: string; onClose: () => void })
     await save({ dueDate: v || null });
     setAskCal(Boolean(v));
   };
-  const epics = (backlog?.epics ?? []).filter(e => !e.closedAt || e.id === t.epicId);
+  const epics = byTitle((backlog?.epics ?? []).filter(e => !e.closedAt || e.id === t.epicId));
   const iniTitle = (iid: string) => backlog?.initiatives.find(i => i.id === iid)?.title ?? '';
   const close = () => {
     onClose();

@@ -27,6 +27,10 @@ export function sortByOrder<T extends { position: number; title: string }>(items
   return [...items].sort((a, b) => (custom ? key(a.position) - key(b.position) : 0) || a.title.localeCompare(b.title, 'pt-BR'));
 }
 
+const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
+/** Ordem alfabética pelo título, sem diferenciar maiúsculas e acentos (decisão do dono de 11/12/2026: listas em A–Z). */
+export const byTitle = <T extends { title: string }>(items: T[]): T[] => [...items].sort((a, b) => collator.compare(a.title, b.title));
+
 export const epicTasks = (b: BacklogDto, epicId: string) => sortByOrder(b.tasks.filter(t => t.epicId === epicId));
 export const initEpics = (b: BacklogDto, initiativeId: string) => sortByOrder(b.epics.filter(e => e.initiativeId === initiativeId));
 /** Áreas da tarefa: as próprias ou, se nenhuma foi escolhida, as áreas do épico. */
