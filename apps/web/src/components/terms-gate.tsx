@@ -43,7 +43,8 @@ export function TermsGate({ children }: { children: ReactNode }) {
             Antes de continuar
           </h1>
           <p className="text-sm leading-relaxed text-ink/80">
-            O Circle of Life guarda o que você escreve sobre a sua vida. Por isso, leia como cuidamos dos seus dados e diga se está de acordo.
+            O Circle of Life guarda tudo o que você coloca nele, inclusive dados sensíveis. Por isso, leia como cuidamos deles e diga se
+            está de acordo.
           </p>
         </div>
         <div className="flex flex-col gap-2 text-sm font-semibold">
