@@ -12,6 +12,7 @@ import {
   TIPS_PER_DAY,
 } from '@circle/shared';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { LOGIN_FAILURE_KEEP_DAYS } from '../auth/login-log.service';
 import { ConfigService } from '@nestjs/config';
 import webpush from 'web-push';
 import type { Env } from '../config/env';
@@ -376,6 +377,8 @@ export class NotificationsService {
       if (e) this.logger.log(`${e} alertas de épico enviados`);
       await this.prisma.notification.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - KEEP_DAYS * 86_400_000) } } });
       await this.prisma.notificationLog.deleteMany({ where: { sentAt: { lt: new Date(Date.now() - LOG_KEEP_DAYS * 86_400_000) } } });
+      // Erros de login também saem depois de 90 dias (LoginLogService).
+      await this.prisma.loginFailure.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - LOGIN_FAILURE_KEEP_DAYS * 86_400_000) } } });
     } catch (e) {
       this.logger.error(`Falha nos avisos automáticos: ${(e as Error).message}`);
     }

@@ -5,6 +5,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Public } from '../common/decorators';
 import type { Env } from '../config/env';
 import { AuthService } from './auth.service';
+import { LoginLogService } from './login-log.service';
 import { SessionService } from './session.service';
 
 /**
@@ -99,8 +100,8 @@ export class MicrosoftClient {
     return `${AUTHORITY}/authorize?${q}`;
   }
 
-  /** Troca o código pelos dados (token de identidade). Null se a Microsoft recusar. */
-  async exchange(code: string): Promise<Claims | null> {
+  /** Troca o código pelos dados (token de identidade). Se a Microsoft recusar, devolve o motivo. */
+  async exchange(code: string): Promise<{ claims: Claims } | { error: string }> {
     const res = await fetch(`${AUTHORITY}/token`, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -114,9 +115,14 @@ export class MicrosoftClient {
       }),
       signal: AbortSignal.timeout(15_000),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      // Só o código do erro (ex.: AADSTS7000215 = chave secreta errada); nada de segredo no registro.
+      const err = (await res.json().catch(() => ({}))) as { error?: string; error_codes?: number[] };
+      return { error: `HTTP ${res.status} ${err.error ?? ''} AADSTS${err.error_codes?.join(',') ?? '?'}` };
+    }
     const body = (await res.json()) as { id_token?: string };
-    return body.id_token ? decodeIdToken(body.id_token) : null;
+    const claims = body.id_token ? decodeIdToken(body.id_token) : null;
+    return claims ? { claims } : { error: 'resposta sem token de identidade' };
   }
 }
 
@@ -135,9 +141,12 @@ export class MicrosoftAuthController {
     private readonly auth: AuthService,
     private readonly session: SessionService,
     private readonly ms: MicrosoftClient,
+    private readonly loginLog: LoginLogService,
   ) {}
 
-  private fail(res: Response, erro: string) {
+  /** Volta ao login com o aviso e guarda o motivo no registro de erros de login. */
+  private async fail(res: Response, erro: string, detail = '', email?: string) {
+    await this.loginLog.record('microsoft', erro, detail, email);
     return res.redirect(`${this.config.get('WEB_URL')}/login?erro=${erro}`);
   }
 
@@ -166,22 +175,40 @@ export class MicrosoftAuthController {
       saved = null;
     }
     const state = typeof req.query.state === 'string' ? req.query.state : '';
-    if (!saved?.n || !saved.nonce || !state || !safeEqual(state, saved.n)) return this.fail(res, 'estado-invalido');
+    if (!saved?.n || !saved.nonce || !state || !safeEqual(state, saved.n)) {
+      return this.fail(res, 'estado-invalido', raw ? 'número da volta diferente do da ida' : 'sem o cookie da ida (expirou ou outro navegador)');
+    }
 
     const code = typeof req.query.code === 'string' ? req.query.code : '';
-    if (!code) return this.fail(res, 'microsoft-falhou'); // ex.: a pessoa cancelou na Microsoft
-
-    let claims: Claims | null = null;
-    try {
-      claims = await this.ms.exchange(code);
-    } catch {
-      claims = null;
+    if (!code) {
+      // ex.: a pessoa cancelou na Microsoft, ou a Microsoft recusou o app
+      const why = `voltou sem código: ${String(req.query.error ?? '?')} ${String(req.query.error_description ?? '').slice(0, 300)}`;
+      return this.fail(res, 'microsoft-falhou', why);
     }
-    const identity = claims && microsoftIdentity(claims, { clientId: this.config.get('MICROSOFT_CLIENT_ID'), nonce: saved.nonce });
-    if (!identity) return this.fail(res, 'microsoft-falhou');
+
+    let answer: { claims: Claims } | { error: string };
+    try {
+      answer = await this.ms.exchange(code);
+    } catch (e) {
+      answer = { error: `sem resposta: ${e instanceof Error ? e.message : String(e)}` };
+    }
+    if ('error' in answer) return this.fail(res, 'microsoft-falhou', `troca do código recusada: ${answer.error}`);
+    const c = answer.claims;
+    const email = typeof c.email === 'string' ? c.email : undefined;
+    const identity = microsoftIdentity(c, { clientId: this.config.get('MICROSOFT_CLIENT_ID'), nonce: saved.nonce });
+    if (!identity) {
+      const why =
+        `token recusado: tid=${Boolean(c.tid)} oid=${Boolean(c.oid)} aud=${c.aud === this.config.get('MICROSOFT_CLIENT_ID')} ` +
+        `iss=${String(c.iss)} nonce=${c.nonce === saved.nonce} exp=${String(c.exp)}`;
+      return this.fail(res, 'microsoft-falhou', why, email);
+    }
 
     const result = await this.auth.loginWithMicrosoft(identity, saved.invite);
-    if ('error' in result) return this.fail(res, result.error === 'email-nao-verificado' ? 'microsoft-email-nao-verificado' : result.error);
+    if ('error' in result) {
+      const erro = result.error === 'email-nao-verificado' ? 'microsoft-email-nao-verificado' : result.error;
+      const why = result.error === 'email-nao-verificado' ? `conta ${identity.personal ? 'pessoal' : 'de empresa'}, xms_edov=${String(c.xms_edov)}` : '';
+      return this.fail(res, erro, why, identity.email || email);
+    }
 
     await this.session.start(res, result.user.id, 'microsoft');
     return res.redirect(`${this.config.get('WEB_URL')}/`);

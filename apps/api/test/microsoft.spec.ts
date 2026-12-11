@@ -31,7 +31,7 @@ describe('Login com Microsoft (decisão do dono de 09/12/2026)', () => {
 
   before(async () => {
     api = await startApi({ MICROSOFT_CLIENT_ID: CLIENT_ID, MICROSOFT_CLIENT_SECRET: 'segredo', ADMIN_EMAILS: 'chefe@outlook.com' });
-    api.app.get(MicrosoftClient).exchange = async () => next;
+    api.app.get(MicrosoftClient).exchange = async () => (next ? { claims: next } : { error: 'HTTP 401 invalid_client AADSTS7000215' });
     adminId = (await api.prisma.user.create({ data: { email: 'adm-ms@teste.local', name: 'Adm', handle: 'admms', role: 'admin' } })).id;
   });
 
@@ -80,6 +80,9 @@ describe('Login com Microsoft (decisão do dono de 09/12/2026)', () => {
   test('sem convite: recusado', async () => {
     const where = await roundTrip(client(api.url), claims({ oid: 'oid-2', email: 'estranho@outlook.com' }));
     assert.match(where, /\/login\?erro=sem-convite$/);
+    const log = await api.prisma.loginFailure.findFirst({ where: { email: 'estranho@outlook.com' } });
+    assert.equal(log?.method, 'microsoft');
+    assert.equal(log?.reason, 'sem-convite', 'o erro de login fica registrado');
   });
 
   test('conta de empresa sem o domínio confirmado (xms_edov): recusada, sem criar nem ligar conta', async () => {
@@ -99,7 +102,7 @@ describe('Login com Microsoft (decisão do dono de 09/12/2026)', () => {
     assert.equal(me.body.calendar, 'outlook-empresa');
   });
 
-  test('quem já tem conta pelo e-mail é ligado à Microsoft; senha volta a agenda para o Google', async () => {
+  test('quem já tem conta pelo e-mail é ligado à Microsoft; entrar pelo Google volta a agenda para o Google', async () => {
     const old = await api.prisma.user.create({ data: { email: 'antigo@hotmail.com', name: 'Antigo', handle: 'antigo', lastLoginMethod: 'google' } });
     const c = client(api.url);
     await roundTrip(c, claims({ oid: 'oid-3', email: 'antigo@hotmail.com' }));
@@ -132,6 +135,9 @@ describe('Login com Microsoft (decisão do dono de 09/12/2026)', () => {
     assert.match(await roundTrip(client(api.url), claims({ nonce: 'outro' })), /erro=microsoft-falhou$/);
     assert.match(await roundTrip(client(api.url), claims({ aud: 'outro-app' })), /erro=microsoft-falhou$/);
     assert.match(await roundTrip(client(api.url), null), /erro=microsoft-falhou$/);
+    const log = await api.prisma.loginFailure.findFirst({ where: { detail: { contains: 'AADSTS7000215' } } });
+    assert.ok(log, 'o motivo da Microsoft (código AADSTS) fica registrado, sem a chave');
+    assert.ok(!log.detail.includes('segredo'));
   });
 
   test('microsoftIdentity confere emissor e validade', () => {

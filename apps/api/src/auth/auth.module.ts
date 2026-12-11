@@ -7,12 +7,12 @@ import type { Env } from '../config/env';
 import { AuthController } from './auth.controller';
 import { SessionGuard } from './auth.guard';
 import { AuthService } from './auth.service';
-import { EmailCodeService } from './email-code.service';
 import { RateLimitService } from './rate-limit.service';
 import { GoogleAuthController, GoogleUnavailableController } from './google.controller';
 import { GoogleAuthGuard } from './google-auth.guard';
 import { GoogleStrategy } from './google.strategy';
 import { JwtStrategy } from './jwt.strategy';
+import { LoginLogService } from './login-log.service';
 import { MicrosoftAuthController, MicrosoftClient } from './microsoft';
 import { SessionService } from './session.service';
 
@@ -28,8 +28,8 @@ const googleOn = (env: NodeJS.ProcessEnv) => Boolean(env.GOOGLE_CLIENT_ID && env
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, EmailCodeService, RateLimitService, SessionService, JwtStrategy, { provide: APP_GUARD, useClass: SessionGuard }],
-  exports: [AuthService, SessionService, RateLimitService],
+  providers: [AuthService, LoginLogService, RateLimitService, SessionService, JwtStrategy, { provide: APP_GUARD, useClass: SessionGuard }],
+  exports: [AuthService, LoginLogService, SessionService, RateLimitService],
 })
 export class SessionModule {}
 

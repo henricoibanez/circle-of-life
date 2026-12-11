@@ -26,39 +26,17 @@ O app funciona no celular e no computador. Pensado primeiro para o celular, ele 
 
 Nesta fase de testes, **o acesso é só por convite**. Um administrador digita o seu e-mail e você recebe um convite.
 
-Ao abrir o link do convite, aparece a tela **"Você foi convidado"**, com o e-mail convidado e duas opções:
-
-- **Aceitar convite e entrar com Google** ou **Entrar com Microsoft**: use a conta **do mesmo e-mail** do convite.
-- **Criar conta com e-mail e senha**: para quem prefere não usar o Google.
+Ao abrir o link do convite, aparece a tela **"Você foi convidado"**, com o e-mail convidado e dois botões: **Aceitar convite e entrar com Google** ou **Entrar com Microsoft**. Use a conta **do mesmo e-mail** do convite.
 
 Se o convite já foi usado ou expirou, a tela avisa. Nesse caso, peça um novo a quem te convidou.
 
-### Criar conta com e-mail e senha
-
-1. Na tela de login, toque em **Criar conta**.
-2. Preencha como você quer ser chamado, o e-mail do convite e uma senha (pelo menos 8 caracteres).
-3. Marque **"Li e aceito os termos de uso e a política de privacidade, e tenho 18 anos ou mais"**.
-4. Chega no seu e-mail um **código de 6 números**. Digite o código e toque em **Confirmar e entrar**. Não achou o e-mail? Confira a caixa de spam ou toque em **Reenviar código**.
-
-A conta só é criada depois que o código é confirmado.
-
 ### Entrar
 
-Na aba **Entrar**, use **Entrar com Google**, **Entrar com Microsoft** (Outlook, Hotmail ou conta da empresa) ou o seu e-mail e senha. Algumas contas de empresa não entram pela Microsoft: quando a Microsoft não confirma que o e-mail é mesmo da pessoa, o app avisa e pede outra forma de entrar.
+Na tela de login, use **Entrar com Google** ou **Entrar com Microsoft** (Outlook, Hotmail ou conta da empresa). **Não existe mais entrar com e-mail e senha** (desde 10/12/2026): se você entrava assim, use o Google ou a Microsoft com o **mesmo e-mail** e você cai na sua conta, com tudo o que já fez. Algumas contas de empresa não entram pela Microsoft: quando a Microsoft não confirma que o e-mail é mesmo da pessoa, o app avisa e pede outra forma de entrar.
 
 ### Antes de continuar (termos e privacidade)
 
 Na primeira entrada (por exemplo, com o Google) e sempre que os termos mudarem, aparece a tela **Antes de continuar**, com os links dos **Termos de uso** e da **Política de privacidade**. Marque "Li e aceito… e tenho 18 anos ou mais" e toque em **Continuar**. Quem não quiser aceitar pode tocar em **Sair**. Os dois textos ficam também no Perfil, em Privacidade. Eles abrem numa aba nova; o botão **Voltar**, no topo, leva de volta para onde você estava (ou fecha a aba).
-
-### Esqueci minha senha
-
-1. Toque em **Esqueci minha senha** e digite o seu e-mail.
-2. Toque em **Enviar código**. Chega um código de 6 números.
-3. Digite o código e a senha nova, e toque em **Salvar senha e entrar**.
-
-Isso serve também para quem sempre entrou com o Google e quer passar a ter uma senha.
-
-> Observação: o cadastro com senha e o "Esqueci minha senha" só aparecem quando o envio de e-mails está ligado no app. Sem ele, o acesso é pelo Google.
 
 ### Instalar no celular
 
@@ -333,7 +311,7 @@ No rodapé fica o botão **Excluir** (pede confirmação). Duplicar fica no menu
 
 ### Google Agenda e Outlook
 
-A agenda segue a forma como você entrou da última vez: entrou com a **Microsoft**, o botão é **Adicionar ao calendário do Outlook**; entrou com o Google ou com senha, é a Google Agenda. Nunca aparecem os dois.
+A agenda segue a forma como você entrou da última vez: entrou com a **Microsoft**, o botão é **Adicionar ao calendário do Outlook**; entrou com o Google, é a Google Agenda. Nunca aparecem os dois.
 
 Toda tarefa com previsão de entrega tem o botão **Adicionar à Google Agenda** (no formulário da tarefa e no detalhe). Ele abre a Google Agenda (no celular, o app da agenda) na tela de **novo evento já preenchido** com o nome, o dia e a descrição da tarefa. Ajuste o que quiser (horário, lembrete, convidados) e salve por lá. Não precisa conectar a conta. Se você mudar o prazo depois, o evento **não muda sozinho**: abra de novo e ajuste na agenda.
 
@@ -700,5 +678,5 @@ Não. Os exercícios são só seus. Só vai para o feed o que você publicar, e 
 **Posso usar o app no computador?**
 Sim. É o mesmo app, com a mesma conta. As folhas aparecem como janelas no centro da tela.
 
-**Esqueci a senha ou só entrava com o Google. Como crio uma senha?**
-Na tela de login, toque em **Esqueci minha senha**, receba o código por e-mail e crie a senha nova.
+**Eu entrava com e-mail e senha. Como entro agora?**
+Use **Entrar com Google** ou **Entrar com Microsoft** com o mesmo e-mail da sua conta. Se o seu e-mail não for do Google nem da Microsoft, peça ajuda a um administrador.

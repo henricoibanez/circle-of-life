@@ -50,45 +50,30 @@ Versão de 06/11/2026. Conferida no código da API (`apps/api/src`) e nos testes
   - Exceção 1: e-mails listados na variável `ADMIN_EMAILS` criam conta sem convite e já entram como **admin do app**. Se a conta já existia, ela vira admin no próximo login.
   - Exceção 2: com a variável `SIGNUP_MODE=open`, qualquer pessoa pode criar conta (o padrão é `invite`, só por convite).
   - Sem convite, a pessoa vê: "O Circle of Life está em fase de testes e o acesso é só por convite."
-- **RN-ACESSO-02** — Há três formas de entrar: **conta Google**, **conta Microsoft** (decisão do dono de 09/12/2026) e **e-mail e senha**. O login foi feito para aceitar outras formas no futuro.
-- **RN-ACESSO-03** — Toda rota da API exige login, exceto: login, cadastro, códigos de senha, consulta de convite, health check, a tarefa diária agendada e (só em desenvolvimento) o login de teste.
+- **RN-ACESSO-02** — Há duas formas de entrar: **conta Google** e **conta Microsoft** (decisão do dono de 09/12/2026). O **login com e-mail e senha acabou** em 10/12/2026 (decisão do dono): quem entrava com senha usa o Google ou a Microsoft do **mesmo e-mail** e cai na mesma conta. O resumo das senhas antigas continua guardado no banco, sem uso. O login foi feito para aceitar outras formas no futuro.
+- **RN-ACESSO-03** — Toda rota da API exige login, exceto: login (Google e Microsoft), consulta de convite, health check, a tarefa diária agendada e (só em desenvolvimento) o login de teste.
 - **RN-ACESSO-04** — A sessão fica num cookie que o JavaScript da página não consegue ler e dura **30 dias** por padrão (`SESSION_DAYS`).
 - **RN-ACESSO-05** — O **login de teste** (entrar com um clique como usuário de exemplo) só existe com `NODE_ENV=development`. Em qualquer outro ambiente a rota não existe. Ele só aceita usuários marcados como de teste.
 
 ### Login com Google
 
 - **RN-ACESSO-06** — Conta Google com e-mail **não verificado** é recusada.
-- **RN-ACESSO-07** — Se já existe conta com aquele e-mail (criada com senha), o Google é ligado a essa mesma conta.
+- **RN-ACESSO-07** — Se já existe conta com aquele e-mail (ex.: criada com senha ou pela Microsoft), o Google é ligado a essa mesma conta.
 - **RN-ACESSO-08** — Se a pessoa abriu o link de um convite e entrou com uma conta Google de **outro e-mail**, ela recebe um aviso específico ("convite de outro e-mail") e não entra.
 
 ### Login com Microsoft
 
 - **RN-ACESSO-08a** — Decisão do dono de 09/12/2026. **Entrar com Microsoft** aceita contas pessoais (Outlook, Hotmail, Live) e contas de empresa ou escola, com as **mesmas regras do Google**: convite, `ADMIN_EMAILS`, conta nova começa pela Jornada, conta existente com o mesmo e-mail é ligada, aviso de convite de outro e-mail. Sem `MICROSOFT_CLIENT_ID` e `MICROSOFT_CLIENT_SECRET`, o botão fica desativado com um aviso. Código em `apps/api/src/auth/microsoft.ts`.
 - **RN-ACESSO-08b** — **Segurança do e-mail**: conta pessoal da Microsoft vale como e-mail confirmado. Conta de empresa só vale se a Microsoft garantir que o domínio do e-mail é daquela empresa (declaração `xms_edov`); sem isso, o login é recusado com o aviso "A Microsoft não confirmou que esse e-mail é mesmo seu" e nenhuma conta é criada ou ligada (senão alguém poderia escrever o e-mail de outra pessoa no perfil da empresa e entrar na conta dela).
-- **RN-ACESSO-08c** — A conta guarda **por onde a pessoa entrou da última vez** (Google, Microsoft ou senha). Isso decide a agenda das tarefas (RN-BKL-22).
+- **RN-ACESSO-08c** — A conta guarda **por onde a pessoa entrou da última vez** (Google ou Microsoft; contas antigas podem ter "senha"). Isso decide a agenda das tarefas (RN-BKL-22).
 
-### Cadastro com e-mail e senha
+### Login com e-mail e senha (desligado)
 
-- **RN-ACESSO-09** — O cadastro tem dois passos: (1) nome, e-mail, senha e aceite dos **termos de uso e da política de privacidade**, declarando ter **18 anos ou mais** (`MIN_AGE`); (2) um **código de 6 números** chega por e-mail. A conta só é criada depois que o código é confirmado.
-  - Nome: 2 a 80 caracteres. Senha: **mínimo de 8 caracteres**. Aceitar os termos é obrigatório.
-  - Se já existe conta com o e-mail, o cadastro é recusado e a pessoa é orientada a entrar ou usar "Esqueci minha senha".
-  - O convite é conferido de novo no passo 2.
-- **RN-ACESSO-10** — A senha é guardada só como um resumo (scrypt); nunca a senha em si.
-- **RN-ACESSO-11** — Login com senha errada responde só "E-mail ou senha incorretos", sem dizer se o e-mail existe. Se a conta só entra com o Google, a mensagem explica como criar uma senha.
-- **RN-ACESSO-12** — **Trava contra força bruta:** até **10 tentativas por e-mail a cada 10 minutos**. Um login certo zera o contador.
-- **RN-ACESSO-13** — "Esqueci minha senha" manda um código **só se a conta existir**, sem contar a quem pergunta. O código permite criar uma senha nova (serve também para quem só entrava com o Google). A senha antiga deixa de valer.
-- **RN-ACESSO-14** — Sem servidor de e-mail configurado (`SMTP_HOST`), o cadastro com senha e o "Esqueci minha senha" ficam indisponíveis; o login com Google continua valendo.
+- **RN-ACESSO-09** — Desde 10/12/2026 (decisão do dono) não há cadastro com senha, login com senha nem "Esqueci minha senha": as rotas não existem mais na API e a tela de login mostra só Google e Microsoft, com um aviso para quem entrava com senha. As regras antigas (RN-ACESSO-09 a 14 e os códigos por e-mail) estão no histórico do git.
 
-### Códigos por e-mail
+### Registro de erros de login
 
-| Regra | Valor |
-|---|---|
-| Tamanho do código | 6 números |
-| Validade | 15 minutos |
-| Tentativas erradas permitidas | 5 (depois disso, é preciso pedir outro) |
-| Intervalo mínimo para pedir outro | 1 minuto |
-| Máximo de códigos por e-mail | 10 por dia |
-| Pedir um código novo | cancela o anterior |
+- **RN-ACESSO-14a** — Decisão do dono de 10/12/2026 ("é importante saber"). Toda tentativa de entrar que dá errado (Google ou Microsoft) fica guardada na tabela `login_failures`: forma de login, **motivo** (o mesmo código do aviso da tela, ex.: `sem-convite`, `microsoft-falhou`, `estado-invalido`), um **detalhe técnico** (ex.: o código de erro da Microsoft, `AADSTS…`) e o e-mail, quando se sabe. Aparece também nos registros da Vercel. Nunca guarda senha, código ou chave. As linhas são **apagadas depois de 90 dias** (limpeza de hora em hora e na diária da Vercel). Código: `LoginLogService` em `apps/api/src/auth/login-log.service.ts`.
 
 ### Convites
 
@@ -99,7 +84,7 @@ Versão de 06/11/2026. Conferida no código da API (`apps/api/src`) e nos testes
 - **RN-ACESSO-19** — Se o e-mail do convite não puder ser enviado, o convite é desfeito e o admin vê o erro. Sem e-mail configurado, o convite vale mesmo assim: a pessoa entra com o Google daquele e-mail.
 - **RN-ACESSO-20** — Ao criar a conta, todos os convites pendentes daquele e-mail ficam marcados como aceitos.
 - **RN-ACESSO-21** — Toda conta nova, **inclusive de admin**, começa pela **Jornada**. Quem já usava o app antes da Jornada existir fica fora dela (tudo liberado).
-- **RN-ACESSO-22** — **Aceite dos termos em qualquer login** (LGPD; decisão do dono de 03/12/2026): a conta guarda a **data e a versão** aceitas (`TERMS_VERSION` em `packages/shared/src/legal.ts`). Quem ainda não aceitou a versão atual (conta do Google, conta antiga ou termos que mudaram) vê a tela **"Antes de continuar"** com os links de `/termos` e `/privacidade` e a caixa "Li e aceito… e tenho 18 anos ou mais"; só usa o app depois de aceitar (ou sai). A API recusa aceite de uma versão que não é a atual. O cadastro com senha já grava a versão.
+- **RN-ACESSO-22** — **Aceite dos termos em qualquer login** (LGPD; decisão do dono de 03/12/2026): a conta guarda a **data e a versão** aceitas (`TERMS_VERSION` em `packages/shared/src/legal.ts`). Quem ainda não aceitou a versão atual (conta do Google, conta antiga ou termos que mudaram) vê a tela **"Antes de continuar"** com os links de `/termos` e `/privacidade` e a caixa "Li e aceito… e tenho 18 anos ou mais"; só usa o app depois de aceitar (ou sai). A API recusa aceite de uma versão que não é a atual.
 - **RN-ACESSO-22a** — **Para quem vale** (decisão do dono de 08/12/2026): a tela "Antes de continuar" (RN-ACESSO-22), o consentimento da IA (RN-IA-10, que vale também para Melhorias e problemas, RN-MEL-02b) e os links e o botão de Privacidade no Perfil valem para **todos** (variável `LGPD_PARA=todos`, o padrão). Com `LGPD_PARA=admins`, valem só para administradores (para testar mudanças). O `/me` diz em `features.lgpd` se vale para a pessoa.
 
 ## 3. Perfil, preferências e conta (RN-CONTA)
@@ -261,7 +246,7 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
 
 ### Google Agenda e Outlook
 
-- **RN-BKL-22** — Decisão do dono de 27/11/2026 (como no app antigo): o app **não se conecta** à agenda. Uma tarefa **com prazo** mostra **"Adicionar à Google Agenda"**, que abre a tela de novo evento já preenchida (nome, dia inteiro do prazo, descrição); a pessoa termina e salva lá. **Conforme o último login** (decisão do dono de 09/12/2026, nunca as duas): quem entrou com a **Microsoft** vê **"Adicionar ao calendário do Outlook"** (conta pessoal abre o outlook.live.com; conta de empresa, o outlook.office.com); quem entrou com Google ou senha vê a Google Agenda. Código: `calendarUrl` em `apps/web/src/lib/calendar.ts`; o `/me` diz qual (`calendar`).
+- **RN-BKL-22** — Decisão do dono de 27/11/2026 (como no app antigo): o app **não se conecta** à agenda. Uma tarefa **com prazo** mostra **"Adicionar à Google Agenda"**, que abre a tela de novo evento já preenchida (nome, dia inteiro do prazo, descrição); a pessoa termina e salva lá. **Conforme o último login** (decisão do dono de 09/12/2026, nunca as duas): quem entrou com a **Microsoft** vê **"Adicionar ao calendário do Outlook"** (conta pessoal abre o outlook.live.com; conta de empresa, o outlook.office.com); quem entrou com Google (ou, antes, com senha) vê a Google Agenda. Código: `calendarUrl` em `apps/web/src/lib/calendar.ts`; o `/me` diz qual (`calendar`).
 - **RN-BKL-23** — O app não guarda nem acompanha o evento: mudar o prazo ou excluir a tarefa **não** mexe na agenda.
 - **RN-BKL-23a** — Ao fechar o detalhe de uma tarefa cujo prazo foi posto ou mudado, o app pergunta **sempre** "Colocar na Google Agenda?" (ou "Colocar no calendário do Outlook?") (**Abrir a agenda** ou **Agora não**).
 

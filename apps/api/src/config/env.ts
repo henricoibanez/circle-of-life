@@ -61,8 +61,9 @@ export const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional().default(''),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
   /** Credenciais do login com Microsoft (Microsoft Entra). Sem elas, o botão da Microsoft fica desativado. */
-  MICROSOFT_CLIENT_ID: z.string().optional().default(''),
-  MICROSOFT_CLIENT_SECRET: z.string().optional().default(''),
+  // trim: espaço ou quebra de linha colados junto com o valor fazem a Microsoft recusar.
+  MICROSOFT_CLIENT_ID: z.string().trim().optional().default(''),
+  MICROSOFT_CLIENT_SECRET: z.string().trim().optional().default(''),
 
   // ---------- Notificações ----------
   /** Chaves do Web Push (notificações no celular). Sem elas, só o sino do app funciona. Gere com: pnpm push:keys */

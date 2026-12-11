@@ -6,6 +6,7 @@ import type { Env } from '../config/env';
 import { AuthService } from './auth.service';
 import { GoogleAuthGuard, type OAuthRequest } from './google-auth.guard';
 import type { GoogleIdentity } from './google.strategy';
+import { LoginLogService } from './login-log.service';
 import { SessionService } from './session.service';
 
 /** Rotas do login com Google (ativas só quando há credenciais configuradas). */
@@ -15,6 +16,7 @@ export class GoogleAuthController {
     private readonly config: ConfigService<Env, true>,
     private readonly auth: AuthService,
     private readonly session: SessionService,
+    private readonly loginLog: LoginLogService,
   ) {}
 
   /** Vai para a tela de escolha de conta do Google. Aceita ?invite=código. */
@@ -31,10 +33,19 @@ export class GoogleAuthController {
   @UseGuards(GoogleAuthGuard)
   async callback(@Req() req: OAuthRequest, @Res() res: Response) {
     const web = this.config.get('WEB_URL');
-    if (req.authError || !req.user) return res.redirect(`${web}/login?erro=${req.authError ?? 'google-falhou'}`);
+    if (req.authError || !req.user) {
+      const reason = req.authError ?? 'google-falhou';
+      // O Google devolve ?error=... quando a pessoa cancela ou recusa.
+      await this.loginLog.record('google', reason, String(req.query.error ?? ''));
+      return res.redirect(`${web}/login?erro=${reason}`);
+    }
 
-    const result = await this.auth.loginWithGoogle(req.user as GoogleIdentity, req.oauthState?.invite);
-    if ('error' in result) return res.redirect(`${web}/login?erro=${result.error}`);
+    const google = req.user as GoogleIdentity;
+    const result = await this.auth.loginWithGoogle(google, req.oauthState?.invite);
+    if ('error' in result) {
+      await this.loginLog.record('google', result.error, '', google.email);
+      return res.redirect(`${web}/login?erro=${result.error}`);
+    }
 
     await this.session.start(res, result.user.id, 'google');
     return res.redirect(`${web}/`);

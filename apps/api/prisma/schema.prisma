@@ -1371,3 +1371,23 @@ model FeedbackSupport {
   @@index([userId])
   @@map("feedback_supports")
 }
+
+// ---------- Erros de login ----------
+
+/// Toda tentativa de entrar que deu errado (Google, Microsoft ou senha), para saber o motivo
+/// (decisão do dono de 10/12/2026). Guardado por 90 dias e apagado sozinho. Nunca guarda senha ou chave.
+model LoginFailure {
+  id        String       @id @default(cuid())
+  createdAt DateTime     @default(now())
+  /// Por onde a pessoa tentou entrar.
+  method    LoginMethod
+  /// Código do motivo (ex.: sem-convite, senha-incorreta, microsoft-troca-recusada).
+  reason    String
+  /// Detalhe técnico para investigar (ex.: código de erro da Microsoft). Sem segredos.
+  detail    String       @default("")
+  /// E-mail usado, quando se sabe.
+  email     String?
+
+  @@index([createdAt])
+  @@map("login_failures")
+}

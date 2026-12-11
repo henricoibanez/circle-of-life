@@ -22,9 +22,10 @@ const SECTIONS: LegalSection[] = [
     'Quais dados guardamos',
     [
       [
-        'Sua conta: nome, e-mail, foto (se você colocar), @ID, bio e fuso horário. A senha nunca é guardada: guardamos só um resumo embaralhado dela, que não dá para desfazer.',
+        'Sua conta: nome, e-mail, foto (se você colocar), @ID, bio e fuso horário. Você entra com o Google ou a Microsoft: não guardamos a senha dessas contas.',
         'O que você cria no app: exercícios de reflexão, planejamento (iniciativas, épicos, tarefas e sprints), análises, publicações (posts, stories, comentários e curtidas), grupos, trilhas e pedidos de melhoria.',
         'Como você usa o app: os dias em que abriu o app (para a ofensiva), XP, círculos, notificações e, se você ligar as notificações no celular, um endereço do aparelho para mandá-las.',
+        'Tentativas de entrar que deram errado: a forma de login, o motivo e o e-mail usado, para entender e corrigir problemas de acesso.',
         'Em "Melhorias e problemas": a tela em que você estava, o tipo de aparelho, o navegador e a versão do app, para entender o problema.',
       ],
       'Parte do que você registra nos exercícios de reflexão pode ser considerada dado sensível pela LGPD. Esses dados recebem proteção reforçada e só você tem acesso a eles.',
@@ -34,7 +35,7 @@ const SECTIONS: LegalSection[] = [
     'Para que usamos',
     [
       [
-        'Para o app funcionar: guardar o que você cria, mostrar o seu quadro, contar XP e círculos, mandar avisos e e-mails de código.',
+        'Para o app funcionar: guardar o que você cria, mostrar o seu quadro, contar XP e círculos, mandar avisos e e-mails de convite.',
         'Com o seu consentimento: mandar os seus dados para a inteligência artificial no "Me analise" e mandar notificações no celular. Você pode retirar quando quiser.',
         'Para proteger você e o app: evitar abusos, tentativas de invasão e contas falsas.',
         'Para melhorar o app: entender pedidos de melhoria e problemas.',
@@ -61,6 +62,7 @@ const SECTIONS: LegalSection[] = [
         'Vercel: hospeda o site e o servidor do app (o servidor fica em São Paulo).',
         'Supabase: guarda o banco de dados e os arquivos (fotos, vídeos, anexos), em São Paulo.',
         'Google: login com Google e envio dos e-mails do app.',
+        'Microsoft: login com Microsoft.',
         'Serviços de notificação dos navegadores (Google, Apple, Mozilla, Microsoft): entregam os avisos no celular. O conteúdo vai cifrado: eles não conseguem ler.',
         'Agents for Life (Eduzz): a inteligência artificial do "Me analise" e da entrevista de "Melhorias e problemas". Só recebe dados no "Me analise" depois do seu "Concordo", e o seu nome, e-mails, telefones, CPFs e links são trocados por marcadores antes do envio. A Eduzz se compromete a tratar esses dados com segurança.',
       ],
@@ -79,7 +81,7 @@ const SECTIONS: LegalSection[] = [
     [
       [
         'Enquanto a sua conta existir.',
-        'Stories somem em 24 horas; notificações, em 90 dias; códigos por e-mail valem 15 minutos.',
+        'Stories somem em 24 horas; notificações e tentativas de login que deram errado, em 90 dias.',
         'Ao excluir a conta (Perfil → Excluir minha conta), apagamos a conta e tudo o que você criou, inclusive fotos e vídeos. As cópias de segurança do banco são apagadas em até 30 dias.',
       ],
     ],
@@ -87,7 +89,7 @@ const SECTIONS: LegalSection[] = [
   [
     'Cookies',
     [
-      'Usamos só cookies necessários: um para manter você logado, um para proteger o login com Google e um para lembrar o tema de cores. Não usamos cookies de rastreamento nem de propaganda.',
+      'Usamos só cookies necessários: um para manter você logado, um para proteger o login com Google ou Microsoft e um para lembrar o tema de cores. Não usamos cookies de rastreamento nem de propaganda.',
     ],
   ],
   [

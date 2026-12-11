@@ -20,8 +20,7 @@ const SECTIONS: LegalSection[] = [
     'Sua conta',
     [
       `O app é para pessoas com ${MIN_AGE} anos ou mais. Ao aceitar estes termos, você declara ter essa idade.`,
-      'Nesta fase, só entra quem recebeu um convite. Você é responsável por manter a sua senha em segredo e pelo que for feito com a sua conta.',
-      'Use um e-mail que seja seu: é por ele que mandamos o código de confirmação e o código para criar uma senha nova.',
+      'Nesta fase, só entra quem recebeu um convite. Você entra com a sua conta Google ou Microsoft e é responsável por mantê-la protegida e pelo que for feito com a sua conta.',
     ],
   ],
   [
