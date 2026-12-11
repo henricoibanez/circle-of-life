@@ -26,14 +26,15 @@ export function Providers({ children }: { children: ReactNode }) {
 }
 
 /**
- * Freio contra salvar as fotos: bloqueia o botão direito (computador) e o arrastar
+ * Freio contra salvar as fotos e os vídeos: bloqueia o botão direito e o segurar (que abre "Salvar") e o arrastar
  * (inclusive no Firefox, que ignora o -webkit-user-drag do CSS) em qualquer imagem.
  * Não impede print de tela nem abrir o endereço direto da imagem — é um freio, não cadeado.
  */
 function ImageGuard() {
   useEffect(() => {
     const block = (e: Event) => {
-      if (e.target instanceof HTMLImageElement) e.preventDefault();
+      // Fotos e vídeos (e o que estiver dentro de um vídeo, como os controles).
+      if (e.target instanceof Element && e.target.closest('img, video')) e.preventDefault();
     };
     document.addEventListener('contextmenu', block);
     document.addEventListener('dragstart', block);

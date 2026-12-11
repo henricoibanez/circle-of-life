@@ -15,7 +15,8 @@ import { useToast } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
 import { mix } from '@/lib/color';
-import { useFriends, useGroups, useSocialActions } from '@/lib/social';
+import { useFriends, useGroups, useSocialActions, useSuggestions } from '@/lib/social';
+import { PeopleSuggestions } from '@/components/feed/suggestions';
 
 type Tab = 'grupos' | 'amigos';
 
@@ -218,6 +219,8 @@ function PersonRow({ p, children }: { p: PersonDto; children: React.ReactNode })
 
 function AmigosTab() {
   const { data } = useFriends();
+  // Pessoas que você talvez conheça (o aviso "Você conhece…?" do sino traz para cá).
+  const { data: sug } = useSuggestions();
   const actions = useSocialActions();
   const toast = useToast();
   const { openSheet } = useSheets();
@@ -264,6 +267,7 @@ function AmigosTab() {
           </Card>
         </section>
       )}
+      {sug && <PeopleSuggestions people={sug.people} />}
       <section>
         <h2 className="mb-2 font-semibold">Meus amigos</h2>
         <Card className="divide-y divide-line">

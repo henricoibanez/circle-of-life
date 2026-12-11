@@ -14,10 +14,10 @@ describe('Feed', () => {
 
   before(async () => {
     api = await startApi({ NODE_ENV: 'development' });
-    ana = await loginAs(api, 'ana');
-    bia = await loginAs(api, 'bia');
-    caio = await loginAs(api, 'caio');
-    duda = await loginAs(api, 'duda');
+    ana = await loginAs(api, 'ana', { gems: 10_000 });
+    bia = await loginAs(api, 'bia', { gems: 10_000 });
+    caio = await loginAs(api, 'caio', { gems: 10_000 });
+    duda = await loginAs(api, 'duda', { gems: 10_000 });
     // ana e bia são amigas; caio não é amigo de ninguém
     await ana.c.request('POST', '/friends/requests', { who: 'bia' });
     await bia.c.request('POST', '/friends/requests', { who: 'ana' });

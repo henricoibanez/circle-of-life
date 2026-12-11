@@ -108,10 +108,11 @@ export async function mailpitBody(id: string) {
 export async function loginAs(
   api: Awaited<ReturnType<typeof startApi>>,
   handle: string,
-  extra: { role?: 'admin' | 'member'; sprint?: 'iniciada' | 'planejamento' } = {},
+  /** `gems`: saldo inicial de círculos (ex.: para posts sem conquista, que custam círculos). */
+  extra: { role?: 'admin' | 'member'; sprint?: 'iniciada' | 'planejamento'; gems?: number } = {},
 ) {
   const user = await api.prisma.user.create({
-    data: { email: `${handle}@teste.local`, name: handle, handle, isTestUser: true, role: extra.role ?? 'member' },
+    data: { email: `${handle}@teste.local`, name: handle, handle, isTestUser: true, role: extra.role ?? 'member', gems: extra.gems ?? 0 },
   });
   if (extra.sprint !== 'planejamento') {
     const startAt = new Date();

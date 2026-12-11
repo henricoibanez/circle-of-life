@@ -38,8 +38,13 @@ export default function JornadaPage() {
   const router = useRouter();
   const toast = useToast();
   const { data: me } = useMe();
-  const { data: j } = useJourney();
+  const { data: jornada } = useJourney();
   const { openSheet } = useSheets();
+  // "Refazer a jornada" (Perfil): quem já saiu da Jornada revê o caminho com tudo concluído,
+  // sem apagar nada e sem ganhar ou pagar nada.
+  const replayParam = useReplayParam();
+  const replay = Boolean(replayParam && me && !journeyActive(me));
+  const j = jornada && replay ? { ...jornada, active: false, phases: jornada.phases.map(p => ({ ...p, done: true })) } : jornada;
   const finish = useFinishJourney();
   const unlock = useUnlockWithConfirm();
   const highlight = useCongrats(j);
@@ -47,10 +52,10 @@ export default function JornadaPage() {
 
   // Quem não está na Jornada (ou já liberou tudo) vai para o Feed.
   useEffect(() => {
-    if (me && !journeyActive(me)) router.replace('/feed');
-  }, [me, router]);
+    if (me && !journeyActive(me) && replayParam === false) router.replace('/feed');
+  }, [me, router, replayParam]);
 
-  if (!j) return <Top />;
+  if (!j) return <Top replay={replay} />;
 
   const doneCount = j.phases.filter(p => p.done).length;
   const first = me?.name.split(' ')[0] ?? '';
@@ -60,14 +65,18 @@ export default function JornadaPage() {
 
   return (
     <>
-      <Top />
+      <Top replay={replay} />
       <div className="px-4 pb-10">
         <section className="relative overflow-hidden rounded-3xl shadow-soft">
           <Art v="sun" c="#5e873c" className="absolute inset-0 h-full w-full" />
           <div className="relative bg-gradient-to-t from-black/50 via-black/15 to-transparent p-5 pt-14 text-white">
             <p className="text-sm font-medium opacity-90">{first ? `Olá, ${first}` : ' '}</p>
-            <h1 className="mt-0.5 text-[1.375rem] font-bold leading-tight">Bem-vindo à sua jornada.</h1>
-            <p className="mt-1 text-sm opacity-90">Siga o passo a passo para conhecer o método e aproveitar tudo o que o app tem.</p>
+            <h1 className="mt-0.5 text-[1.375rem] font-bold leading-tight">{replay ? 'Reveja a sua jornada.' : 'Bem-vindo à sua jornada.'}</h1>
+            <p className="mt-1 text-sm opacity-90">
+              {replay
+                ? 'Você já concluiu tudo. Percorra o caminho de novo quando quiser: nada é apagado e nada é cobrado.'
+                : 'Siga o passo a passo para conhecer o método e aproveitar tudo o que o app tem.'}
+            </p>
             <div className="mt-3 flex items-center gap-3">
               <div className="flex-1">
                 <Bar pct={doneCount / j.phases.length} color="#ffffff" track="bg-white/30" />
@@ -95,7 +104,7 @@ export default function JornadaPage() {
                   side={i % 2 ? 'right' : 'left'}
                   highlight={highlight === i + 1}
                   detail={detailOf(p.id, j)}
-                  actions={actionsOf(p.id, p.href, state, j, {
+                  actions={replay ? replayActions(p.id, p.href) : actionsOf(p.id, p.href, state, j, {
                     starter: () => openSheet(close => <TrilhaSheet id={STARTER_TRILHA_ID} onClose={close} />),
                     guide: (id, href) => openSheet(close => <PhaseGuideSheet phase={id} href={href} onClose={close} />),
                     conclude,
@@ -113,9 +122,14 @@ export default function JornadaPage() {
   );
 }
 
-function Top() {
+function Top({ replay = false }: { replay?: boolean }) {
   return (
     <header className="sticky z-20 flex items-center gap-2.5 bg-bg/90 px-4 pb-2 pt-3 backdrop-blur-md" style={{ top: 'env(safe-area-inset-top, 0px)' }}>
+      {replay && (
+        <Link href="/perfil" aria-label="Voltar" className="-ml-1 grid h-9 w-9 place-items-center rounded-full hover:bg-sunk">
+          <Icon n="arrowL" className="h-5 w-5" />
+        </Link>
+      )}
       <Logo className="h-10 w-10" />
       <p className="flex-1 text-[1.375rem] font-bold tracking-tight">Sua jornada</p>
       <Bell />
@@ -174,12 +188,27 @@ function actionsOf(
   if (id === 'backlog')
     return state === 'current'
       ? [
-          { label: 'Ir para o backlog', onClick: () => fx.guide(id, '/backlog?aba=tarefas'), primary: true },
-          { label: 'Minha primeira trilha', onClick: fx.starter },
+          { label: 'Baixar minha 1ª trilha', onClick: fx.starter, primary: true },
+          { label: 'Ir para o backlog', onClick: () => fx.guide(id, '/backlog?aba=tarefas') },
         ]
       : [{ label: 'Ver o backlog', href: '/backlog' }];
   // Na etapa atual, antes de ir, abre a orientação do exercício.
   if (state === 'current') return [{ label: 'Começar', onClick: () => fx.guide(id, href), primary: true }];
+  return [{ label: 'Rever', href }];
+}
+
+/** `?rever=1` no endereço (lido do navegador, como na tela da sprint; null até montar). */
+function useReplayParam() {
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => setOn(new URLSearchParams(window.location.search).get('rever') === '1'), []);
+  return on;
+}
+
+/** Botões do "Refazer a jornada": cada etapa leva de novo à sua tela; a última não tem prêmio nem cobrança. */
+function replayActions(id: JourneyPhase, href: string): Action[] {
+  if (id === 'concluir') return [];
+  if (id === 'backlog') return [{ label: 'Ver o backlog', href: '/backlog' }];
+  if (id === 'sprint') return [{ label: 'Ver a sprint', href: '/sprint' }];
   return [{ label: 'Rever', href }];
 }
 

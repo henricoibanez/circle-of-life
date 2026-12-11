@@ -40,6 +40,13 @@ export const SOCIAL_WAIT_DAYS = 7;
 /** …ou na hora, gastando estas gemas. */
 export const SOCIAL_UNLOCK_PRICE = 500;
 
+/**
+ * Post sem conquista (decisão do dono de 10/12/2026): compartilhar o que concluiu (tarefa, épico,
+ * iniciativa, sprint, sonho) é grátis; um post avulso custa estes círculos. O intuito do feed é
+ * mostrar o que a pessoa concluiu; o post avulso é para uma dica, por exemplo.
+ */
+export const FREE_POST_PRICE = 150;
+
 export type XpReason = keyof typeof XP;
 
 /**

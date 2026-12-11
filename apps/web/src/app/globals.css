@@ -162,7 +162,8 @@
    * fica no ImageGuard (components/providers.tsx). Não é cadeado: print de tela ou
    * abrir o endereço direto da imagem ainda é possível.
    */
-  img {
+  img,
+  video {
     -webkit-touch-callout: none;
     -webkit-user-drag: none;
     -webkit-user-select: none;

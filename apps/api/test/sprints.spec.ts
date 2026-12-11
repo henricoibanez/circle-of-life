@@ -51,7 +51,9 @@ describe('Sprints manuais', () => {
     assert.equal(r.body.sprint.name, 'Sprint da saúde');
     assert.equal(r.body.sprint.description, 'Voltar a correr');
     assert.ok(r.body.sprint.startAt);
-    assert.equal(dias(r.body.sprint.startAt, r.body.sprint.plannedEnd), 7);
+    // Termina no mesmo dia da semana: 1 semana iniciada numa quarta vai até a quarta seguinte.
+    assert.equal(dias(r.body.sprint.startAt, r.body.sprint.plannedEnd), 8);
+    assert.equal(new Date(r.body.sprint.plannedEnd).getUTCDay(), new Date(r.body.sprint.startAt).getUTCDay());
     assert.equal((await me.c.request('POST', '/sprints/current/start', {})).status, 400, 'não inicia duas vezes');
 
     const notes = (await me.c.request('GET', '/notifications')).body as { type: string; title: string }[];

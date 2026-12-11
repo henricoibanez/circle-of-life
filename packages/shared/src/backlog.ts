@@ -17,9 +17,9 @@ export const SPRINT_DAYS = 14;
 
 /** Opções de duração da sprint, escolhidas na tela da sprint. 0 = indeterminada (sem prazo). */
 export const SPRINT_LENGTHS = [
-  { days: 7, label: 'Semanal', hint: '7 dias' },
-  { days: 14, label: 'Quinzenal', hint: '14 dias' },
-  { days: 30, label: 'Mensal', hint: '30 dias' },
+  { days: 7, label: 'Semanal', hint: 'até o mesmo dia da próxima semana' },
+  { days: 14, label: 'Quinzenal', hint: 'até o mesmo dia daqui a 2 semanas' },
+  { days: 30, label: 'Mensal', hint: 'até daqui a 30 dias' },
   { days: 0, label: 'Indeterminada', hint: 'sem prazo; você encerra quando quiser' },
 ] as const;
 

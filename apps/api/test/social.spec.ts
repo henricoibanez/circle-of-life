@@ -13,9 +13,9 @@ describe('Amigos e grupos', () => {
 
   before(async () => {
     api = await startApi({ NODE_ENV: 'development' });
-    ana = await loginAs(api, 'ana');
-    bia = await loginAs(api, 'bia');
-    caio = await loginAs(api, 'caio');
+    ana = await loginAs(api, 'ana', { gems: 10_000 });
+    bia = await loginAs(api, 'bia', { gems: 10_000 });
+    caio = await loginAs(api, 'caio', { gems: 10_000 });
     adm = await loginAs(api, 'adm', { role: 'admin' });
   });
   after(async () => {
@@ -122,9 +122,9 @@ describe('Amigos e grupos', () => {
   });
 
   test('dono do grupo: só ele exclui; se sair ou excluir a conta, o membro mais antigo herda', async () => {
-    const dono = await loginAs(api, 'dono_g');
-    const velho = await loginAs(api, 'velho_g');
-    const novo = await loginAs(api, 'novo_g');
+    const dono = await loginAs(api, 'dono_g', { gems: 10_000 });
+    const velho = await loginAs(api, 'velho_g', { gems: 10_000 });
+    const novo = await loginAs(api, 'novo_g', { gems: 10_000 });
     const g = (await dono.c.request('POST', '/groups', { name: 'Coroa', description: '', area: 'lazer' })).body;
     await velho.c.request('POST', `/groups/${g.id}/join`);
     await novo.c.request('POST', `/groups/${g.id}/join`);
@@ -148,15 +148,15 @@ describe('Amigos e grupos', () => {
   });
 
   test('dono que exclui a conta sozinho no grupo: o grupo some', async () => {
-    const solo = await loginAs(api, 'solo_g');
+    const solo = await loginAs(api, 'solo_g', { gems: 10_000 });
     const g = (await solo.c.request('POST', '/groups', { name: 'Sozinho', description: '', area: 'lazer' })).body;
     assert.equal((await solo.c.request('DELETE', '/me', { confirm: 'DELETAR' })).status, 204);
     assert.equal(await api.prisma.group.count({ where: { id: g.id } }), 0);
   });
 
   test('bloquear: desfaz amizade, some do feed e da busca, impede pedido; desbloquear volta', async () => {
-    const x = await loginAs(api, 'blkx');
-    const y = await loginAs(api, 'blky');
+    const x = await loginAs(api, 'blkx', { gems: 10_000 });
+    const y = await loginAs(api, 'blky', { gems: 10_000 });
     // Viram amigos.
     await x.c.request('POST', '/friends/requests', { who: 'blky' });
     await y.c.request('POST', '/friends/requests', { who: 'blkx' });
@@ -236,7 +236,7 @@ describe('Amigos e grupos', () => {
     await ana.c.request('POST', `/groups/${g.id}/members/${caio.user.id}/ban`);
     assert.equal((await caio.c.request('GET', `/groups/${g.id}`)).status, 200);
     assert.equal((await bia.c.request('GET', `/groups/${g.id}`)).body.bans.length, 1, 'gestor vê');
-    const asMember = await loginAs(api, 'ana2');
+    const asMember = await loginAs(api, 'ana2', { gems: 10_000 });
     await asMember.c.request('POST', `/groups/${g.id}/join`);
     assert.equal((await asMember.c.request('GET', `/groups/${g.id}`)).body.bans.length, 0, 'membro comum não vê');
   });

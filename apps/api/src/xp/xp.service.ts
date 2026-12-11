@@ -6,7 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 type Tx = Prisma.TransactionClient;
 // trilha_compra e rede_social ficaram no extrato só pelos gastos antigos de XP (antes das gemas).
 type EarnReason = Exclude<XpReason, 'trilha_compra' | 'rede_social'>;
-type GemSpendReason = 'trilha_compra' | 'rede_social';
+type GemSpendReason = 'trilha_compra' | 'rede_social' | 'post_avulso';
 type GemEarnReason = Exclude<GemReason, GemSpendReason>;
 
 /** "AAAA-MM-DD" no fuso da pessoa (para as regras "primeiro do dia"). */

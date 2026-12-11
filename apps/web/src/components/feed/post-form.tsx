@@ -1,7 +1,9 @@
 'use client';
 
-import { AREAS, type AreaId, MAX_POST_IMAGES, MAX_POST_VIDEOS, MEDIA_RULES, type MediaDto, type PostDraft, type PostDto, type VideoClip, type Visibility } from '@circle/shared';
+import { AREAS, type AreaId, FREE_POST_PRICE, MAX_POST_IMAGES, MAX_POST_VIDEOS, MEDIA_RULES, type MediaDto, type PostDraft, type PostDto, type VideoClip, type Visibility } from '@circle/shared';
 import { useEffect, useRef, useState } from 'react';
+import { Gems } from '@/components/coin';
+import { ConfirmSheet } from '@/components/confirm';
 import { Icon } from '@/components/icon';
 import { Avatar, Field, ImageHint, inputCls } from '@/components/primitives';
 import { Sheet, useSheets } from '@/components/sheet';
@@ -29,6 +31,9 @@ export function PostForm({ draft, groupId, post, onClose }: { draft?: PostDraft;
   const { data: groups } = useGroups();
   const actions = useFeedActions();
   const toast = useToast();
+  const { openSheet } = useSheets();
+  // Post que não vem de uma conquista custa círculos (decisão do dono de 10/12/2026; a API confere).
+  const paid = !post && !draft?.refId;
   const [f, setF] = useState({
     title: post?.title ?? draft?.title ?? '',
     text: post?.text ?? draft?.text ?? '',
@@ -118,6 +123,25 @@ export function PostForm({ draft, groupId, post, onClose }: { draft?: PostDraft;
   const lock = (cls: string) =>
     locked ? { inert: true, 'aria-disabled': true, className: `${cls} pointer-events-none select-none opacity-40 transition` } : { className: `${cls} transition` };
 
+  /** Post pago: confirma o gasto antes (e avisa se faltar saldo). */
+  const askPublish = () => {
+    if (!paid) return void publish();
+    if ((me?.xp.gems ?? 0) < FREE_POST_PRICE)
+      return toast(`Um post sem vínculo custa ${FREE_POST_PRICE} círculos e você ainda não tem o suficiente. Compartilhar uma conquista é sempre grátis.`);
+    openSheet(close => (
+      <ConfirmSheet
+        title="Publicar post sem vínculo?"
+        confirm={<>Publicar por <Gems n={FREE_POST_PRICE} bare /></>}
+        onConfirm={() => publish()}
+        onClose={close}
+      >
+        <p className="text-[0.9375rem] leading-relaxed text-ink/85">
+          Este post vai custar <Gems n={FREE_POST_PRICE} />. Você tem <Gems n={me?.xp.gems ?? 0} />.
+        </p>
+      </ConfirmSheet>
+    ));
+  };
+
   const publish = async () => {
     setBusy(true);
     try {
@@ -166,8 +190,8 @@ export function PostForm({ draft, groupId, post, onClose }: { draft?: PostDraft;
           <Button variant="line" className="flex-1" onClick={onClose}>
             Cancelar
           </Button>
-          <Button className="flex-1" disabled={busy || locked || uploading > 0 || Boolean(video && !video.id) || (!f.text.trim() && !f.title.trim())} onClick={publish}>
-            {post ? 'Salvar' : 'Publicar'}
+          <Button className="flex-1" disabled={busy || locked || uploading > 0 || Boolean(video && !video.id) || (!f.text.trim() && !f.title.trim())} onClick={askPublish}>
+            {post ? 'Salvar' : paid ? <>Publicar · <Gems n={FREE_POST_PRICE} bare /></> : 'Publicar'}
           </Button>
         </>
       }
@@ -177,6 +201,17 @@ export function PostForm({ draft, groupId, post, onClose }: { draft?: PostDraft;
           <Avatar name={me?.name} photo={me?.photoUrl} />
           <p className="font-semibold">{me?.name}</p>
         </div>
+        {paid && (
+          <div className="rounded-2xl border border-primary/30 bg-primary/5 p-3 text-[0.8125rem] leading-snug text-ink/85">
+            <p className="font-semibold text-ink">
+              Post sem vínculo: <Gems n={FREE_POST_PRICE} />
+            </p>
+            <p className="mt-1">
+              O feed é o lugar das suas conquistas. Compartilhar uma tarefa pronta, um épico, uma iniciativa, uma sprint ou um sonho realizado é
+              grátis. Guarde o post sem vínculo para uma dica ou algo que valha a pena dividir.
+            </p>
+          </div>
+        )}
         <div {...lock('space-y-4')}>
         <Field label="Conquista (opcional)">
           <input className={inputCls} maxLength={120} value={f.title} onChange={e => setF({ ...f, title: e.target.value })} placeholder="Ex.: Sprint 12 concluída" />

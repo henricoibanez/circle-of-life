@@ -41,6 +41,14 @@ export const TIP_REPEAT_DAYS = 14;
 export const COMEBACK_DAYS = [3, 7] as const;
 /** Grupo sugerido: no máximo um a cada tantos dias. */
 export const GROUP_TIP_DAYS = 30;
+/**
+ * Ofensiva em risco (decisão do dono de 10/12/2026): a partir desta hora, quem abriu o app ontem,
+ * ainda não abriu hoje e vem de pelo menos STREAK_RISK_MIN dias seguidos recebe um lembrete.
+ */
+export const STREAK_RISK_HOUR = 19;
+export const STREAK_RISK_MIN = 2;
+/** Pessoa sugerida para adicionar (amigos ou grupos em comum): no máximo uma a cada tantos dias. */
+export const PERSON_TIP_DAYS = 7;
 /** Jornada parada: avisos depois de tantos dias sem avançar (um em cada marco). */
 export const JOURNEY_STALL_DAYS = [2, 5, 10] as const;
 /** "Lembra disso?": conquistas de pelo menos tantos dias; no máximo uma lembrança a cada 7 dias. */
@@ -142,6 +150,8 @@ export const NOTIFICATION_TYPE_CATEGORY: Record<string, NotificationCategory> = 
   area_parada: 'dicas',
   volte_ao_app: 'dicas',
   grupo_sugerido: 'dicas',
+  pessoa_sugerida: 'dicas',
+  ofensiva_risco: 'alertas',
   algo_bom: 'dicas',
   lembranca: 'lembrancas',
   novidade: 'novidades',

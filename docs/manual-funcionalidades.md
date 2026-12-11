@@ -47,7 +47,7 @@ O Circle of Life pode ser "instalado" na tela inicial do celular, como um app co
 
 ### Notificações no celular
 
-Em **Meu Perfil**, ligue **Notificações no celular** para receber avisos de tarefas atrasadas, curtidas, comentários e outros, mesmo com o app fechado. No iPhone, adicione o app à tela inicial antes de ligar.
+Ainda não estão disponíveis: por enquanto, os avisos chegam pelo **sino** dentro do app.
 
 ### Avisos: quantos, quando e quais
 
@@ -59,7 +59,7 @@ Logo abaixo, no cartão **Avisos**, você decide:
 
 O app nunca manda o mesmo lembrete duas vezes. Tarefas atrasadas chegam num **resumo por dia**, a partir das 8h, e não num aviso por tarefa. Durante a Jornada, o único lembrete é o da própria Jornada: se você ficar 2, 5 ou 10 dias sem avançar, o app lembra qual é o próximo passo.
 
-**Convite no Board.** Depois da Jornada, se o seu celular ainda não recebe notificações, aparece no topo do Board o cartão "Quer um lembrete da sua vida?". Toque em **Ligar** ou em **Agora não** (ele volta em 60 dias).
+**Não perca a ofensiva.** Se você vem abrindo o app há pelo menos 2 dias seguidos e ainda não abriu hoje, a partir das 19h chega o lembrete "Não perca a sua ofensiva de N dias".
 
 ### Dicas
 
@@ -68,6 +68,7 @@ Para você não esquecer de priorizar a sua vida, o app manda no máximo **uma d
 - **Volte ao app**: depois de 3 e de 7 dias sem abrir o app.
 - **Área parada**: uma área da vida sem nenhuma tarefa criada ou concluída há 30 dias. Tocar abre o backlog já filtrado por ela.
 - **Um grupo para você**: um grupo público ligado às áreas em que você mais trabalha (no máximo um por mês).
+- **Você conhece…?**: uma pessoa com amigos ou grupos em comum com você, para adicionar (no máximo uma por semana, nunca a mesma duas vezes). Tocar abre a aba Amigos, com as sugestões.
 - **Aconteceu algo bom?**: se você não posta há 14 dias, um convite para compartilhar algo bom que não estava planejado. Tocar abre o novo post.
 
 ### Lembra disso?
@@ -117,7 +118,7 @@ As etapas abrem uma de cada vez: cada uma só fica disponível quando a anterior
 
 - Na etapa atual, toque em **Começar**. Abre uma janela que explica o exercício e diz exatamente o que falta para concluir ("Para concluir esta etapa"). Toque em **Começar** de novo para ir ao exercício, ou **Agora não** para voltar.
 - Dentro de cada etapa, a Jornada mostra o seu progresso: por exemplo, "7/10 áreas com nota", "64/100 caracteres", ou as marcas Iniciativa, Épico, Tarefa e Na sprint.
-- Na etapa do backlog há dois botões: **Ir para o backlog** e **Minha primeira trilha**. A trilha **"Primeiros passos"** é grátis e traz uma tarefa pronta em cada área da vida. É o jeito mais rápido de começar.
+- Na etapa do backlog, o botão principal é **Baixar minha 1ª trilha**: a trilha **"Primeiros passos"** é grátis e traz uma tarefa pronta em cada área da vida. É o jeito mais rápido de começar. Se preferir montar do zero, use **Ir para o backlog**.
 - Quando você termina uma etapa, aparece um **pop-up de parabéns** e a etapa fica destacada no caminho.
 - No fim da tela de cada exercício concluído aparece o quadro **"Etapa concluída"** com o botão **Voltar à Jornada**. No backlog e na sprint, o pop-up oferece **Voltar à Jornada** ou **Continuar aqui**.
 - Etapas já feitas têm o botão **Rever**, para você voltar a elas quando quiser.
@@ -155,7 +156,7 @@ Quando tudo é liberado, aparece uma única vez o troféu **"Jornada concluída"
 
 | Botão | O que abre |
 |---|---|
-| **Feed** (ou **Jornada**, enquanto você está nela) | Posts e stories. |
+| **Feed** (ou **Jornada**, enquanto você está nela) | Posts e stories. Já no Feed, tocar de novo na aba volta ao topo e atualiza. |
 | **Board** | O quadro Kanban da sprint. |
 | **+** (botão central) | Criar: **Nova Iniciativa**, **Novo Épico**, **Nova Tarefa** ou **Novo post**. O "Novo post" só aparece depois que a rede social é liberada. |
 | **Grupos** | Amigos e grupos. |
@@ -326,7 +327,7 @@ Abra pelo botão **Sprint** no topo do Board. As sprints são numeradas (Sprint 
 - se a sprint está **Em planejamento** ou **Em andamento**;
 - quantas tarefas estão em **A Fazer**, **Fazendo** e **Prontas**;
 - **Nome** (padrão "Sprint N", você pode trocar) e **Objetivo (opcional)**;
-- **Duração**: **Semanal** (7 dias), **Quinzenal** (14 dias, o padrão), **Mensal** (30 dias) ou **Indeterminada** (sem prazo; você encerra quando quiser);
+- **Duração**: **Semanal** (até o mesmo dia da próxima semana: começou numa quarta, vai até a quarta seguinte), **Quinzenal** (até o mesmo dia daqui a 2 semanas, o padrão), **Mensal** (30 dias) ou **Indeterminada** (sem prazo; você encerra quando quiser);
 - o lembrete **"Releia o seu necrológio e veja se o backlog ainda conversa com ele."**;
 - **Sprints anteriores**, com o período e quantas tarefas ficaram prontas ("8/10").
 
@@ -460,6 +461,7 @@ O "dia" segue o seu fuso horário. Trilhas de grupo não dão XP ao autor.
 | Gastar | Círculos |
 |---|---|
 | Comprar uma trilha paga na loja | o preço da trilha (não vai para o autor) |
+| Publicar um post sem vínculo (que não vem de uma conquista) | 150 |
 | Liberar a rede social antes dos 7 dias, na Jornada | 500 |
 
 Comprar exige saldo suficiente. Os círculos nunca ficam negativos e gastá-los não muda o seu XP.
@@ -488,6 +490,7 @@ Mostra posts seus, dos seus amigos e dos seus grupos.
 
 - **Filtros**: **Para você**, **Amigos**, **Grupos**, **Seguindo** (amigos e grupos de que você participa) e **Salvos**, além do filtro por área.
 - Em cada post: **Curtir**, **Comentários**, **Compartilhar** (copia o texto) e **Salvar**.
+- **Fotos e vídeos protegidos**: não dá para salvar ou baixar as fotos e os vídeos do app (de perfil, posts, stories e grupos) segurando ou clicando com o botão direito. Print de tela continua possível, como em qualquer app.
 - Nos seus posts: **Editar post** e **Excluir post**.
 - **Sugestões**: no filtro **Para você**, entre os posts, aparecem as faixas **Pessoas que você talvez conheça** (amigos em comum e pessoas dos seus grupos), com o botão **Adicionar**, e **Grupos para você** (grupos públicos onde estão seus amigos, da área em que você está trabalhando ou mais movimentados), com o botão **Entrar**. O **X** tira a sugestão da faixa; ela pode voltar numa próxima vez.
 - Toque na foto de alguém para ver o **mini-perfil**: XP total, conquistas, as áreas em que a pessoa mais evolui, amigos e grupos em comum. Dali dá para **Adicionar amigo** ou **Bloquear** (vocês deixam de aparecer um para o outro no feed, nos stories e na busca; dá para desbloquear depois).
@@ -507,12 +510,14 @@ Pelo botão **+** > **Novo post**, ou ao compartilhar uma conclusão. O post tem
 
 Quem vê o post é quem a visibilidade libera **mais** os membros dos grupos escolhidos.
 
+**Quanto custa:** compartilhar uma conquista sua (tarefa concluída, épico encerrado, iniciativa concluída, sprint, sonho realizado) é **grátis**. O feed existe para mostrar o que você concluiu. Um **post sem vínculo** (que não vem de uma conquista) (uma dica, por exemplo) custa **150 círculos**: o formulário avisa e pede confirmação antes de publicar.
+
 ### Stories
 
 Ficam numa faixa no topo do Feed.
 
 - Um story é uma **foto ou um vídeo que some em 24 horas**. Toque no seu círculo para **Publicar story**.
-- **Foto:** escolha, enquadre (arraste, zoom, girar e inclinar) e confirme com **Usar esta foto**.
+- **Foto:** escolha, enquadre com os dedos (arraste; com dois dedos, afaste para dar zoom e gire para virar a foto) e confirme com **Usar esta foto**.
 - **Vídeo:** até 30 MB. Antes de enviar, o app apaga do vídeo a localização de onde ele foi gravado (vale para todo vídeo do app: posts, stories e anexos). Aparecem até **30 segundos**: se o vídeo for maior, arraste a barra para escolher o trecho. Ele já vai sendo enviado enquanto você preenche o resto.
 - Escolha **uma ou mais áreas da vida**: os ícones aparecem como **marca d'água** no canto de baixo da foto.
 - Escreva uma **Legenda (opcional)** curta e escolha **Quem pode ver**.
@@ -591,7 +596,7 @@ Abra pelo cartão do seu nome no **Mais** ou por **Configurações**. A tela **M
 - **Foto, nome, e-mail, ID (@) e bio**. Toque em **Editar perfil** para mudar foto, nome, ID e bio.
 - **XP total** e **Círculos**, e o cartão da **ofensiva** (depois da Jornada).
 - **Seu progresso geral**: quanto você já usou de cada ferramenta (Pirâmide de Maslow, Roda da Vida, Necrológio, Quadro de Visualização e Backlog Estruturado), com o atalho **Ver relatório completo**.
-- **Suas ferramentas** e **Atividade recente**.
+- **Suas ferramentas**, **Refazer a jornada** (depois da Jornada: abre a tela da Jornada com tudo concluído, só para reviver o caminho; não apaga nada e não dá nem cobra nada) e **Atividade recente**.
 - **Preferências de tema**: escolha uma das 6 paletas de cor:
 
   | Paleta | Nome |
@@ -606,8 +611,8 @@ Abra pelo cartão do seu nome no **Mais** ou por **Configurações**. A tela **M
   Ou escolha **Aleatório**: as cores mudam sozinhas a cada 2 minutos (o claro ou escuro continua como você escolheu).
 - **Aparência**: **Automática**, **Clara** ou **Escura**.
 - **Privacidade**: o consentimento **Usar a IA**, do Me analise e de Melhorias e problemas (ligar mostra a explicação; desligar retira e trava os dois), os links dos Termos de uso e da Política de privacidade e quem vê os seus posts e stories por padrão (**Todo mundo**, **Somente amigos** ou **Privado**). Conta nova começa em **Somente amigos**; escolher **Todo mundo** pede confirmação. Dá para mudar em cada post.
-- **Notificações no celular**: ligar ou desligar neste aparelho.
 - **Meus dados**: **Baixar meus dados** gera uma planilha do Excel com tudo o que você criou e o que o app guarda sobre você, uma aba por assunto (conta, necrológio, Roda da Vida, Pirâmide, sonhos, backlog, sprints, análises, posts, amigos, grupos, extratos de XP e círculos, fotos e arquivos). A primeira aba explica o que tem em cada uma. Os links das fotos funcionam por 7 dias.
+- **Sobre o Circle of Life**: o que é o app, o método e quem desenvolveu. Por enquanto, só administradores veem este item.
 - **Sair da conta**.
 - **Excluir minha conta**: apaga para sempre o backlog, as sprints, os exercícios, os sonhos, as fotos e o XP. Para confirmar, digite **DELETAR** e toque em **Excluir para sempre**. Não dá para desfazer.
 

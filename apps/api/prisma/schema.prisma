@@ -337,7 +337,7 @@ model Sprint {
   length             Int       @default(14)
   /// Quando a pessoa apertou "Iniciar sprint". Null = em planejamento (ainda não começou).
   startAt            DateTime?
-  /// Fim previsto (startAt + duração − 1 dia). Null quando não começou ou é indeterminada (sem prazo).
+  /// Fim previsto (startAt + duração: o mesmo dia da semana do início). Null quando não começou ou é indeterminada (sem prazo).
   plannedEnd         DateTime?
   /// Já mostrou o aviso "concluir sem sprint não rende XP" neste intervalo entre sprints.
   offSprintWarned    Boolean   @default(false)
@@ -389,6 +389,8 @@ enum GemReason {
   pesquisa
   /// Pedido de melhoria ou problema publicado (decisão do dono de 02/12/2026).
   melhoria
+  /// Post sem conquista (negativo; decisão do dono de 10/12/2026).
+  post_avulso
 }
 
 /// Extrato de gemas: cada ganho (+) e gasto (-). O saldo fica copiado em User.gems.
@@ -617,6 +619,10 @@ enum NotificationType {
   volte_ao_app
   /// Dica: um grupo público ligado às áreas da pessoa.
   grupo_sugerido
+  /// Dica: pessoa com amigos ou grupos em comum para adicionar (decisão do dono de 10/12/2026).
+  pessoa_sugerida
+  /// Alerta: a ofensiva acaba se a pessoa não abrir o app hoje (decisão do dono de 10/12/2026).
+  ofensiva_risco
   /// Dica: "Aconteceu algo bom que não estava planejado?"
   algo_bom
   /// Jornada parada há 2 dias ou mais (o único aviso automático durante a Jornada).

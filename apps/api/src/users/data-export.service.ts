@@ -46,6 +46,7 @@ const GEM_REASON: Record<string, string> = {
   rede_social: 'Liberar a rede social',
   pesquisa: 'Pesquisa rápida',
   melhoria: 'Pedido de melhoria publicado',
+  post_avulso: 'Post sem vínculo',
 };
 const PURPOSE: Record<string, string> = {
   avatar: 'Foto do perfil',

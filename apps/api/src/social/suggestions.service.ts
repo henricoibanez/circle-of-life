@@ -36,7 +36,17 @@ export class SuggestionsService {
     return { people, groups };
   }
 
-  private async peopleFor(me: User, friends: string[], blocked: string[], myGroups: string[]): Promise<PersonSuggestionDto[]> {
+  /** Pessoas para sugerir (para o aviso "pessoa sugerida"), na mesma ordem da faixa do Feed. */
+  async peopleOnly(userId: string): Promise<PersonSuggestionDto[]> {
+    const [friends, blocked, myGroups] = await Promise.all([
+      this.people.friendIds(userId),
+      this.people.blockedIds(userId),
+      this.prisma.groupMember.findMany({ where: { userId }, select: { groupId: true } }).then(r => r.map(m => m.groupId)),
+    ]);
+    return this.peopleFor({ id: userId }, friends, blocked, myGroups);
+  }
+
+  private async peopleFor(me: Pick<User, 'id'>, friends: string[], blocked: string[], myGroups: string[]): Promise<PersonSuggestionDto[]> {
     // Quem já tem qualquer vínculo comigo (amizade ou pedido pendente) não é sugerido.
     const links = await this.prisma.friendship.findMany({
       where: { OR: [{ requesterId: me.id }, { addresseeId: me.id }] },

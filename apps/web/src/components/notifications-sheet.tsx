@@ -43,6 +43,8 @@ const ICONS: Record<string, [IconName, string]> = {
   area_parada: ['target', '#0ea5e9'],
   volte_ao_app: ['flame', '#f97316'],
   grupo_sugerido: ['users', '#14b8a6'],
+  pessoa_sugerida: ['userPlus', '#14b8a6'],
+  ofensiva_risco: ['flame', '#f97316'],
   algo_bom: ['sparkles', '#f59e0b'],
   lembranca: ['trophy', '#eab308'],
   novidade: ['rocket', '#7c4dde'],

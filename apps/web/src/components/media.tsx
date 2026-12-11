@@ -75,6 +75,9 @@ export function ClipVideo({
       preload="metadata"
       muted={mutedProp ?? mutedAuto}
       controls={controls}
+      // Sem botão de baixar nos controles nem janela flutuante (freio contra salvar o vídeo).
+      controlsList="nodownload"
+      disablePictureInPicture
       onLoadedMetadata={e => {
         e.currentTarget.currentTime = start;
         if (autoPlay && !paused) play();

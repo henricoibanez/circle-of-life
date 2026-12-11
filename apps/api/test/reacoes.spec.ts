@@ -16,8 +16,8 @@ describe('Reações', () => {
   });
 
   test('comentário: reagir, trocar a reação e tirar', async () => {
-    const ana = await loginAs(api, 'reana');
-    const bia = await loginAs(api, 'rebia');
+    const ana = await loginAs(api, 'reana', { gems: 10_000 });
+    const bia = await loginAs(api, 'rebia', { gems: 10_000 });
     const post = (await ana.c.request('POST', '/posts', { text: 'Corri 5 km!', visibility: 'publico' })).body.post;
     const c = (await ana.c.request('POST', `/posts/${post.id}/comments`, { text: 'Boa!' })).body.comments[0];
     const url = `/posts/${post.id}/comments/${c.id}/reaction`;
@@ -36,8 +36,8 @@ describe('Reações', () => {
   });
 
   test('story: reagir com coração; o autor vê quantas de cada e quem reagiu', async () => {
-    const ana = await loginAs(api, 'stana');
-    const bia = await loginAs(api, 'stbia');
+    const ana = await loginAs(api, 'stana', { gems: 10_000 });
+    const bia = await loginAs(api, 'stbia', { gems: 10_000 });
     const file = await api.prisma.file.create({
       data: { userId: ana.user.id, key: `teste/${Date.now()}.jpg`, name: 'f.jpg', purpose: 'story', mime: 'image/jpeg', size: 10, status: 'ready' },
     });

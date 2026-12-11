@@ -10,7 +10,11 @@ import { XpService } from '../xp/xp.service';
 type Tx = Prisma.TransactionClient;
 
 /** Fim previsto a partir da duração escolhida (em dias). 0 = indeterminada (sem prazo). */
-export const plannedEnd = (start: Date, days: number) => (days > 0 ? new Date(start.getTime() + (days - 1) * 24 * 3600 * 1000) : null);
+/**
+ * Fim previsto: o mesmo dia da semana do início, depois da duração (decisão do dono de 10/12/2026).
+ * Ex.: 1 semana iniciada numa quarta termina na quarta seguinte.
+ */
+export const plannedEnd = (start: Date, days: number) => (days > 0 ? new Date(start.getTime() + days * 24 * 3600 * 1000) : null);
 
 /** A sprint já foi iniciada (não está mais em planejamento). */
 export const isStarted = (s: Pick<Sprint, 'startAt'>) => s.startAt !== null;

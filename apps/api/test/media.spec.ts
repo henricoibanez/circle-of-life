@@ -22,7 +22,7 @@ describe('Vídeos e documentos (tipos e limites por lugar do app)', () => {
 
   before(async () => {
     api = await startApi({ NODE_ENV: 'development' });
-    me = await loginAs(api, 'midia');
+    me = await loginAs(api, 'midia', { gems: 10_000 });
   });
   after(async () => {
     await api.prisma.$disconnect();

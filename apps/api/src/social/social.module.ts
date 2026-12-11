@@ -245,6 +245,6 @@ class SuggestionsController {
   imports: [TrilhasModule],
   controllers: [FriendsController, GroupsController, ForumController, PeopleController, SuggestionsController],
   providers: [PeopleService, FriendsService, GroupsService, ForumService, ProfileService, SuggestionsService],
-  exports: [PeopleService, FriendsService, GroupsService],
+  exports: [PeopleService, FriendsService, GroupsService, SuggestionsService],
 })
 export class SocialModule {}

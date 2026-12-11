@@ -32,11 +32,7 @@ class CronController {
   @Public()
   @Get('daily')
   async daily(@Headers('authorization') auth?: string) {
-    const secret = this.config.get('CRON_SECRET');
-    if (!secret) throw new NotFoundException();
-    const expected = Buffer.from(`Bearer ${secret}`);
-    const got = Buffer.from(auth ?? '');
-    if (got.length !== expected.length || !timingSafeEqual(got, expected)) throw new UnauthorizedException();
+    this.check(auth);
     await this.notifications.hourly();
     // Lembranças, dicas e aviso da Jornada (depois dos alertas, que têm prioridade no limite do dia).
     await this.engagement.hourly();
@@ -48,6 +44,23 @@ class CronController {
     // Arquivos que o storage não deixou apagar: tenta de novo e avisa os admins se travar.
     const arquivos = await this.orphans.run();
     return { ok: true, storiesApagados: stories, arquivosPresos: arquivos };
+  }
+
+  /** Noite (19h em Brasília): lembrete de quem está perto de perder a ofensiva. */
+  @Public()
+  @Get('evening')
+  async evening(@Headers('authorization') auth?: string) {
+    this.check(auth);
+    return { ok: true, lembretesOfensiva: await this.engagement.evening() };
+  }
+
+  /** Só o agendador da Vercel (com o CRON_SECRET) chama estas rotas; sem o segredo, elas nem existem. */
+  private check(auth?: string) {
+    const secret = this.config.get('CRON_SECRET');
+    if (!secret) throw new NotFoundException();
+    const expected = Buffer.from(`Bearer ${secret}`);
+    const got = Buffer.from(auth ?? '');
+    if (got.length !== expected.length || !timingSafeEqual(got, expected)) throw new UnauthorizedException();
   }
 }
 

@@ -9,6 +9,9 @@ import {
   JOURNEY_STALL_DAYS,
   MEMORY_EVERY_DAYS,
   MEMORY_MIN_DAYS,
+  PERSON_TIP_DAYS,
+  STREAK_RISK_HOUR,
+  STREAK_RISK_MIN,
   type MemoryDto,
   type MemoryKind,
   socialStatus,
@@ -23,6 +26,8 @@ import type { Env } from '../config/env';
 import type { User } from '../generated/prisma/client';
 import { JourneyService } from '../journey/journey.module';
 import { PrismaService } from '../prisma/prisma.service';
+import { SocialModule } from '../social/social.module';
+import { SuggestionsService } from '../social/suggestions.service';
 import { StorageService } from '../storage/storage.service';
 import { NotificationsService } from './notifications.service';
 
@@ -51,6 +56,7 @@ export class EngagementService {
     private readonly notifications: NotificationsService,
     private readonly journey: JourneyService,
     private readonly storage: StorageService,
+    private readonly suggestions: SuggestionsService,
   ) {}
 
   /** Agendamento local (de hora em hora): primeiro os alertas, depois lembranças e dicas. */
@@ -82,9 +88,10 @@ export class EngagementService {
         if (await this.journeyStall(u, now)) sent++;
         continue;
       }
+      if (await this.streakRisk(u, now)) sent++;
       if (await this.memory(u, now)) sent++;
       // Dicas: "volte ao app" primeiro; as outras se revezam a cada dia.
-      const others = [this.areaIdle, this.groupTip, this.goodThing];
+      const others = [this.areaIdle, this.groupTip, this.personTip, this.goodThing];
       const shift = Math.floor(now.getTime() / DAY) % others.length;
       const tips = [this.comeback, ...others.slice(shift), ...others.slice(0, shift)];
       for (const tip of tips) {
@@ -97,7 +104,87 @@ export class EngagementService {
     return sent;
   }
 
+  /**
+   * Agendamento da noite (na Vercel, a rota /cron/evening): só o lembrete da ofensiva, que
+   * precisa sair no fim do dia. Onde a API fica ligada, ele já sai pelo agendamento de hora em hora.
+   */
+  async evening(now = new Date()) {
+    const people = await this.prisma.user.findMany({
+      select: { id: true, timezone: true, journey: true, journeyFinishedAt: true, socialUnlockedAt: true, createdAt: true },
+    });
+    let sent = 0;
+    for (const u of people) if (await this.streakRisk(u, now)) sent++;
+    return sent;
+  }
+
+  // ---------- Alertas ----------
+
+  /**
+   * Ofensiva em risco (decisão do dono de 10/12/2026): no fim do dia, quem vem de pelo menos
+   * STREAK_RISK_MIN dias seguidos abrindo o app e ainda não abriu hoje. Um por dia, fora da Jornada.
+   */
+  async streakRisk(u: Person, now: Date) {
+    if (u.journey && !u.journeyFinishedAt) return false;
+    if (localHour(u.timezone, now) < STREAK_RISK_HOUR) return false;
+    const today = dayKey(u.timezone, now);
+    const rows = await this.prisma.userLoginDay.findMany({ where: { userId: u.id }, select: { day: true }, orderBy: { day: 'desc' }, take: 400 });
+    if (!rows.length || rows[0]!.day >= today) return false;
+    // Dias seguidos terminando ontem.
+    let run = 0;
+    let expect = new Date(`${today}T12:00:00Z`).getTime() - DAY;
+    for (const r of rows) {
+      if (new Date(`${r.day}T12:00:00Z`).getTime() !== expect) break;
+      run++;
+      expect -= DAY;
+    }
+    if (run < STREAK_RISK_MIN) return false;
+    return Boolean(
+      await this.notifications.notifyScheduled(
+        {
+          userId: u.id,
+          type: 'ofensiva_risco',
+          key: `ofensiva_risco:${today}`,
+          title: `Não perca a sua ofensiva de ${run} dias`,
+          body: 'Você ainda não abriu o app hoje. Passe aqui antes da meia-noite e continue a sequência.',
+          link: '/board',
+        },
+        now,
+      ),
+    );
+  }
+
   // ---------- Dicas ----------
+
+  /** Pessoa para adicionar (amigos ou grupos em comum), uma por vez, nunca a mesma duas vezes. */
+  async personTip(u: Person, now: Date) {
+    if (!socialStatus(u).open) return false;
+    if (await this.notifications.sentTypeSince(u.id, ['pessoa_sugerida'], new Date(now.getTime() - PERSON_TIP_DAYS * DAY))) return false;
+    const already = new Set(
+      (await this.prisma.notificationLog.findMany({ where: { userId: u.id, type: 'pessoa_sugerida' }, select: { key: true } })).map(l => l.key.split(':')[1]),
+    );
+    const p = (await this.suggestions.peopleOnly(u.id)).find(x => !already.has(x.id));
+    if (!p) return false;
+    const first = p.name.split(' ')[0];
+    const body =
+      p.mutualFriends > 0
+        ? `Vocês têm ${p.mutualFriends} ${p.mutualFriends === 1 ? 'amigo' : 'amigos'} em comum. Que tal adicionar?`
+        : `${first} também está no grupo “${p.groupName}”. Que tal adicionar?`;
+    return Boolean(
+      await this.notifications.notifyScheduled(
+        {
+          userId: u.id,
+          type: 'pessoa_sugerida',
+          key: `pessoa_sugerida:${p.id}`,
+          title: `Você conhece ${p.name}?`,
+          body,
+          link: '/grupos?aba=amigos',
+          refId: p.id,
+        },
+        now,
+      ),
+    );
+  }
+
 
   /** "Volte ao app": 3 e 7 dias sem abrir (um aviso em cada marco; depois de um mês, para). */
   async comeback(u: Person, now: Date) {
@@ -397,5 +484,5 @@ class MemoriesController {
   }
 }
 
-@Module({ controllers: [MemoriesController], providers: [EngagementService], exports: [EngagementService] })
+@Module({ imports: [SocialModule], controllers: [MemoriesController], providers: [EngagementService], exports: [EngagementService] })
 export class EngagementModule {}

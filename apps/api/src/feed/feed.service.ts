@@ -1,4 +1,4 @@
-import { type AreaId, type CommentDto, type FeedFilter, type FeedPageDto, MAX_POST_VIDEOS, MEDIA_RULES, mediaKind, type PostDto, type PostRefType, type ReactionKind, validClip, type Visibility } from '@circle/shared';
+import { type AreaId, type CommentDto, FREE_POST_PRICE, type FeedFilter, type FeedPageDto, MAX_POST_VIDEOS, MEDIA_RULES, mediaKind, type PostDto, type PostRefType, type ReactionKind, validClip, type Visibility } from '@circle/shared';
 import { countReactions } from './reactions';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma, User } from '../generated/prisma/client';
@@ -168,11 +168,34 @@ export class FeedService {
     return n > 0 ? n : null;
   }
 
+  /**
+   * O post vem de uma conquista da própria pessoa (decisão do dono de 10/12/2026): tarefa pronta,
+   * épico encerrado, iniciativa concluída, sprint iniciada ou encerrada, sonho realizado.
+   */
+  private async isAchievement(userId: string, type: PostRefType, id: string) {
+    const where = { id, userId };
+    const found =
+      type === 'task'
+        ? await this.prisma.task.count({ where: { ...where, status: 'done' } })
+        : type === 'epic'
+          ? await this.prisma.epic.count({ where: { ...where, closedAt: { not: null } } })
+          : type === 'initiative'
+            ? await this.prisma.initiative.count({ where: { ...where, completedAt: { not: null } } })
+            : type === 'sprint'
+              ? await this.prisma.sprint.count({ where: { ...where, startAt: { not: null } } })
+              : await this.prisma.dream.count({ where: { ...where, doneAt: { not: null } } });
+    return found > 0;
+  }
+
   async create(user: User, input: PostInput) {
     if (!input.text?.trim() && !input.title?.trim()) throw new BadRequestException('Escreva alguma coisa ou dê um título à conquista.');
     const groupIds = await this.checkGroups(user.id, input.groupIds);
     const media = await this.mediaRows(user.id, [...new Set(input.mediaIds ?? [])], input);
-    const xpShown = input.refId ? await this.xpOf(user.id, input.refId) : null;
+    // Grátis só ao compartilhar uma conquista de verdade da pessoa; senão, custa círculos.
+    const achievement = input.refType && input.refId ? await this.isAchievement(user.id, input.refType, input.refId) : false;
+    const xpShown = achievement ? await this.xpOf(user.id, input.refId!) : null;
+    if (!achievement && user.gems < FREE_POST_PRICE)
+      throw new BadRequestException(`Um post sem vínculo com uma conquista custa ${FREE_POST_PRICE} círculos, e você ainda não tem o suficiente. Compartilhar uma conquista é sempre grátis.`);
 
     const { post, xp } = await this.prisma.$transaction(async tx => {
       const post = await tx.post.create({
@@ -184,12 +207,13 @@ export class FeedService {
           groups: { create: groupIds.map(groupId => ({ groupId })) },
           visibility: input.visibility ?? user.defaultPostVisibility,
           tags: cleanTags(input.tags),
-          refType: input.refId ? (input.refType ?? null) : null,
-          refId: input.refId ?? null,
+          refType: achievement ? input.refType! : null,
+          refId: achievement ? input.refId! : null,
           xpShown,
           media: { create: media },
         },
       });
+      if (!achievement) await this.xp.spendGems(tx, user.id, FREE_POST_PRICE, post.id, 'post_avulso');
       const gained = await this.xp.grantDaily(tx, user.id, 'post');
       return { post, xp: await this.xp.change(tx, user.id, gained) };
     });

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Icon, type IconName } from './icon';
@@ -9,6 +10,8 @@ import { useBacklogSheets } from './backlog/use-backlog-sheets';
 import { usePostForm } from './feed/post-form';
 import { journeyActive, socialLocked } from '@/lib/journey';
 import { useMe } from '@/lib/me';
+import { FEED_KEY } from '@/lib/feed';
+import { STORIES_KEY } from '@/lib/stories';
 
 const TABS: { href: string; icon: IconName; label: string }[] = [
   { href: '/feed', icon: 'home', label: 'Feed' },
@@ -23,6 +26,7 @@ export function BottomNav() {
   const path = usePathname();
   const { openSheet } = useSheets();
   const { data: me } = useMe();
+  const qc = useQueryClient();
   // Na Jornada de primeiro acesso, a primeira aba é a Jornada (no lugar do Feed).
   const tabs = journeyActive(me) ? [JOURNEY_TAB, ...TABS.slice(1)] : TABS;
   // "Mais" fica marcado também nas telas que se abrem a partir dele; a tela da sprint é parte do Board.
@@ -35,6 +39,14 @@ export function BottomNav() {
         key={t.href}
         href={t.href}
         aria-current={on ? 'page' : undefined}
+        onClick={e => {
+          // Já no Feed: tocar na aba volta ao topo e atualiza (como nas redes sociais).
+          if (t.href !== '/feed' || path !== '/feed') return;
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          void qc.resetQueries({ queryKey: FEED_KEY });
+          void qc.invalidateQueries({ queryKey: STORIES_KEY });
+        }}
         className={`mx-1 flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[0.75rem] font-medium ${on ? 'bg-primary/10 text-primary' : 'text-ink/70'}`}
       >
         <Icon n={t.icon} className="h-6 w-6" sw={1.7} />

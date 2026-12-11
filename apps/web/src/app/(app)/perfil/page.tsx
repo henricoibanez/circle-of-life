@@ -3,7 +3,7 @@
 import { PALETTES, type PaletteId, STREAK_BASE, STREAK_STEP, streakReward } from '@circle/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Art, Leaves } from '@/components/art';
 import { Bell } from '@/components/bell';
 import { ConfirmSheet } from '@/components/confirm';
@@ -15,14 +15,13 @@ import { useToast } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
 import { api, ApiError, logout, type Me } from '@/lib/api';
 import { tint } from '@/lib/color';
-import { xpVisible } from '@/lib/journey';
+import { journeyActive, xpVisible } from '@/lib/journey';
 import { useStreak } from '@/lib/streak';
 import { WeekDots } from '@/components/streak';
 import { CoinIcon, Gems } from '@/components/coin';
 import { useMe } from '@/lib/me';
 import { MicrosoftLogo } from '@/components/microsoft-logo';
 import { since } from '@/lib/time';
-import { disablePush, enablePush, pushActive, pushSupported } from '@/lib/notifications';
 import { useCropUpload } from '@/components/image-cropper';
 import { NotificationPrefsCard } from '@/components/notification-prefs';
 import { VisibilitySeg } from '@/components/feed/visibility-seg';
@@ -231,6 +230,20 @@ export default function PerfilPage() {
           </div>
         </Card>
 
+        {/* Refazer a jornada (decisão do dono de 10/12/2026): só para rever o caminho; não apaga nada nem dá ou cobra nada. */}
+        {!journeyActive(me) && (
+          <Link href="/jornada?rever=1" className="flex items-center gap-3 rounded-2xl border border-line/80 bg-surface p-4 shadow-soft">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
+              <Icon n="flag" />
+            </span>
+            <span className="flex-1">
+              <span className="block text-sm font-semibold">Refazer a jornada</span>
+              <span className="block text-xs text-muted">Reveja o caminho do primeiro acesso. Nada é apagado e nada é cobrado.</span>
+            </span>
+            <Icon n="chevR" className="h-4 w-4 text-muted" />
+          </Link>
+        )}
+
         <Card className="p-4">
           <h2 className="mb-2 font-semibold">Atividade recente</h2>
           <div className="divide-y divide-line rounded-xl border border-line">
@@ -340,8 +353,16 @@ export default function PerfilPage() {
           <DownloadDataRow />
         </Card>
 
-        <PushCard />
         <NotificationPrefsCard />
+
+        {/* Sobre: por enquanto só administradores veem (decisão do dono de 11/12/2026; vai para todos outro dia). */}
+        {me?.role === 'admin' && (
+          <Link href="/sobre" className="flex items-center gap-3 rounded-2xl border border-line/80 bg-surface p-4 shadow-soft">
+            <Icon n="info" className="h-6 w-6 text-primary" />
+            <span className="flex-1 text-sm font-semibold">Sobre o Circle of Life</span>
+            <Icon n="chevR" className="h-4 w-4 text-muted" />
+          </Link>
+        )}
 
         <Card className="p-4">
           <Button variant="line" className="w-full" onClick={logout}>
@@ -538,48 +559,6 @@ function AiConsentRow() {
         <span className={`block h-6 w-6 rounded-full bg-white shadow transition ${on ? 'translate-x-5' : ''}`} />
       </button>
     </div>
-  );
-}
-
-function PushCard() {
-  const toast = useToast();
-  const [on, setOn] = useState<boolean | null>(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    pushActive().then(setOn);
-  }, []);
-  if (!pushSupported()) return null;
-  const toggle = async () => {
-    setBusy(true);
-    try {
-      if (on) await disablePush();
-      else await enablePush();
-      setOn(!on);
-      toast(on ? 'Notificações desligadas neste aparelho' : 'Notificações ligadas neste aparelho');
-    } catch (e) {
-      toast(e instanceof Error ? e.message : 'Não foi possível mudar as notificações.');
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <Card className="flex items-center gap-3 p-4">
-      <Icon n="bell" className="h-6 w-6 text-primary" />
-      <div className="flex-1">
-        <p className="text-sm font-semibold">Notificações no celular</p>
-        <p className="text-xs text-muted">Avisos de tarefas atrasadas, curtidas e comentários, mesmo com o app fechado. No iPhone, adicione o app à tela inicial antes.</p>
-      </div>
-      <button
-        role="switch"
-        aria-checked={Boolean(on)}
-        aria-label="Notificações no celular"
-        disabled={busy || on === null}
-        onClick={toggle}
-        className={`h-7 w-12 shrink-0 rounded-full p-0.5 transition disabled:opacity-50 ${on ? 'bg-primary' : 'bg-line'}`}
-      >
-        <span className={`block h-6 w-6 rounded-full bg-white shadow transition ${on ? 'translate-x-5' : ''}`} />
-      </button>
-    </Card>
   );
 }
 

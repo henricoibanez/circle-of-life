@@ -16,7 +16,7 @@ describe('Sugestões do Feed', () => {
 
   before(async () => {
     api = await startApi({ NODE_ENV: 'development' });
-    for (const h of ['ana', 'bia', 'caio', 'duda', 'edu', 'fabi', 'gabi', 'hugo']) u[h] = await loginAs(api, h);
+    for (const h of ['ana', 'bia', 'caio', 'duda', 'edu', 'fabi', 'gabi', 'hugo']) u[h] = await loginAs(api, h, { gems: 10_000 });
   });
   after(async () => {
     await api.prisma.$disconnect();
