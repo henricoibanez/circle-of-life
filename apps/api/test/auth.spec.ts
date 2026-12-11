@@ -10,7 +10,7 @@ describe('Login e convites (ambiente de desenvolvimento)', () => {
   let memberId: string;
 
   before(async () => {
-    api = await startApi({ NODE_ENV: 'development', GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '', ADMIN_EMAILS: 'Dona@Gmail.com, membro@teste.local' });
+    api = await startApi({ NODE_ENV: 'development', GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '', MICROSOFT_CLIENT_ID: '', MICROSOFT_CLIENT_SECRET: '', ADMIN_EMAILS: 'Dona@Gmail.com, membro@teste.local' });
     const admin = await api.prisma.user.create({
       data: { email: 'admin@teste.local', name: 'Admin Teste', handle: 'adminteste', role: 'admin', isTestUser: true },
     });
@@ -40,13 +40,19 @@ describe('Login e convites (ambiente de desenvolvimento)', () => {
 
   test('providers informa o que está disponível', async () => {
     const res = await client(api.url).request('GET', '/auth/providers');
-    assert.deepEqual(res.body, { google: false, dev: true, convite: true, senha: true });
+    assert.deepEqual(res.body, { google: false, microsoft: false, dev: true, convite: true, senha: true });
   });
 
   test('sem credenciais do Google, o botão volta ao login com aviso', async () => {
     const res = await client(api.url).request('GET', '/auth/google');
     assert.equal(res.status, 302);
     assert.match(res.headers.get('location')!, /\/login\?erro=google-indisponivel$/);
+  });
+
+  test('sem credenciais da Microsoft, o botão volta ao login com aviso', async () => {
+    const res = await client(api.url).request('GET', '/auth/microsoft');
+    assert.equal(res.status, 302);
+    assert.match(res.headers.get('location')!, /\/login\?erro=microsoft-indisponivel$/);
   });
 
   test('login de teste: lista usuários, entra, vê /me e sai', async () => {

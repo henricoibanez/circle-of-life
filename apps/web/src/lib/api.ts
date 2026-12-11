@@ -37,6 +37,9 @@ export type Me = {
   role: 'member' | 'admin';
   photoUrl: string | null;
   googleConnected: boolean;
+  microsoftConnected: boolean;
+  /** Agenda do botão das tarefas, conforme o último login: Google Agenda ou Outlook (pessoal ou de empresa). */
+  calendar: 'google' | 'outlook' | 'outlook-empresa';
   preferences: {
     palette: 'natureza' | 'serenity' | 'soft' | 'dourado' | 'mindful' | 'premium';
     randomTheme: boolean;

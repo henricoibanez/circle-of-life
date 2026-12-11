@@ -44,7 +44,7 @@ export class EmailCodeService {
   }
 
   ensureEnabled() {
-    if (!this.mail.enabled) throw new ServiceUnavailableException('O envio de e-mails ainda não está ligado. Entre com o Google.');
+    if (!this.mail.enabled) throw new ServiceUnavailableException('O envio de e-mails ainda não está ligado. Entre com o Google ou a Microsoft.');
   }
 
   async send(email: string, purpose: EmailCodePurpose, data?: Prisma.InputJsonValue) {

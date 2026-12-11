@@ -14,6 +14,13 @@ datasource db {
 
 // ---------- Enums ----------
 
+/// Formas de entrar no app (decide a agenda: Microsoft = Outlook; as outras = Google Agenda).
+enum LoginMethod {
+  google
+  microsoft
+  senha
+}
+
 enum UserRole {
   member
   admin
@@ -49,6 +56,10 @@ model User {
   id                    String     @id @default(cuid())
   email                 String     @unique
   googleId              String?    @unique
+  /// Conta Microsoft ("tid:oid": empresa e pessoa). O tid diz se é conta pessoal (Outlook/Hotmail) ou de empresa.
+  microsoftId           String?    @unique
+  /// Por onde entrou da última vez: decide qual agenda aparece (Google ou Outlook). Nulo = ainda não registrado.
+  lastLoginMethod       LoginMethod?
   /// Resumo (scrypt) da senha, para quem entra com e-mail e senha. Nunca a senha em si.
   passwordHash          String?
   /// Quando aceitou os termos de uso e a política de privacidade (qualquer forma de login).

@@ -50,7 +50,7 @@ Versão de 06/11/2026. Conferida no código da API (`apps/api/src`) e nos testes
   - Exceção 1: e-mails listados na variável `ADMIN_EMAILS` criam conta sem convite e já entram como **admin do app**. Se a conta já existia, ela vira admin no próximo login.
   - Exceção 2: com a variável `SIGNUP_MODE=open`, qualquer pessoa pode criar conta (o padrão é `invite`, só por convite).
   - Sem convite, a pessoa vê: "O Circle of Life está em fase de testes e o acesso é só por convite."
-- **RN-ACESSO-02** — Há duas formas de entrar: **conta Google** e **e-mail e senha**. O login foi feito para aceitar outras formas no futuro.
+- **RN-ACESSO-02** — Há três formas de entrar: **conta Google**, **conta Microsoft** (decisão do dono de 09/12/2026) e **e-mail e senha**. O login foi feito para aceitar outras formas no futuro.
 - **RN-ACESSO-03** — Toda rota da API exige login, exceto: login, cadastro, códigos de senha, consulta de convite, health check, a tarefa diária agendada e (só em desenvolvimento) o login de teste.
 - **RN-ACESSO-04** — A sessão fica num cookie que o JavaScript da página não consegue ler e dura **30 dias** por padrão (`SESSION_DAYS`).
 - **RN-ACESSO-05** — O **login de teste** (entrar com um clique como usuário de exemplo) só existe com `NODE_ENV=development`. Em qualquer outro ambiente a rota não existe. Ele só aceita usuários marcados como de teste.
@@ -60,6 +60,12 @@ Versão de 06/11/2026. Conferida no código da API (`apps/api/src`) e nos testes
 - **RN-ACESSO-06** — Conta Google com e-mail **não verificado** é recusada.
 - **RN-ACESSO-07** — Se já existe conta com aquele e-mail (criada com senha), o Google é ligado a essa mesma conta.
 - **RN-ACESSO-08** — Se a pessoa abriu o link de um convite e entrou com uma conta Google de **outro e-mail**, ela recebe um aviso específico ("convite de outro e-mail") e não entra.
+
+### Login com Microsoft
+
+- **RN-ACESSO-08a** — Decisão do dono de 09/12/2026. **Entrar com Microsoft** aceita contas pessoais (Outlook, Hotmail, Live) e contas de empresa ou escola, com as **mesmas regras do Google**: convite, `ADMIN_EMAILS`, conta nova começa pela Jornada, conta existente com o mesmo e-mail é ligada, aviso de convite de outro e-mail. Sem `MICROSOFT_CLIENT_ID` e `MICROSOFT_CLIENT_SECRET`, o botão fica desativado com um aviso. Código em `apps/api/src/auth/microsoft.ts`.
+- **RN-ACESSO-08b** — **Segurança do e-mail**: conta pessoal da Microsoft vale como e-mail confirmado. Conta de empresa só vale se a Microsoft garantir que o domínio do e-mail é daquela empresa (declaração `xms_edov`); sem isso, o login é recusado com o aviso "A Microsoft não confirmou que esse e-mail é mesmo seu" e nenhuma conta é criada ou ligada (senão alguém poderia escrever o e-mail de outra pessoa no perfil da empresa e entrar na conta dela).
+- **RN-ACESSO-08c** — A conta guarda **por onde a pessoa entrou da última vez** (Google, Microsoft ou senha). Isso decide a agenda das tarefas (RN-BKL-22).
 
 ### Cadastro com e-mail e senha
 
@@ -253,11 +259,11 @@ Todas as regras desta seção são **provisórias**. Os valores ficam num único
   - **Excluir:** apaga todas as selecionadas e estorna o XP que rendiam. (A confirmação é pedida na tela.)
   - Tarefas de outra pessoa são ignoradas; se nenhuma for da pessoa, é recusado.
 
-### Google Agenda
+### Google Agenda e Outlook
 
-- **RN-BKL-22** — Decisão do dono de 27/11/2026 (como no app antigo): o app **não se conecta** à Google Agenda. Uma tarefa **com prazo** mostra **"Adicionar à Google Agenda"**, que abre a tela de novo evento da Google Agenda já preenchida (nome, dia inteiro do prazo, descrição); a pessoa termina e salva lá. Código: `googleCalendarUrl` em `apps/web/src/lib/calendar.ts`.
+- **RN-BKL-22** — Decisão do dono de 27/11/2026 (como no app antigo): o app **não se conecta** à agenda. Uma tarefa **com prazo** mostra **"Adicionar à Google Agenda"**, que abre a tela de novo evento já preenchida (nome, dia inteiro do prazo, descrição); a pessoa termina e salva lá. **Conforme o último login** (decisão do dono de 09/12/2026, nunca as duas): quem entrou com a **Microsoft** vê **"Adicionar ao calendário do Outlook"** (conta pessoal abre o outlook.live.com; conta de empresa, o outlook.office.com); quem entrou com Google ou senha vê a Google Agenda. Código: `calendarUrl` em `apps/web/src/lib/calendar.ts`; o `/me` diz qual (`calendar`).
 - **RN-BKL-23** — O app não guarda nem acompanha o evento: mudar o prazo ou excluir a tarefa **não** mexe na agenda.
-- **RN-BKL-23a** — Ao fechar o detalhe de uma tarefa cujo prazo foi posto ou mudado, o app pergunta **sempre** "Colocar na Google Agenda?" (**Abrir a agenda** ou **Agora não**).
+- **RN-BKL-23a** — Ao fechar o detalhe de uma tarefa cujo prazo foi posto ou mudado, o app pergunta **sempre** "Colocar na Google Agenda?" (ou "Colocar no calendário do Outlook?") (**Abrir a agenda** ou **Agora não**).
 
 ### Exportar e importar planilha
 

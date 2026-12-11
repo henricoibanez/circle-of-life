@@ -129,6 +129,7 @@ A pasta `referencia/` e os arquivos `.env` nunca vão para o GitHub.
 | `SIGNUP_MODE` | `invite` |
 | `ADMIN_EMAILS` | o seu e-mail do Google (você entra sem convite e vira administrador) |
 | `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` | do passo 7 (pode deixar para depois e publicar de novo) |
+| `MICROSOFT_CLIENT_ID` e `MICROSOFT_CLIENT_SECRET` | do passo 7a (pode deixar para depois) |
 | `CRON_SECRET` | outro texto aleatório (a Vercel usa para chamar as tarefas diárias) |
 | `DISABLE_SCHEDULE` | `true` |
 | `AI_MODE` | `afl` para o "Me analise" de verdade (ou `mock` para a IA simulada) |
@@ -157,6 +158,15 @@ Teste: `https://circle-of-life-three.vercel.app/api/health` deve responder com `
 2. **Origens JavaScript autorizadas**: o endereço do site. **URIs de redirecionamento autorizados**: `https://ENDERECO-DO-SITE/api/auth/google/callback`.
 3. Copie o **ID do cliente** e a **Chave secreta** para `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no projeto **circle-api** e publique a API de novo.
 4. Na **Tela de consentimento OAuth**, preencha nome do app e e-mail de suporte. Enquanto estiver "Em teste", só entram os e-mails cadastrados em **Usuários de teste**; para liberar, clique em **Publicar app**.
+
+## 7a. Login com Microsoft
+
+1. Entre em [portal.azure.com](https://portal.azure.com) com uma conta Microsoft (é de graça) e abra **Microsoft Entra ID → Registros de aplicativo → Novo registro**.
+2. **Nome**: Circle of Life. **Tipos de conta**: "Contas em qualquer diretório organizacional e contas pessoais Microsoft". **URI de redirecionamento**: plataforma **Web**, `https://ENDERECO-DO-SITE/api/auth/microsoft/callback` (para o app local, acrescente depois `http://localhost:3000/api/auth/microsoft/callback` em **Autenticação**).
+3. Na página do app, copie o **ID do aplicativo (cliente)** para `MICROSOFT_CLIENT_ID`.
+4. **Certificados e segredos → Novo segredo do cliente**: copie o **Valor** (aparece uma vez só) para `MICROSOFT_CLIENT_SECRET`. O segredo vence: anote a data e crie outro antes.
+5. **Configuração de token → Adicionar declaração opcional → ID** → marque **xms_edov** e **email**. Sem o `xms_edov`, contas de empresa não conseguem entrar (contas pessoais entram).
+6. Coloque as duas variáveis no projeto da API na Vercel e publique a API de novo.
 
 ## 8. Conferência final
 

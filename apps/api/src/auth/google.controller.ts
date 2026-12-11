@@ -36,7 +36,7 @@ export class GoogleAuthController {
     const result = await this.auth.loginWithGoogle(req.user as GoogleIdentity, req.oauthState?.invite);
     if ('error' in result) return res.redirect(`${web}/login?erro=${result.error}`);
 
-    await this.session.start(res, result.user.id);
+    await this.session.start(res, result.user.id, 'google');
     return res.redirect(`${web}/`);
   }
 }

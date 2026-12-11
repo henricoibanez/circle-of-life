@@ -8,6 +8,7 @@ import type { Env } from '../config/env';
 import { AuthService } from './auth.service';
 import { EmailCodeService } from './email-code.service';
 import { isGoogleConfigured } from './google.strategy';
+import { isMicrosoftConfigured } from './microsoft';
 import { MIN_PASSWORD } from './password';
 import { SessionService } from './session.service';
 
@@ -46,6 +47,7 @@ export class AuthController {
   providers() {
     return {
       google: isGoogleConfigured(this.config),
+      microsoft: isMicrosoftConfigured(this.config),
       dev: this.config.get('NODE_ENV') === 'development',
       convite: this.config.get('SIGNUP_MODE') === 'invite',
       // Cadastro e "esqueci minha senha" dependem do envio do código por e-mail.
@@ -58,7 +60,7 @@ export class AuthController {
   @HttpCode(204)
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
     const user = await this.auth.loginWithPassword(dto.email, dto.password);
-    await this.session.start(res, user.id);
+    await this.session.start(res, user.id, 'senha');
   }
 
   /** Cadastro com senha: manda o código de confirmação para o e-mail. */
@@ -74,7 +76,7 @@ export class AuthController {
   @HttpCode(204)
   async verify(@Body() dto: CodeDto, @Res({ passthrough: true }) res: Response) {
     const user = await this.auth.signupVerify(dto.email, dto.code);
-    await this.session.start(res, user.id);
+    await this.session.start(res, user.id, 'senha');
   }
 
   @Public()
@@ -89,7 +91,7 @@ export class AuthController {
   @HttpCode(204)
   async reset(@Body() dto: ResetDto, @Res({ passthrough: true }) res: Response) {
     const user = await this.auth.resetPassword(dto.email, dto.code, dto.password);
-    await this.session.start(res, user.id);
+    await this.session.start(res, user.id, 'senha');
   }
 
   @Public()

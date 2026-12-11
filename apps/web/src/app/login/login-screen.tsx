@@ -6,19 +6,25 @@ import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { Leaves, Logo, Wordmark } from '@/components/art';
 import { Icon, type IconName } from '@/components/icon';
 import { Seg } from '@/components/primitives';
+import { MicrosoftLogo } from '@/components/microsoft-logo';
 import { Button } from '@/components/ui/button';
 import { api, ApiError } from '@/lib/api';
 
-type Providers = { google: boolean; dev: boolean; convite: boolean; senha: boolean };
+type Providers = { google: boolean; microsoft: boolean; dev: boolean; convite: boolean; senha: boolean };
 type DevUser = { id: string; name: string; email: string; role: 'member' | 'admin' };
 
 /** Mensagens para cada motivo de recusa que a API devolve em ?erro=. */
 const ERRORS: Record<string, string> = {
   'sem-convite': 'O Circle of Life está em fase de testes e o acesso é só por convite. Peça um convite a um administrador.',
-  'convite-outro-email': 'Esse convite é para outro e-mail. Entre com a conta Google do e-mail que recebeu o convite.',
+  'convite-outro-email': 'Esse convite é para outro e-mail. Entre com a conta (Google ou Microsoft) do e-mail que recebeu o convite.',
   'email-nao-verificado': 'O e-mail dessa conta Google não está verificado. Use outra conta.',
   'google-indisponivel': 'O login com Google ainda não está configurado neste ambiente.',
   'google-falhou': 'Não foi possível entrar com o Google. Tente de novo.',
+  'microsoft-indisponivel': 'O login com Microsoft ainda não está configurado neste ambiente.',
+  'microsoft-falhou': 'Não foi possível entrar com a Microsoft. Tente de novo.',
+  // Conta de empresa sem o domínio confirmado: o app não confia no e-mail (ninguém entra na conta de outra pessoa).
+  'microsoft-email-nao-verificado':
+    'A Microsoft não confirmou que esse e-mail é mesmo seu (acontece com algumas contas de empresa). Entre com o Google ou com outra conta.',
   'estado-invalido': 'O login expirou ou foi interrompido. Tente de novo.',
 };
 
@@ -269,6 +275,17 @@ export function LoginScreen() {
             {step === 'criar' ? 'Criar conta com Google' : 'Entrar com Google'}
           </a>
           {providers && !providers.google && <p className="text-center text-xs text-muted">Login com Google ainda não configurado neste ambiente.</p>}
+          <a
+            href={providers?.microsoft ? '/api/auth/microsoft' : undefined}
+            aria-disabled={!providers?.microsoft}
+            className={`flex w-full items-center justify-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 font-semibold shadow-soft ${
+              providers?.microsoft ? 'hover:bg-sunk' : 'pointer-events-none opacity-50'
+            }`}
+          >
+            <MicrosoftLogo />
+            {step === 'criar' ? 'Criar conta com Microsoft' : 'Entrar com Microsoft'}
+          </a>
+          {providers && !providers.microsoft && <p className="text-center text-xs text-muted">Login com Microsoft ainda não configurado neste ambiente.</p>}
           {providers?.convite && <p className="text-center text-xs text-muted">Acesso só por convite, nesta fase de testes.</p>}
         </div>
       )}

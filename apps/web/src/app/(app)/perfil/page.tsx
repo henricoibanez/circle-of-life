@@ -20,6 +20,7 @@ import { useStreak } from '@/lib/streak';
 import { WeekDots } from '@/components/streak';
 import { CoinIcon, Gems } from '@/components/coin';
 import { useMe } from '@/lib/me';
+import { MicrosoftLogo } from '@/components/microsoft-logo';
 import { since } from '@/lib/time';
 import { disablePush, enablePush, pushActive, pushSupported } from '@/lib/notifications';
 import { useCropUpload } from '@/components/image-cropper';
@@ -126,6 +127,15 @@ export default function PerfilPage() {
                 <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[0.75rem] font-medium">
                   <Icon n="google" className="h-3.5 w-3.5" />
                   Conectado com Google
+                  <span className="text-primary">
+                    <Icon n="checkCircle" className="h-3.5 w-3.5" />
+                  </span>
+                </span>
+              )}
+              {me.microsoftConnected && (
+                <span className="mt-2 ml-1 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[0.75rem] font-medium">
+                  <MicrosoftLogo className="h-3.5 w-3.5" />
+                  Conectado com Microsoft
                   <span className="text-primary">
                     <Icon n="checkCircle" className="h-3.5 w-3.5" />
                   </span>

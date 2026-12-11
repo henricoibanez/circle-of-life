@@ -155,6 +155,7 @@ export class DataExportService {
           ['E-mail', user.email],
           ['Bio', user.bio],
           ['Entrou com o Google', yes(Boolean(user.googleId))],
+          ['Entrou com a Microsoft', yes(Boolean(user.microsoftId))],
           ['Tem senha', yes(Boolean(user.passwordHash))],
           ['Papel', user.role === 'admin' ? 'Administrador' : 'Participante'],
           ['Conta criada em', iso(user.createdAt)],

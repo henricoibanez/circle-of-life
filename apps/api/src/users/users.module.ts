@@ -4,6 +4,7 @@ import { Equals, IsBoolean, IsIn, IsOptional, IsString, Matches, MaxLength, MinL
 import type { Response } from 'express';
 import { SessionModule } from '../auth/auth.module';
 import { SessionService } from '../auth/session.service';
+import { isPersonalMicrosoft } from '../auth/microsoft';
 import { ConfigService } from '@nestjs/config';
 import { aiConsentNeeded, type Env, lgpdOn } from '../config/env';
 import { CurrentUser } from '../common/decorators';
@@ -66,6 +67,12 @@ export class UsersService {
       role: user.role,
       photoUrl: photo ? await this.uploads.url(photo) : null,
       googleConnected: Boolean(user.googleId),
+      microsoftConnected: Boolean(user.microsoftId),
+      /**
+       * Agenda do botão das tarefas, conforme o último login (decisão do dono de 09/12/2026; nunca as duas):
+       * Microsoft = Outlook (pessoal: outlook.live.com; empresa: outlook.office.com); Google e senha = Google Agenda.
+       */
+      calendar: user.lastLoginMethod === 'microsoft' ? (isPersonalMicrosoft(user.microsoftId) ? 'outlook' : 'outlook-empresa') : 'google',
       preferences: {
         palette: user.palette,
         randomTheme: user.randomTheme,

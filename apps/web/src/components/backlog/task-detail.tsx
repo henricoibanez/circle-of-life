@@ -19,7 +19,8 @@ import { acceptFor, uploadAny } from '@/lib/upload';
 import { ClipVideo, DocCard, UploadBar } from '@/components/media';
 import { useBacklogSheets } from './use-backlog-sheets';
 import { CalendarLink } from './calendar-link';
-import { openGoogleCalendar } from '@/lib/calendar';
+import { calendarName, openCalendar } from '@/lib/calendar';
+import { useMe } from '@/lib/me';
 
 type Detail = {
   task: TaskDto;
@@ -55,6 +56,7 @@ export function TaskDetail({ id, onClose }: { id: string; onClose: () => void })
   const areasTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { data: backlog } = useBacklog();
   const { openSheet } = useSheets();
+  const calKind = useMe().data?.calendar ?? 'google';
 
   useEffect(() => {
     if (error instanceof ApiError && error.status === 404) onClose();
@@ -122,7 +124,7 @@ export function TaskDetail({ id, onClose }: { id: string; onClose: () => void })
     clearTimeout(areasTimer.current);
     areasTimer.current = setTimeout(() => save({ areas: v }), 600);
   };
-  // Ao pôr ou mudar o prazo, o app pergunta, ao fechar o detalhe, se a pessoa quer a tarefa na Google Agenda.
+  // Ao pôr ou mudar o prazo, o app pergunta, ao fechar o detalhe, se a pessoa quer a tarefa na agenda (Google ou Outlook, conforme o login).
   const changeDue = async (v: string) => {
     await save({ dueDate: v || null });
     setAskCal(Boolean(v));
@@ -133,10 +135,12 @@ export function TaskDetail({ id, onClose }: { id: string; onClose: () => void })
     onClose();
     if (!askCal || !t.dueDate) return;
     const task = { title: t.title, description: t.description, dueDate: t.dueDate };
-    // "Abrir a agenda" abre a tela de novo evento da Google Agenda já preenchida; a pessoa termina lá.
+    // "Abrir a agenda" abre a tela de novo evento já preenchida; a pessoa termina lá.
+    const cal = calendarName(calKind);
+    const google = calKind === 'google';
     openSheet(c => (
-      <ConfirmSheet title="Colocar na Google Agenda?" confirm="Abrir a agenda" cancel="Agora não" onClose={c} onConfirm={() => openGoogleCalendar(task)}>
-        A Google Agenda abre com “{t.title}” no dia {fmtDay(t.dueDate + 'T12:00')}. Ajuste o que quiser e salve por lá.
+      <ConfirmSheet title={`Colocar n${google ? 'a' : 'o'} ${cal}?`} confirm="Abrir a agenda" cancel="Agora não" onClose={c} onConfirm={() => openCalendar(task, calKind)}>
+        {google ? 'A' : 'O'} {cal} abre com “{t.title}” no dia {fmtDay(t.dueDate + 'T12:00')}. Ajuste o que quiser e salve por lá.
       </ConfirmSheet>
     ));
   };

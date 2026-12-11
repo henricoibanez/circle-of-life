@@ -13,6 +13,7 @@ import { GoogleAuthController, GoogleUnavailableController } from './google.cont
 import { GoogleAuthGuard } from './google-auth.guard';
 import { GoogleStrategy } from './google.strategy';
 import { JwtStrategy } from './jwt.strategy';
+import { MicrosoftAuthController, MicrosoftClient } from './microsoft';
 import { SessionService } from './session.service';
 
 const googleOn = (env: NodeJS.ProcessEnv) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
@@ -39,13 +40,22 @@ export class SessionModule {}
 })
 export class GoogleLoginModule {}
 
+/** Login com Microsoft: sempre registrado; sem credenciais, as rotas voltam ao login com um aviso. */
+@Module({
+  imports: [SessionModule],
+  controllers: [MicrosoftAuthController],
+  providers: [MicrosoftClient],
+})
+export class MicrosoftLoginModule {}
+
 @Module({ controllers: [GoogleUnavailableController] })
 export class GoogleUnavailableModule {}
 
-/** Login completo: sessão + Google (ou o aviso de Google indisponível). */
+/** Login completo: sessão + Microsoft + Google (ou o aviso de Google indisponível). */
 @Module({
   imports: [
     SessionModule,
+    MicrosoftLoginModule,
     ConditionalModule.registerWhen(GoogleLoginModule, googleOn, { debug: false }),
     ConditionalModule.registerWhen(GoogleUnavailableModule, env => !googleOn(env), { debug: false }),
   ],

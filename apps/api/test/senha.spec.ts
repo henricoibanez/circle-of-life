@@ -84,7 +84,10 @@ describe('Login com e-mail e senha', () => {
     assert.equal(bad.body.message, 'E-mail ou senha incorretos.');
     assert.equal((await c.request('POST', '/auth/login', { email: mail('ninguem'), password: 'errada123' })).body.message, 'E-mail ou senha incorretos.');
     assert.equal((await c.request('POST', '/auth/login', { email: email.toUpperCase(), password: 'segredo123' })).status, 204);
-    assert.equal((await c.request('GET', '/me')).status, 200);
+    const me = await c.request('GET', '/me');
+    assert.equal(me.status, 200);
+    assert.equal(me.body.calendar, 'google', 'quem entra com senha vê a Google Agenda');
+    assert.equal((await api.prisma.user.findUniqueOrThrow({ where: { email } })).lastLoginMethod, 'senha');
   });
 
   test('e-mail de ADMIN_EMAILS cria conta sem convite e vira admin', async () => {

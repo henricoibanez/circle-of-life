@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { uniqueHandle } from '../users/handle';
 import { EmailCodeService } from './email-code.service';
 import type { GoogleIdentity } from './google.strategy';
+import type { MicrosoftIdentity } from './microsoft';
 import { checkPassword, hashPassword } from './password';
 import { RateLimitService } from './rate-limit.service';
 
@@ -48,7 +49,7 @@ export class AuthService {
    * Cria a conta e marca como aceitos os convites pendentes para o e-mail.
    * Toda conta nova, admins inclusive, começa pela Jornada (decisão do dono de 05/11/2026).
    */
-  private async register(data: { email: string; name: string; googleId?: string; passwordHash?: string; termsAcceptedAt?: Date; termsVersion?: string | null }, inviteIds: string[]) {
+  private async register(data: { email: string; name: string; googleId?: string; microsoftId?: string; passwordHash?: string; termsAcceptedAt?: Date; termsVersion?: string | null }, inviteIds: string[]) {
     const handle = await uniqueHandle(data.name, data.email, async h =>
       Boolean(await this.prisma.user.findUnique({ where: { handle: h }, select: { id: true } })),
     );
@@ -60,37 +61,50 @@ export class AuthService {
   }
 
   /**
-   * Decide se uma conta Google pode entrar:
-   * 1. já tem conta (pelo Google ou pelo e-mail) → entra;
+   * Decide se uma conta Google ou Microsoft pode entrar:
+   * 1. já tem conta (pela mesma conta Google/Microsoft ou pelo e-mail) → entra;
    * 2. não tem conta, mas tem convite válido para aquele e-mail → conta criada;
    * 3. senão → recusado ("acesso só por convite").
    * E-mails listados em ADMIN_EMAILS entram sem convite e viram administradores
    * (é assim que o primeiro administrador entra em produção).
+   * O e-mail só vale se o provedor garantir que ele é da pessoa (emailVerified).
    */
-  async loginWithGoogle(google: GoogleIdentity, inviteToken?: string): Promise<{ user: User } | { error: LoginError }> {
-    if (!google.emailVerified || !google.email) return { error: 'email-nao-verificado' };
+  private async loginWithProvider(
+    field: 'googleId' | 'microsoftId',
+    id: { providerId: string; email: string; emailVerified: boolean; name: string },
+    inviteToken?: string,
+  ): Promise<{ user: User } | { error: LoginError }> {
+    if (!id.emailVerified || !id.email) return { error: 'email-nao-verificado' };
+    const email = normalizeEmail(id.email);
 
-    const byGoogle = await this.prisma.user.findUnique({ where: { googleId: google.googleId } });
-    if (byGoogle) return { user: await this.promote(byGoogle) };
+    const byProvider = await this.prisma.user.findFirst({ where: { [field]: id.providerId } });
+    if (byProvider) return { user: await this.promote(byProvider) };
 
-    const byEmail = await this.prisma.user.findUnique({ where: { email: google.email } });
+    const byEmail = await this.prisma.user.findUnique({ where: { email } });
     if (byEmail) {
-      const user = byEmail.googleId
-        ? byEmail
-        : await this.prisma.user.update({ where: { id: byEmail.id }, data: { googleId: google.googleId } });
+      const user = byEmail[field] ? byEmail : await this.prisma.user.update({ where: { id: byEmail.id }, data: { [field]: id.providerId } });
       return { user: await this.promote(user) };
     }
 
-    // Convite aberto pelo link: tem que ser para o mesmo e-mail da conta Google.
+    // Convite aberto pelo link: tem que ser para o mesmo e-mail da conta usada.
     if (inviteToken) {
       const invite = await this.prisma.invite.findUnique({ where: { tokenHash: hashInviteToken(inviteToken) } });
-      if (invite && invite.email !== google.email && inviteStatus(invite) === 'pendente') return { error: 'convite-outro-email' };
+      if (invite && invite.email !== email && inviteStatus(invite) === 'pendente') return { error: 'convite-outro-email' };
     }
 
-    const { valid, allowed } = await this.access(google.email);
+    const { valid, allowed } = await this.access(email);
     if (!allowed) return { error: 'sem-convite' };
-    const user = await this.register({ email: google.email, googleId: google.googleId, name: google.name }, valid.map(i => i.id));
+    const user = await this.register({ email, [field]: id.providerId, name: id.name }, valid.map(i => i.id));
     return { user };
+  }
+
+  loginWithGoogle(google: GoogleIdentity, inviteToken?: string) {
+    return this.loginWithProvider('googleId', { ...google, providerId: google.googleId }, inviteToken);
+  }
+
+  /** Login com Microsoft: mesmas regras do Google (decisão do dono de 09/12/2026). */
+  loginWithMicrosoft(ms: MicrosoftIdentity, inviteToken?: string) {
+    return this.loginWithProvider('microsoftId', { ...ms, providerId: ms.microsoftId }, inviteToken);
   }
 
   // ---------- E-mail e senha ----------
@@ -99,7 +113,7 @@ export class AuthService {
   async signupStart(input: { name: string; email: string; password: string }) {
     const email = normalizeEmail(input.email);
     if (await this.prisma.user.findUnique({ where: { email }, select: { id: true } })) {
-      throw new ConflictException('Já existe uma conta com esse e-mail. Entre com a senha ou com o Google, ou use "Esqueci minha senha".');
+      throw new ConflictException('Já existe uma conta com esse e-mail. Entre com a senha, com o Google ou com a Microsoft, ou use "Esqueci minha senha".');
     }
     if (!(await this.access(email)).allowed) throw new ForbiddenException(NO_INVITE);
     const data: PendingSignup = { name: input.name.trim(), passwordHash: await hashPassword(input.password), termsAcceptedAt: new Date().toISOString(), termsVersion: TERMS_VERSION };
@@ -127,7 +141,7 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || !(await checkPassword(password, user.passwordHash))) {
       throw new UnauthorizedException(
-        user && !user.passwordHash ? 'Essa conta entra com o Google. Para usar senha, toque em "Esqueci minha senha".' : 'E-mail ou senha incorretos.',
+        user && !user.passwordHash ? 'Essa conta entra com o Google ou a Microsoft. Para usar senha, toque em "Esqueci minha senha".' : 'E-mail ou senha incorretos.',
       );
     }
     // Deu certo: zera o contador para não atrapalhar os próximos logins.

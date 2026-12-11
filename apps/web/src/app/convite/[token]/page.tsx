@@ -1,6 +1,7 @@
 'use client';
 
 import { use, useEffect, useState } from 'react';
+import { MicrosoftLogo } from '@/components/microsoft-logo';
 import { api, ApiError } from '@/lib/api';
 
 type Check = { email: string; status: 'pendente' | 'aceito' | 'expirado' };
@@ -11,14 +12,16 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
   const [invite, setInvite] = useState<Check | null>(null);
   const [error, setError] = useState('');
   const [googleOn, setGoogleOn] = useState(true);
+  const [msOn, setMsOn] = useState(true);
   const [senhaOn, setSenhaOn] = useState(false);
 
   useEffect(() => {
     api<Check>(`/invites/check/${encodeURIComponent(token)}`)
       .then(setInvite)
       .catch(e => setError(e instanceof ApiError ? e.message : 'Não foi possível abrir o convite.'));
-    api<{ google: boolean; senha: boolean }>('/auth/providers').then(p => {
+    api<{ google: boolean; microsoft: boolean; senha: boolean }>('/auth/providers').then(p => {
       setGoogleOn(p.google);
+      setMsOn(p.microsoft);
       setSenhaOn(p.senha);
     });
   }, [token]);
@@ -38,7 +41,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
           <div className="space-y-2">
             <h1 className="text-2xl font-bold">Você foi convidado</h1>
             <p className="text-muted">
-              Para entrar, use <strong className="text-ink">{invite.email}</strong>: com a conta Google desse e-mail{senhaOn ? ' ou criando uma senha' : ''}.
+              Para entrar, use <strong className="text-ink">{invite.email}</strong>: com a conta Google ou Microsoft desse e-mail{senhaOn ? ' ou criando uma senha' : ''}.
             </p>
           </div>
           <a
@@ -47,6 +50,14 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
             className={`rounded-xl bg-primary px-4 py-3 font-semibold text-onprimary ${googleOn ? 'hover:opacity-90' : 'pointer-events-none opacity-50'}`}
           >
             Aceitar convite e entrar com Google
+          </a>
+          <a
+            href={msOn ? `/api/auth/microsoft?invite=${encodeURIComponent(token)}` : undefined}
+            aria-disabled={!msOn}
+            className={`flex items-center justify-center gap-2.5 rounded-xl border border-line bg-surface px-4 py-3 font-semibold ${msOn ? 'hover:bg-sunk' : 'pointer-events-none opacity-50'}`}
+          >
+            <MicrosoftLogo />
+            Entrar com Microsoft
           </a>
           {senhaOn && (
             <a
@@ -57,6 +68,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
             </a>
           )}
           {!googleOn && <p className="text-xs text-muted">Login com Google ainda não configurado neste ambiente.</p>}
+          {!msOn && <p className="text-xs text-muted">Login com Microsoft ainda não configurado neste ambiente.</p>}
         </>
       )}
       {invite?.status === 'aceito' && (

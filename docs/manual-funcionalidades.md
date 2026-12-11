@@ -28,7 +28,7 @@ Nesta fase de testes, **o acesso é só por convite**. Um administrador digita o
 
 Ao abrir o link do convite, aparece a tela **"Você foi convidado"**, com o e-mail convidado e duas opções:
 
-- **Aceitar convite e entrar com Google**: use a conta Google **do mesmo e-mail** do convite.
+- **Aceitar convite e entrar com Google** ou **Entrar com Microsoft**: use a conta **do mesmo e-mail** do convite.
 - **Criar conta com e-mail e senha**: para quem prefere não usar o Google.
 
 Se o convite já foi usado ou expirou, a tela avisa. Nesse caso, peça um novo a quem te convidou.
@@ -44,7 +44,7 @@ A conta só é criada depois que o código é confirmado.
 
 ### Entrar
 
-Na aba **Entrar**, use **Entrar com Google** ou o seu e-mail e senha.
+Na aba **Entrar**, use **Entrar com Google**, **Entrar com Microsoft** (Outlook, Hotmail ou conta da empresa) ou o seu e-mail e senha. Algumas contas de empresa não entram pela Microsoft: quando a Microsoft não confirma que o e-mail é mesmo da pessoa, o app avisa e pede outra forma de entrar.
 
 ### Antes de continuar (termos e privacidade)
 
@@ -324,14 +324,16 @@ A planilha segue o modelo do app antigo, com estas colunas: área da vida, inici
 Toque numa tarefa para abrir o detalhe. A janela tem sempre o mesmo tamanho, em qualquer aba. Tudo se edita ali mesmo, como no Jira: toque no campo, mude e pronto. **As mudanças salvam sozinhas**, sem botão "Editar" ou "Salvar".
 
 - **Nome da tarefa**: toque no título no topo, escreva e toque fora (ou aperte Enter). Nome vazio não é salvo.
-- **Detalhes**: status, prioridade, prazo, épico (com a iniciativa entre parênteses), áreas da vida (toque para abrir a lista e marcar ou desmarcar; sem nenhuma marcada, a tarefa usa as do épico) e descrição. Se você pôs ou mudou o prazo, ao fechar o detalhe abre a janela **"Colocar na Google Agenda?"**: **Abrir a agenda** abre a Google Agenda com o evento já preenchido (**Agora não** fecha sem fazer nada). Com prazo, o botão **Adicionar à Google Agenda** também fica sempre no detalhe.
+- **Detalhes**: status, prioridade, prazo, épico (com a iniciativa entre parênteses), áreas da vida (toque para abrir a lista e marcar ou desmarcar; sem nenhuma marcada, a tarefa usa as do épico) e descrição. Se você pôs ou mudou o prazo, ao fechar o detalhe abre a janela **"Colocar na Google Agenda?"**: **Abrir a agenda** abre a Google Agenda com o evento já preenchido (**Agora não** fecha sem fazer nada). Com prazo, o botão **Adicionar à Google Agenda** também fica sempre no detalhe. Quem entrou com a Microsoft vê, no lugar, o **calendário do Outlook**.
 - **Checklist**: pequenos passos dentro da tarefa. Adicione com **Novo item** e marque quando fizer.
 - **Anexos**: fotos, vídeos (até 50 MB) e documentos (PDF, Word, Excel, PowerPoint, TXT e CSV, até 10 MB), pelo botão **Anexar arquivo**. Documentos aparecem como um cartão com o tipo e o nome; tocar abre o arquivo. Vídeos abrem num player.
 - **Atividade**: o histórico do que aconteceu com a tarefa.
 
 No rodapé fica o botão **Excluir** (pede confirmação). Duplicar fica no menu "⋮" da tarefa no backlog.
 
-### Google Agenda
+### Google Agenda e Outlook
+
+A agenda segue a forma como você entrou da última vez: entrou com a **Microsoft**, o botão é **Adicionar ao calendário do Outlook**; entrou com o Google ou com senha, é a Google Agenda. Nunca aparecem os dois.
 
 Toda tarefa com previsão de entrega tem o botão **Adicionar à Google Agenda** (no formulário da tarefa e no detalhe). Ele abre a Google Agenda (no celular, o app da agenda) na tela de **novo evento já preenchido** com o nome, o dia e a descrição da tarefa. Ajuste o que quiser (horário, lembrete, convidados) e salve por lá. Não precisa conectar a conta. Se você mudar o prazo depois, o evento **não muda sozinho**: abra de novo e ajuste na agenda.
 
